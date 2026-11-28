@@ -135,7 +135,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(ARangeOfBlocksAgreesWithTheWideValue, Split, test:
         test::for_each_edge_value<wide_type>([&](wide_type x) -> void {
                 auto const blocks = test::blocks_of<block_type>(x);
                 // None, within a block, whole blocks, across a boundary, the whole width and past it, each both ways.
-                for (auto const s : {0, 1, L - 1, L, L + 1, N - 1, N, N + 1, 3 * N + 5, -1, -L, -(L + 1), -(N - 1), -N, -(2 * N + 3)}) {
+                for (auto const s : {0, 1, L - 1, L, L + 1, N - 1, N, N + 1, (3 * N) + 5, -1, -L, -(L + 1), -(N - 1), -N, -((2 * N) + 3)}) {
                         auto apart = blocks;
                         xstd::rotr(blocks, static_cast<std::ptrdiff_t>(s), apart);
                         auto in_place = blocks;
@@ -152,6 +152,14 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(ARangeOfBlocksAgreesWithTheWideValue, Split, test:
         auto out        = ones;
         xstd::rotr(ones, PTRDIFF_MIN, out);
         BOOST_CHECK(out == ones);
+}
+
+// An empty range has nothing to turn, whatever the count.
+BOOST_AUTO_TEST_CASE(AnEmptyRangeIsLeftAlone)
+{
+        auto none = std::array<std::uint64_t, 0>{};
+        xstd::rotr(none, std::ptrdiff_t{5}, none);
+        BOOST_CHECK(none.empty());
 }
 
 BOOST_AUTO_TEST_SUITE_END()

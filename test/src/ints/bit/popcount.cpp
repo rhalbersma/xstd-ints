@@ -155,7 +155,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(BitPreciseAgreesWithTheOracle, T, test::bit_precis
 // Blocks in contiguous storage, of an unsigned integer type: the containers users keep words in, and no near-miss.
 BOOST_AUTO_TEST_CASE(TheRangeConstraintIsContiguousUnsignedBlocks)
 {
-        static_assert(range_answers<std::uint64_t[16]>);
+        static_assert(range_answers<std::uint64_t[16]>); // NOLINT(modernize-avoid-c-arrays)
         static_assert(range_answers<std::array<std::uint64_t, 16>>);
         static_assert(range_answers<std::vector<std::uint8_t>>);
         static_assert(range_answers<std::span<std::uint32_t const>>);

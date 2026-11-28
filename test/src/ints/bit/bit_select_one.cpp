@@ -3,24 +3,25 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <xstd/ints/bit/bit_select_one.hpp> // bit_select_one
-#include <xstd/ints/bit/popcount.hpp>       // popcount
-#include <xstd/ints/cstdint.hpp>            // XSTD_HAS_BIT_INT, XSTD_HAS_INT128, bit_int, bit_uint, uint128
-#include <xstd/ints/limits.hpp>             // numeric_limits
-#include <test/bit/block_ranges.hpp>        // block_splits, blocks_of
-#include <test/bit/oracle.hpp>              // oracle_bit_select_one
-#include <test/bit/sweep.hpp>               // alternating_ones, bit_precise_sweep_types, for_each_edge_value_at, for_each_sweep_value, holds_at_every_position, width
-#include <test/constexpr_check.hpp>         // XSTD_CONSTEXPR_CHECK
-#include <test/exact_width_types.hpp>       // absl_unsigned_types, boost_unsigned_types, std_unsigned_types, xstd_unsigned_types
-#include <boost/test/unit_test.hpp>         // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <concepts>                         // same_as
-#include <cstddef>                          // size_t
-#include <cstdint>                          // SIZE_MAX, int32_t, uint32_t, uint64_t
-#include <ranges>                           // iota
-#include <span>                             // span
-#include <tuple>                            // tuple_cat
-#include <type_traits>                      // integral_constant
-#include <utility>                          // declval, make_integer_sequence
+#include <xstd/ints/bit/bit_select_one.hpp>    // bit_select_one
+#include <xstd/ints/bit/bit_select_result.hpp> // bit_select_result
+#include <xstd/ints/bit/popcount.hpp>          // popcount
+#include <xstd/ints/cstdint.hpp>               // XSTD_HAS_BIT_INT, XSTD_HAS_INT128, bit_int, bit_uint, uint128
+#include <xstd/ints/limits.hpp>                // numeric_limits
+#include <test/bit/block_ranges.hpp>           // block_splits, blocks_of
+#include <test/bit/oracle.hpp>                 // oracle_bit_select_one
+#include <test/bit/sweep.hpp>                  // alternating_ones, bit_precise_sweep_types, for_each_edge_value_at, for_each_sweep_value, holds_at_every_position, width
+#include <test/constexpr_check.hpp>            // XSTD_CONSTEXPR_CHECK
+#include <test/exact_width_types.hpp>          // absl_unsigned_types, boost_unsigned_types, std_unsigned_types, xstd_unsigned_types
+#include <boost/test/unit_test.hpp>            // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
+#include <concepts>                            // same_as
+#include <cstddef>                             // size_t
+#include <cstdint>                             // SIZE_MAX, int32_t, uint32_t, uint64_t
+#include <ranges>                              // iota
+#include <span>                                // span
+#include <tuple>                               // tuple_cat
+#include <type_traits>                         // integral_constant
+#include <utility>                             // declval, make_integer_sequence
 
 namespace {
 

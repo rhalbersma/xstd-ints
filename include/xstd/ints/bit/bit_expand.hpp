@@ -7,17 +7,18 @@
 #define XSTD_INTS_BIT_BIT_EXPAND_HPP
 
 #include <xstd/ints/bit/detail/block_expand.hpp>        // block_expand
+#include <xstd/ints/bit/detail/block_range.hpp>         // aliases_exactly_or_not_at_all, block_at_bit, block_digits, block_output_range, block_range, block_t, blocks_of
 #include <xstd/ints/bit/detail/std_permutes_bits.hpp>   // XSTD_HAS_STD_BIT_COMPRESS, std_compresses_bits
 #include <xstd/ints/detail/block_width.hpp>             // block_width
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/numeric_limits.hpp>          // numeric_limits
+#include <xstd/ints/detail/popcount.hpp>                // popcount
 #include <xstd/ints/detail/shift_count.hpp>             // shift_count_t
 #include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
 #include <bit>                                          // bit_expand, popcount
-#include <cstddef>                                      // size_t
-#include <xstd/ints/bit/detail/block_range.hpp>         // aliases_exactly_or_not_at_all, block_at_bit, block_digits, block_output_range, block_range, block_t, blocks_of
-#include <xstd/ints/detail/popcount.hpp>                // popcount
 #include <cassert>                                      // assert
+#include <concepts>                                     // same_as
+#include <cstddef>                                      // size_t
 #include <ranges>                                       // data, iota, size
 #include <span>                                         // span
 

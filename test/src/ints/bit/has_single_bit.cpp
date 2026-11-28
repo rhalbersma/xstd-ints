@@ -15,7 +15,6 @@
 #include <boost/test/unit_test.hpp>                       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <bit>                                            // has_single_bit
 #include <concepts>                                       // same_as
-#include <cstddef>                                        // size_t
 #include <cstdint>                                        // int32_t, uint64_t
 #include <span>                                           // span
 #include <tuple>                                          // tuple_cat

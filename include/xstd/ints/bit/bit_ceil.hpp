@@ -6,19 +6,18 @@
 #ifndef XSTD_INTS_BIT_BIT_CEIL_HPP
 #define XSTD_INTS_BIT_BIT_CEIL_HPP
 
+#include <xstd/ints/bit/detail/block_range.hpp>        // aliases_exactly_or_not_at_all, block_digits, block_output_range, block_range, block_t, blocks_of
+#include <xstd/ints/bit/detail/countl_zero_blocks.hpp> // countl_zero
 #include <xstd/ints/detail/bit_width.hpp>              // bit_width
 #include <xstd/ints/detail/numeric_limits.hpp>         // numeric_limits
 #include <xstd/ints/detail/shift_count.hpp>            // shift_count_t
 #include <xstd/ints/detail/unsigned_integer.hpp>       // unsigned_integer
+#include <algorithm>                                   // fill
 #include <bit>                                         // bit_ceil
 #include <cassert>                                     // assert
-#include <utility>                                     // cmp_greater_equal, cmp_less, unreachable
-#include <xstd/ints/bit/detail/block_range.hpp>        // aliases_exactly_or_not_at_all, block_digits, block_output_range, block_range, block_t, blocks_of
-#include <xstd/ints/bit/detail/countl_zero_blocks.hpp> // countl_zero
-#include <algorithm>                                   // fill
-#include <cstddef>                                     // size_t
 #include <ranges>                                      // data, size
 #include <span>                                        // span
+#include <utility>                                     // cmp_greater_equal, cmp_less, unreachable
 
 // [bit.pow.two]'s bit_ceil over every unsigned integer xstd knows: a narrow contract, so not noexcept.
 namespace xstd {

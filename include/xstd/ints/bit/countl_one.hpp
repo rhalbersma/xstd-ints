@@ -6,12 +6,11 @@
 #ifndef XSTD_INTS_BIT_COUNTL_ONE_HPP
 #define XSTD_INTS_BIT_COUNTL_ONE_HPP
 
+#include <xstd/ints/bit/detail/block_range.hpp>         // block_digits, block_range, blocks_of, nothrow_blocks
 #include <xstd/ints/detail/countl_zero.hpp>             // countl_zero
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
 #include <bit>                                          // countl_one
-#include <cstddef>                                      // size_t
-#include <xstd/ints/bit/detail/block_range.hpp>         // block_digits, block_range, blocks_of, nothrow_blocks
 #include <cstddef>                                      // size_t
 
 // [bit.count] over every unsigned integer xstd knows.

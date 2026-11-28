@@ -14,6 +14,7 @@
 #include <test/constexpr_check.hpp>                       // XSTD_CONSTEXPR_CHECK
 #include <test/exact_width_types.hpp>                     // exact_width_integer_types
 #include <boost/test/unit_test.hpp>                       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
+#include <array>                                          // array
 #include <bit>                                            // byteswap
 #include <cstdint>                                        // int16_t, int32_t, uint16_t, uint32_t, uint64_t
 #include <tuple>                                          // tuple, tuple_cat
@@ -136,6 +137,19 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(ARangeOfBlocksAgreesWithTheWideValue, Split, test:
                 mismatches += test::joined<wide_type>(in_place) == xstd::byteswap(x) ? 0UZ : 1UZ;
         });
         BOOST_CHECK_EQUAL(mismatches, 0UZ);
+}
+
+// An odd number of blocks has a middle one, which stays in its place and is mirrored there.
+BOOST_AUTO_TEST_CASE(AnOddNumberOfBlocksMirrorsItsMiddleInPlace)
+{
+        constexpr auto blocks = std::array<std::uint16_t, 3>{0x0123U, 0x4567U, 0x89abU};
+        auto apart            = blocks;
+        xstd::byteswap(blocks, apart);
+        auto in_place = blocks;
+        xstd::byteswap(in_place, in_place);
+        BOOST_CHECK(in_place == apart);
+        BOOST_CHECK(apart[1] == xstd::byteswap(blocks[1]));
+        BOOST_CHECK(apart[0] == xstd::byteswap(blocks[2]) and apart[2] == xstd::byteswap(blocks[0]));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

@@ -6,8 +6,8 @@
 #ifndef XSTD_INTS_BIT_COUNTR_ZERO_HPP
 #define XSTD_INTS_BIT_COUNTR_ZERO_HPP
 
-#include <xstd/ints/detail/countr_zero.hpp>     // IWYU pragma: export; countr_zero
 #include <xstd/ints/bit/detail/block_range.hpp> // block_digits, block_range, blocks_of, nothrow_blocks
+#include <xstd/ints/detail/countr_zero.hpp>     // IWYU pragma: export; countr_zero
 #include <cstddef>                              // size_t
 
 namespace xstd {

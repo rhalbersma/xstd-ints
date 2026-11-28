@@ -6,9 +6,9 @@
 #ifndef XSTD_INTS_BIT_ROTL_HPP
 #define XSTD_INTS_BIT_ROTL_HPP
 
-#include <xstd/ints/detail/rotl.hpp>             // IWYU pragma: export; rotl
 #include <xstd/ints/bit/detail/block_range.hpp>  // aliases_exactly_or_not_at_all, block_digits, block_output_range, block_range, block_t, blocks_of
-#include <xstd/ints/bit/detail/shift_blocks.hpp> // capped_magnitude, left_turn, rotate_blocks_left, shift_blocks_left, shift_blocks_right
+#include <xstd/ints/bit/detail/shift_blocks.hpp> // rotate_blocks_left
+#include <xstd/ints/detail/rotl.hpp>             // IWYU pragma: export; rotl
 #include <cassert>                               // assert
 #include <cstddef>                               // ptrdiff_t, size_t
 #include <ranges>                                // data, size
@@ -26,8 +26,11 @@ constexpr auto rotl(R const& blocks, std::ptrdiff_t s, Out&& out)
         auto const to    = std::span<block_type>(std::ranges::data(out), std::ranges::size(out));
         assert(in.size() == to.size() and ints::detail::aliases_exactly_or_not_at_all(in, to));
         if (not in.empty()) {
-                auto const bits = in.size() * ints::detail::block_digits<R>;
-                ints::detail::rotate_blocks_left(in, to, ints::detail::left_turn(s, bits, false));
+                // Reduced before anything is negated, so the most negative count cannot overflow.
+                auto const bits    = in.size() * ints::detail::block_digits<R>;
+                auto const modulus = static_cast<std::ptrdiff_t>(bits);
+                auto const reduced = static_cast<std::size_t>(((s % modulus) + modulus) % modulus);
+                ints::detail::rotate_blocks_left(in, to, reduced);
         }
 }
 

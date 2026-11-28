@@ -6,15 +6,14 @@
 #ifndef XSTD_INTS_BIT_SHR_HPP
 #define XSTD_INTS_BIT_SHR_HPP
 
+#include <xstd/ints/bit/detail/block_range.hpp>         // aliases_exactly_or_not_at_all, block_digits, block_output_range, block_range, block_t, blocks_of
 #include <xstd/ints/bit/detail/shift.hpp>               // shift, shift_direction
+#include <xstd/ints/bit/detail/shift_blocks.hpp>        // capped_magnitude, shift_blocks_left, shift_blocks_right
 #include <xstd/ints/bit/detail/std_shifts.hpp>          // XSTD_HAS_STD_SHIFTS, std_shifts
 #include <xstd/ints/detail/integer.hpp>                 // integer
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <bit>                                          // IWYU pragma: keep; shr, where the standard library ships it
-#include <xstd/ints/bit/detail/block_range.hpp>         // aliases_exactly_or_not_at_all, block_digits, block_output_range, block_range, block_t, blocks_of
-#include <xstd/ints/bit/detail/shift_blocks.hpp>        // capped_magnitude, left_turn, rotate_blocks_left, shift_blocks_left, shift_blocks_right
 #include <cassert>                                      // assert
-#include <cstddef>                                      // ptrdiff_t, size_t
 #include <ranges>                                       // data, size
 #include <span>                                         // span
 

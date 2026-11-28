@@ -12,8 +12,8 @@
 #include <xstd/ints/detail/numeric_limits.hpp>          // numeric_limits
 #include <xstd/ints/detail/shift_count.hpp>             // shift_count_t
 #include <xstd/ints/detail/unsigned_abs.hpp>            // unsigned_abs
-#include <algorithm>                                    // rotate
-#include <cstddef>                                      // ptrdiff_t, size_t
+#include <algorithm>                                    // reverse
+#include <cstddef>                                      // size_t
 #include <ranges>                                       // iota
 #include <span>                                         // span
 
@@ -82,8 +82,10 @@ constexpr auto rotate_blocks_left(std::span<Block const> in, std::span<Block> ou
                         out[i]          = static_cast<Block>(high | low);
                 }
         } else {
-                // In place: the blocks turn first, then one pass from the top carries the leftover bits across each boundary.
-                std::rotate(out.begin(), out.end() - static_cast<std::ptrdiff_t>(blocks), out.end());
+                // In place: the blocks turn first, by three reversals, then one pass from the top carries the leftover bits.
+                std::ranges::reverse(out);
+                std::ranges::reverse(out.first(blocks));
+                std::ranges::reverse(out.subspan(blocks));
                 if (bits != 0UZ) {
                         auto const top = out[size - 1UZ];
                         for (auto i = size - 1UZ; 0UZ < i; --i) {
@@ -92,15 +94,6 @@ constexpr auto rotate_blocks_left(std::span<Block const> in, std::span<Block> ou
                         out[0UZ] = static_cast<Block>(static_cast<Block>(out[0UZ] << static_cast<shift_count>(bits)) | static_cast<Block>(top >> static_cast<shift_count>(digits - bits)));
                 }
         }
-}
-
-// A signed count as the left turn it asks for, reduced below the range's bit count; right is left the other way.
-[[nodiscard]] constexpr auto left_turn(std::ptrdiff_t s, std::size_t bits, bool right) noexcept
-        -> std::size_t
-{
-        auto const modulus = static_cast<std::ptrdiff_t>(bits);
-        auto const reduced = static_cast<std::size_t>(((s % modulus) + modulus) % modulus);
-        return right ? (bits - reduced) % bits : reduced;
 }
 
 } // namespace xstd::ints::detail

@@ -6,18 +6,18 @@
 #ifndef XSTD_INTS_BIT_BIT_REPEAT_HPP
 #define XSTD_INTS_BIT_BIT_REPEAT_HPP
 
+#include <xstd/ints/bit/detail/block_range.hpp>       // aliases_exactly_or_not_at_all, block_at_bit, block_digits, block_output_range, block_range, block_t, blocks_of
 #include <xstd/ints/bit/detail/std_permutes_bits.hpp> // XSTD_HAS_STD_BIT_PERMUTATIONS, std_permutes_bits
 #include <xstd/ints/detail/numeric_limits.hpp>        // numeric_limits
 #include <xstd/ints/detail/shift_count.hpp>           // shift_count_t
 #include <xstd/ints/detail/unsigned_integer.hpp>      // unsigned_integer
+#include <algorithm>                                  // min
 #include <bit>                                        // IWYU pragma: keep; bit_repeat, where the standard library ships it
 #include <cassert>                                    // assert
-#include <utility>                                    // unreachable
-#include <xstd/ints/bit/detail/block_range.hpp>       // aliases_exactly_or_not_at_all, block_at_bit, block_digits, block_output_range, block_range, block_t, blocks_of
-#include <algorithm>                                  // min
 #include <cstddef>                                    // size_t
 #include <ranges>                                     // data, iota, size
 #include <span>                                       // span
+#include <utility>                                    // unreachable
 
 // P3104R5's bit_repeat, over every unsigned integer xstd knows: a narrow contract, so not noexcept.
 namespace xstd {

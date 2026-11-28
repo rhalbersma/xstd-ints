@@ -55,9 +55,11 @@ template<class Block>
         if consteval {
                 return true;
         } else {
-                auto const less = std::less<Block const*>();
-                auto const same = in.data() == out.data() and in.size() == out.size();
-                return same or in.empty() or out.empty() or not less(in.data(), out.data() + out.size()) or not less(out.data(), in.data() + in.size());
+                // Bitwise, not short-circuited: every operand is cheap, and an assert's condition should add no branch.
+                auto const less  = std::less<Block const*>();
+                auto const same  = static_cast<int>(in.data() == out.data()) & static_cast<int>(in.size() == out.size());
+                auto const apart = static_cast<int>(not less(in.data(), out.data() + out.size())) | static_cast<int>(not less(out.data(), in.data() + in.size()));
+                return (same | apart) != 0;
         }
 }
 
