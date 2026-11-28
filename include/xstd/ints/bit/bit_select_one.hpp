@@ -6,18 +6,18 @@
 #ifndef XSTD_INTS_BIT_BIT_SELECT_ONE_HPP
 #define XSTD_INTS_BIT_BIT_SELECT_ONE_HPP
 
-#include <xstd/ints/bit/detail/block_select_one.hpp> // block_select_one
-#include <xstd/ints/detail/block_width.hpp>          // block_width
-#include <xstd/ints/detail/numeric_limits.hpp>       // numeric_limits
-#include <xstd/ints/detail/popcount.hpp>             // popcount
-#include <xstd/ints/detail/shift_count.hpp>          // shift_count_t
-#include <xstd/ints/detail/unsigned_integer.hpp>     // unsigned_integer
-#include <bit>                                       // popcount
-#include <cassert>                                   // assert
-#include <cstddef>                                   // size_t
-#include <utility>                                   // unreachable
-#include <xstd/ints/bit/bit_select_result.hpp>       // bit_select_result
-#include <xstd/ints/bit/detail/block_range.hpp>      // block_digits, block_range, blocks_of
+#include <xstd/ints/bit/detail/block_select_one.hpp>  // block_select_one
+#include <xstd/ints/detail/block_width.hpp>           // block_width
+#include <xstd/ints/detail/numeric_limits.hpp>        // numeric_limits
+#include <xstd/ints/detail/popcount.hpp>              // popcount
+#include <xstd/ints/detail/shift_count.hpp>           // shift_count_t
+#include <xstd/ints/detail/unsigned_integer.hpp>      // unsigned_integer
+#include <bit>                                        // popcount
+#include <cassert>                                    // assert
+#include <cstddef>                                    // size_t
+#include <utility>                                    // unreachable
+#include <xstd/ints/bit/detail/bit_select_result.hpp> // bit_select_result
+#include <xstd/ints/bit/detail/block_range.hpp>       // block_digits, block_range, blocks_of
 
 namespace xstd {
 

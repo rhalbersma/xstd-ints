@@ -6,10 +6,10 @@
 #ifndef XSTD_INTS_BIT_BIT_WIDTH_HPP
 #define XSTD_INTS_BIT_BIT_WIDTH_HPP
 
-#include <xstd/ints/detail/bit_width.hpp>       // IWYU pragma: export; bit_width
-#include <xstd/ints/bit/countl_zero.hpp>        // countl_zero
-#include <xstd/ints/bit/detail/block_range.hpp> // block_digits, block_range, blocks_of, nothrow_blocks
-#include <cstddef>                              // size_t
+#include <xstd/ints/detail/bit_width.hpp>              // IWYU pragma: export; bit_width
+#include <xstd/ints/bit/detail/countl_zero_blocks.hpp> // countl_zero
+#include <xstd/ints/bit/detail/block_range.hpp>        // block_digits, block_range, blocks_of, nothrow_blocks
+#include <cstddef>                                     // size_t
 
 namespace xstd {
 

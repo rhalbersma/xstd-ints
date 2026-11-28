@@ -6,30 +6,7 @@
 #ifndef XSTD_INTS_BIT_COUNTL_ZERO_HPP
 #define XSTD_INTS_BIT_COUNTL_ZERO_HPP
 
-#include <xstd/ints/detail/countl_zero.hpp>     // IWYU pragma: export; countl_zero
-#include <xstd/ints/bit/detail/block_range.hpp> // block_digits, block_range, blocks_of, nothrow_blocks
-#include <cstddef>                              // size_t
-
-namespace xstd {
-
-// The highest block holding a one decides, its leading zeros counted down from the top of the range.
-template<ints::detail::block_range R>
-[[nodiscard]] constexpr auto countl_zero(R const& blocks) noexcept(ints::detail::nothrow_blocks<R>)
-        -> std::size_t
-{
-        using block_type      = ints::detail::block_t<R>;
-        constexpr auto digits = ints::detail::block_digits<R>;
-        auto const span       = ints::detail::blocks_of(blocks);
-        auto count            = 0UZ;
-        for (auto i = span.size() - 1UZ; i < span.size(); --i) {
-                if (span[i] != block_type{0}) {
-                        return count + xstd::countl_zero(span[i]);
-                }
-                count += digits;
-        }
-        return count;
-}
-
-} // namespace xstd
+#include <xstd/ints/bit/detail/countl_zero_blocks.hpp> // IWYU pragma: export; countl_zero over a range of blocks
+#include <xstd/ints/detail/countl_zero.hpp>            // IWYU pragma: export; countl_zero
 
 #endif // XSTD_INTS_BIT_COUNTL_ZERO_HPP

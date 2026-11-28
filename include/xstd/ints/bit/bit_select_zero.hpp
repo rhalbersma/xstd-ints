@@ -16,7 +16,7 @@
 #include <cassert>                                    // assert
 #include <cstddef>                                    // size_t
 #include <utility>                                    // unreachable
-#include <xstd/ints/bit/bit_select_result.hpp>        // bit_select_result
+#include <xstd/ints/bit/detail/bit_select_result.hpp> // bit_select_result
 #include <xstd/ints/bit/detail/block_range.hpp>       // block_digits, block_range, blocks_of
 
 namespace xstd {
