@@ -126,7 +126,9 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(TheExtremeValues, T, selectable_types)
 {
         constexpr auto N    = static_cast<std::size_t>(xstd::numeric_limits<T>::digits);
         constexpr auto ones = xstd::numeric_limits<T>::max();
-        constexpr auto top  = static_cast<T>(T{1} << static_cast<unsigned>(N - 1UZ));
+        // Named, not written in the shift: on x86 MSVC the cast is a no-op and C4554 reads N - 1UZ as unparenthesized.
+        constexpr auto high = static_cast<unsigned>(N - 1UZ);
+        constexpr auto top  = static_cast<T>(T{1} << high);
         static_assert(xstd::bit_select_one(T{1}, 0UZ) == 0UZ);
         static_assert(xstd::bit_select_one(top, 0UZ) == N - 1UZ);
         static_assert(xstd::bit_select_one(ones, 0UZ) == 0UZ);
