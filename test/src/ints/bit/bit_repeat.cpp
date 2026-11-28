@@ -136,7 +136,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(AgreesWithTheOracle, T, permutable_types)
         BOOST_CHECK_EQUAL(mismatches, 0UZ);
 }
 
-// A range of blocks repeats as the one wide value its blocks make up, for periods inside a block, across blocks and past the width.
+// A range of blocks repeats as its wide value does, for periods inside a block, across blocks and past the width.
 BOOST_AUTO_TEST_CASE_TEMPLATE(ARangeOfBlocksAgreesWithTheWideValue, Split, test::block_splits)
 {
         using wide_type  = Split::wide_type;

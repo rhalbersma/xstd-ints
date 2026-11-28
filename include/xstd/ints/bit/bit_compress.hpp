@@ -77,7 +77,7 @@ constexpr auto bit_compress(R const& src, M const& mask, Out&& out)
         auto filled  = 0UZ;
         auto written = 0UZ;
         for (auto const i : std::views::iota(0UZ, from.size())) {
-                // Read before the write below: the block written is never above this one, so the output may be either input.
+                // Read before the write below: the block written is never above this one, so the output may be an input.
                 auto const packed = xstd::bit_compress(from[i], through[i]);
                 auto const count  = xstd::popcount(through[i]);
                 pending           = static_cast<block_type>(pending | static_cast<block_type>(packed << static_cast<shift_count>(filled)));

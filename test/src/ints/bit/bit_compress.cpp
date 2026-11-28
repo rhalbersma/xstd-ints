@@ -176,7 +176,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(AgreesWithStdWhereStdAnswers, T, permutable_types)
 
 #endif
 
-// A range of blocks answers as the one wide value its blocks make up, into another range, over the source and over the mask.
+// A range of blocks answers as the one wide value its blocks make up: apart, over the source and over the mask.
 BOOST_AUTO_TEST_CASE_TEMPLATE(ARangeOfBlocksAgreesWithTheWideValue, Split, test::block_splits)
 {
         using wide_type  = Split::wide_type;

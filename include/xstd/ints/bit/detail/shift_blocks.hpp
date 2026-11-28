@@ -12,10 +12,12 @@
 #include <xstd/ints/detail/numeric_limits.hpp>          // numeric_limits
 #include <xstd/ints/detail/shift_count.hpp>             // shift_count_t
 #include <xstd/ints/detail/unsigned_abs.hpp>            // unsigned_abs
-#include <algorithm>                                    // reverse
+#include <algorithm>                                    // min
 #include <cstddef>                                      // size_t
+#include <numeric>                                      // gcd
 #include <ranges>                                       // iota
 #include <span>                                         // span
+#include <utility>                                      // swap
 
 namespace xstd::ints::detail {
 
@@ -27,13 +29,13 @@ template<integer S>
         auto const magnitude = xstd::unsigned_abs(s);
         using magnitude_type = decltype(magnitude);
         if constexpr (numeric_limits<magnitude_type>::digits > numeric_limits<std::size_t>::digits) {
-                return magnitude >= static_cast<magnitude_type>(bits) ? bits : static_cast<std::size_t>(magnitude);
+                return static_cast<std::size_t>(std::min(magnitude, static_cast<magnitude_type>(bits)));
         } else {
-                return static_cast<std::size_t>(magnitude) >= bits ? bits : static_cast<std::size_t>(magnitude);
+                return std::min(static_cast<std::size_t>(magnitude), bits);
         }
 }
 
-// Towards the low end by count bits, at most the range's: each block reads at or above its place, so low blocks go first.
+// Towards the low end by count bits, at most the range's: a block reads at or above its place, so low ones go first.
 template<class Block>
 constexpr auto shift_blocks_right(std::span<Block const> in, std::span<Block> out, std::size_t count) noexcept(nothrow_const_operators<Block>)
         -> void
@@ -44,7 +46,7 @@ constexpr auto shift_blocks_right(std::span<Block const> in, std::span<Block> ou
         }
 }
 
-// Towards the high end by count bits, at most the range's: each block reads at or below its place, so high blocks go first.
+// Towards the high end by count bits, at most the range's: a block reads at or below its place, so high ones go first.
 template<class Block>
 constexpr auto shift_blocks_left(std::span<Block const> in, std::span<Block> out, std::size_t count) noexcept(nothrow_const_operators<Block>)
         -> void
@@ -82,10 +84,16 @@ constexpr auto rotate_blocks_left(std::span<Block const> in, std::span<Block> ou
                         out[i]          = static_cast<Block>(high | low);
                 }
         } else {
-                // In place: the blocks turn first, by three reversals, then one pass from the top carries the leftover bits.
-                std::ranges::reverse(out);
-                std::ranges::reverse(out.first(blocks));
-                std::ranges::reverse(out.subspan(blocks));
+                // In place the blocks turn by cycles, each index reduced by the size: GCC 15 misreads std::rotate's.
+                for (auto const start : std::views::iota(0UZ, std::gcd(size, blocks))) {
+                        auto held = out[start];
+                        auto at   = start;
+                        do {
+                                at = (at + blocks) % size;
+                                std::swap(held, out[at]);
+                        } while (at != start);
+                }
+                // Then one pass from the top carries the leftover bits across each boundary.
                 if (bits != 0UZ) {
                         auto const top = out[size - 1UZ];
                         for (auto i = size - 1UZ; 0UZ < i; --i) {

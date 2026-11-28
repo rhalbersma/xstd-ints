@@ -72,7 +72,7 @@ constexpr auto bit_expand(R const& src, M const& mask, Out&& out)
         assert(from.size() == through.size() and from.size() == to.size());
         assert(ints::detail::aliases_exactly_or_not_at_all(from, to) and ints::detail::aliases_exactly_or_not_at_all(through, to));
         if (from.data() == to.data()) {
-                // A block reads at or below its own place, so writing from the top never overwrites a bit still to be read.
+                // A block reads at or below its own place, so writing from the top overwrites no bit still to be read.
                 auto consumed = 0UZ;
                 for (auto const block : through) {
                         consumed += xstd::popcount(block);
