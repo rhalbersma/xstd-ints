@@ -319,6 +319,7 @@ All 55 run, their negative cases included: `bool`, the character types, the sign
 
 - `bit_ceil.pass.cpp`'s `LIBCPP_ASSERT_NOEXCEPT` is dropped: [[bit.pow.two]](https://eel.is/c++draft/bit.pow.two) gives `bit_ceil` a precondition and no `noexcept`, which libc++ adds as an extension.
 - The other bit tests' `noexcept` assertions become `noexcept(xstd::f(T())) == xstd::nothrow_const_operators<T>`: `noexcept` for the standard types and Boost's, not for `absl::uint128`, whose operators declare none.
+- The five counting tests and `bit_width.pass.cpp` assert a result of type `int`; the mapping expects `std::size_t`, the type xstd's counts have.
 - `abs.pass.cpp` drops the plain `char` case and the three floating-point ones, since `xstd::abs` takes an `integer`; its return type, the promoted one, is [[c.math.abs]](https://eel.is/c++draft/c.math.abs)'s.
 - The concepts tests expect `bool` and the six character types to be integers, as [[basic.fundamental]](https://eel.is/c++draft/basic.fundamental) makes them integral, or to follow their signedness; the mapping expects each to be turned away instead. `xstd::integer` is P3701R0's boundary, a type that is one half of its own signed and unsigned pair, which none of them is. The rest hold as written: every standard and extended integer type admitted, with its qualifiers, and `void`, the floating-point types, references, pointers, enumerations and classes refused.
 
@@ -340,6 +341,7 @@ All 47 build and the 8 runnable ones run. `bit_ceil_neg.cc` is expected to abort
 
 - `bit_ceil.cc`'s `static_assert( noexcept(std::bit_ceil(x)) )` is dropped, as for libc++.
 - `bit_ceil.cc` and `bit_ceil_neg.cc` discard `bit_ceil`'s result in three places, which xstd marks `[[nodiscard]]`, as libc++ does; the mapping casts each to `void`.
+- `lwg3656.cc` asserts that `bit_width` returns `int`; the mapping expects `std::size_t`, as for libc++.
 - `byteswap.cc`'s `static_assert` on `byteswap<volatile uint32_t>` is dropped: [[expr.const]](https://eel.is/c++draft/expr.const) makes no read of a volatile object a constant expression. GCC lets its own `std::byteswap` make one; Clang rejects that line for `std::byteswap` too.
 - `dr2735.cc` drops the plain `char` case, as for libc++, and `dr2192.cc`, which asks `abs` for the three floating-point types and nothing else, is expected not to compile.
 - `dr2192_neg.cc` and the two `typedefs_neg.cc` are expected not to compile, as libstdc++'s are, but with other diagnostics than their `dg-error` lines ask for: `xstd::abs` refuses `abs(0u)` by its constraint rather than as an ambiguous call, and `xstd::make_signed` and `make_unsigned` name no type outside their domain rather than being incomplete.
@@ -359,6 +361,7 @@ All 47 build and the 8 runnable ones run. `bit_ceil_neg.cc` is expected to abort
 The tests call what they test unqualified, under a using-directive for `std`, so the mapping rewrites each unqualified name to `xstd::`. All four build and the three runnable ones run, on both legs. After its own types, `P0556R3` runs again over the bit-precise widths and `boost::int128::uint128`, the unsigned types with `constexpr` operators, since every check in it is also constant-evaluated. `P0553R4` keeps to the standard types: its rotation patterns are 64-bit constants and assume a width divisible by four. The departures:
 
 - The tests are written for Windows, whose LLP64 model has a 32-bit `long`, and for MSVC's 16-bit `wchar_t`. The legs run on Linux, so the mapping replaces each such expectation with the LP64 answer: `make_signed` and `make_unsigned` of `wchar_t` and of the enumerations over `wchar_t`, `long`, `unsigned long`, `long long` and `unsigned long long`, and `byteswap` of `wchar_t`, `long` and `unsigned long`. [[meta.trans.sign]](https://eel.is/c++draft/meta.trans.sign) picks the lowest-ranked type of an enumeration's size, which under LP64 is `long`.
+- `P0556R3`'s assertion that `bit_width` returns `int`, for LWG 3656, expects `std::size_t`, as for libc++.
 - `make_signed` of an enumeration over `bool` is left out under libc++, whose `std::make_signed` rejects what [[meta.trans.sign]](https://eel.is/c++draft/meta.trans.sign) admits, and `xstd::make_signed` delegates to it there.
 
 Three tests are not taken. `P0898R3_concepts` tests `integral` and its refinements, but its support header includes the MSVC STL's own `<yvals_core.h>`, which no Linux leg has. `P0067R5_charconv` writes integers and floating-point values with the same `to_chars` in one file, and `xstd::to_chars` writes integers only. `VSO_0000000_type_traits` checks `is_signed` and `is_unsigned` in three of its 1473 lines, all of them for `void`.
