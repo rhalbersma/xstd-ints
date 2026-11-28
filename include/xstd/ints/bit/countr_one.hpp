@@ -11,6 +11,8 @@
 #include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
 #include <bit>                                          // countr_one
 #include <cstddef>                                      // size_t
+#include <xstd/ints/bit/detail/block_range.hpp>         // block_digits, block_range, blocks_of, nothrow_blocks
+#include <cstddef>                                      // size_t
 
 // [bit.count] over every unsigned integer xstd knows.
 namespace xstd {
@@ -31,6 +33,24 @@ template<unsigned_integer T>
         -> std::size_t
 {
         return xstd::countr_zero(static_cast<T>(~x));
+}
+
+// The lowest block holding a zero decides, its trailing ones counted up from its offset.
+template<ints::detail::block_range R>
+[[nodiscard]] constexpr auto countr_one(R const& blocks) noexcept(ints::detail::nothrow_blocks<R>)
+        -> std::size_t
+{
+        using block_type      = ints::detail::block_t<R>;
+        constexpr auto digits = ints::detail::block_digits<R>;
+        auto count            = 0UZ;
+        for (auto const block : ints::detail::blocks_of(blocks)) {
+                auto const zeros = static_cast<block_type>(~block);
+                if (zeros != block_type{0}) {
+                        return count + xstd::countr_zero(zeros);
+                }
+                count += digits;
+        }
+        return count;
 }
 
 } // namespace xstd

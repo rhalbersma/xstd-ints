@@ -16,6 +16,8 @@
 #include <cassert>                                   // assert
 #include <cstddef>                                   // size_t
 #include <utility>                                   // unreachable
+#include <xstd/ints/bit/bit_select_result.hpp>       // bit_select_result
+#include <xstd/ints/bit/detail/block_range.hpp>      // block_digits, block_range, blocks_of
 
 namespace xstd {
 
@@ -51,6 +53,24 @@ template<unsigned_integer T>
                 }
                 return static_cast<std::size_t>(offset) + ints::detail::block_select_one(block, rank);
         }
+}
+
+// Whole blocks are skipped by their ones; a range holding too few answers its bit count and how many it was short.
+template<ints::detail::block_range R>
+[[nodiscard]] constexpr auto bit_select_one(R const& blocks, std::size_t k)
+        -> bit_select_result
+{
+        constexpr auto digits = ints::detail::block_digits<R>;
+        auto offset           = 0UZ;
+        for (auto const block : ints::detail::blocks_of(blocks)) {
+                auto const count = xstd::popcount(block);
+                if (k < count) {
+                        return {.position = offset + xstd::bit_select_one(block, k), .missing = 0UZ};
+                }
+                k -= count;
+                offset += digits;
+        }
+        return {.position = offset, .missing = k + 1UZ};
 }
 
 } // namespace xstd
