@@ -7,6 +7,7 @@
 #include <xstd/ints/bit/popcount.hpp>        // popcount
 #include <xstd/ints/cstdint.hpp>             // XSTD_HAS_BIT_INT, XSTD_HAS_INT128, bit_int, bit_uint, uint128
 #include <xstd/ints/limits.hpp>              // numeric_limits
+#include <test/bit/block_ranges.hpp>         // block_splits, blocks_of
 #include <test/bit/oracle.hpp>               // oracle_bit_select_zero
 #include <test/bit/sweep.hpp>                // alternating_ones, bit_precise_sweep_types, for_each_edge_value_at, for_each_sweep_value, holds_at_every_position, width
 #include <test/constexpr_check.hpp>          // XSTD_CONSTEXPR_CHECK
@@ -16,6 +17,7 @@
 #include <cstddef>                           // size_t
 #include <cstdint>                           // SIZE_MAX, int32_t, uint32_t, uint64_t
 #include <ranges>                            // iota
+#include <span>                              // span
 #include <tuple>                             // tuple_cat
 #include <type_traits>                       // integral_constant
 #include <utility>                           // declval, make_integer_sequence
@@ -157,6 +159,27 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(AgreesWithTheOracle, T, selectable_types)
                 }
         });
         BOOST_CHECK_EQUAL(mismatches, 0UZ);
+}
+
+// A range of blocks finds every rank where the one wide value does, and past the last answers its bit count and shortfall.
+BOOST_AUTO_TEST_CASE_TEMPLATE(ARangeOfBlocksAgreesWithTheWideValue, Split, test::block_splits)
+{
+        using wide_type  = Split::wide_type;
+        using block_type = Split::block_type;
+        static_assert(std::same_as<decltype(xstd::bit_select_zero(std::span<block_type const>(), 0UZ)), xstd::bit_select_result>);
+        auto mismatches = 0UZ;
+        test::for_each_sweep_value<wide_type>([&](wide_type x) -> void {
+                auto const blocks = test::blocks_of<block_type>(x);
+                auto const count  = test::width<wide_type> - xstd::popcount(x);
+                for (auto const k : std::views::iota(0UZ, count)) {
+                        mismatches += xstd::bit_select_zero(blocks, k) == xstd::bit_select_result{.position = xstd::bit_select_zero(x, k), .missing = 0UZ} ? 0UZ : 1UZ;
+                }
+                for (auto const past : {0UZ, 1UZ, 100UZ}) {
+                        mismatches += xstd::bit_select_zero(blocks, count + past) == xstd::bit_select_result{.position = test::width<wide_type>, .missing = past + 1UZ} ? 0UZ : 1UZ;
+                }
+        });
+        BOOST_CHECK_EQUAL(mismatches, 0UZ);
+        BOOST_CHECK((xstd::bit_select_zero(std::span<block_type const>(), 4UZ) == xstd::bit_select_result{.position = 0UZ, .missing = 5UZ}));
 }
 
 BOOST_AUTO_TEST_SUITE_END()

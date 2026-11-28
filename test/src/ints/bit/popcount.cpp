@@ -7,6 +7,7 @@
 #include <xstd/ints/concepts/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/cstdint.hpp>                          // XSTD_HAS_INT128, bit_int, bit_uint, uint128
 #include <xstd/ints/limits.hpp>                           // numeric_limits
+#include <test/bit/block_ranges.hpp>                      // block_splits, blocks_of
 #include <test/bit/oracle.hpp>                            // oracle_popcount
 #include <test/bit/sweep.hpp>                             // TEST_HAS_BIT_PRECISE_BIT, bit_precise_sweep_types, for_each_edge_value, for_each_sweep_value
 #include <test/constexpr_check.hpp>                       // XSTD_CONSTEXPR_CHECK
@@ -16,8 +17,10 @@
 #include <concepts>                                       // unsigned_integral
 #include <cstddef>                                        // size_t
 #include <cstdint>                                        // uint64_t
+#include <span>                                           // span
 #include <tuple>                                          // tuple_cat
 #include <utility>                                        // cmp_equal, declval
+#include <vector>                                         // vector
 
 namespace {
 
@@ -142,6 +145,25 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(BitPreciseAgreesWithTheOracle, T, test::bit_precis
 }
 
 #endif
+
+// A range of blocks answers as the one wide value its blocks make up, and an empty range as a value of no bits.
+BOOST_AUTO_TEST_CASE_TEMPLATE(ARangeOfBlocksAgreesWithTheWideValue, Split, test::block_splits)
+{
+        using wide_type  = Split::wide_type;
+        using block_type = Split::block_type;
+        static_assert(xstd::popcount(test::blocks_of<block_type>(xstd::numeric_limits<wide_type>::max())) == xstd::popcount(xstd::numeric_limits<wide_type>::max()));
+        static_assert(xstd::popcount(test::blocks_of<block_type>(wide_type{1})) == xstd::popcount(wide_type{1}));
+        static_assert(std::same_as<decltype(xstd::popcount(std::span<block_type const>())), std::size_t>);
+        auto mismatches = 0UZ;
+        test::for_each_sweep_value<wide_type>([&](wide_type x) -> void {
+                auto const blocks = test::blocks_of<block_type>(x);
+                mismatches += xstd::popcount(blocks) == xstd::popcount(x) ? 0UZ : 1UZ;
+                mismatches += xstd::popcount(std::vector<block_type>(blocks.begin(), blocks.end())) == xstd::popcount(x) ? 0UZ : 1UZ;
+                mismatches += xstd::popcount(std::span<block_type const>(blocks)) == xstd::popcount(x) ? 0UZ : 1UZ;
+        });
+        BOOST_CHECK_EQUAL(mismatches, 0UZ);
+        BOOST_CHECK(xstd::popcount(std::span<block_type const>()) == 0UZ);
+}
 
 BOOST_AUTO_TEST_SUITE_END()
 BOOST_AUTO_TEST_SUITE_END()
