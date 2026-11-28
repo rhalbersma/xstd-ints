@@ -13,11 +13,14 @@
 #include <test/constexpr_check.hpp>                       // XSTD_CONSTEXPR_CHECK
 #include <test/exact_width_types.hpp>                     // absl_unsigned_types, boost_unsigned_types, std_unsigned_types, xstd_unsigned_types
 #include <boost/test/unit_test.hpp>                       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
+#include <array>                                          // array
 #include <bit>                                            // popcount
 #include <concepts>                                       // unsigned_integral
 #include <cstddef>                                        // size_t
 #include <cstdint>                                        // uint64_t
+#include <deque>                                          // deque
 #include <span>                                           // span
+#include <string>                                         // string
 #include <tuple>                                          // tuple_cat
 #include <utility>                                        // cmp_equal, declval
 #include <vector>                                         // vector
@@ -30,6 +33,9 @@ using basis_unsigned_types = decltype(std::tuple_cat(
         std::declval<test::boost_unsigned_types>(), std::declval<test::absl_unsigned_types>(),
         std::declval<test::bit_precise_sweep_types>()
 ));
+
+template<class R>
+concept range_answers = requires (R const& blocks) { xstd::popcount(blocks); };
 
 } // namespace
 
@@ -145,6 +151,21 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(BitPreciseAgreesWithTheOracle, T, test::bit_precis
 }
 
 #endif
+
+// Blocks in contiguous storage, of an unsigned integer type: the containers users keep words in, and no near-miss.
+BOOST_AUTO_TEST_CASE(TheRangeConstraintIsContiguousUnsignedBlocks)
+{
+        static_assert(range_answers<std::uint64_t[16]>);
+        static_assert(range_answers<std::array<std::uint64_t, 16>>);
+        static_assert(range_answers<std::vector<std::uint8_t>>);
+        static_assert(range_answers<std::span<std::uint32_t const>>);
+        // Bits already packed by the container, storage in pieces, signed words, and characters: none is a range of blocks.
+        static_assert(not range_answers<std::vector<bool>>);
+        static_assert(not range_answers<std::deque<std::uint64_t>>);
+        static_assert(not range_answers<std::array<std::int64_t, 4>>);
+        static_assert(not range_answers<std::string>);
+        BOOST_CHECK(true);
+}
 
 // A range of blocks answers as the one wide value its blocks make up, and an empty range as a value of no bits.
 BOOST_AUTO_TEST_CASE_TEMPLATE(ARangeOfBlocksAgreesWithTheWideValue, Split, test::block_splits)
