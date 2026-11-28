@@ -87,6 +87,7 @@ target_sources(
         include/xstd/ints/bit/detail/portable/block_select_one.hpp
         include/xstd/ints/bit/detail/portable/block_select_zero.hpp
         include/xstd/ints/bit/detail/shift.hpp
+        include/xstd/ints/bit/detail/shift_blocks.hpp
         include/xstd/ints/bit/detail/std_permutes_bits.hpp
         include/xstd/ints/bit/detail/std_shifts.hpp
         include/xstd/ints/bit/detail/std_swaps_bytes.hpp
