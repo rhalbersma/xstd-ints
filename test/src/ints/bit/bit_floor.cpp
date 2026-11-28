@@ -7,6 +7,7 @@
 #include <xstd/ints/concepts/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/cstdint.hpp>                          // XSTD_HAS_BIT_INT, XSTD_HAS_INT128, bit_int, bit_uint, int128, uint128
 #include <xstd/ints/limits.hpp>                           // numeric_limits
+#include <test/bit/block_ranges.hpp>                      // block_splits, blocks_of, joined
 #include <test/bit/oracle.hpp>                            // oracle_bit_floor
 #include <test/bit/sweep.hpp>                             // bit_precise_sweep_types, for_each_edge_value_at, for_each_sweep_value, holds_at_every_position
 #include <test/constexpr_check.hpp>                       // XSTD_CONSTEXPR_CHECK
@@ -100,6 +101,26 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(AgreesWithTheOracle, T, basis_unsigned_types)
         static_assert(test::holds_at_every_position<agrees_at<T>>(std::make_integer_sequence<int, xstd::numeric_limits<T>::digits>{}));
         auto mismatches = 0UZ;
         test::for_each_sweep_value<T>([&](T x) -> void { mismatches += xstd::bit_floor(x) == test::oracle_bit_floor(x) ? 0UZ : 1UZ; });
+        BOOST_CHECK_EQUAL(mismatches, 0UZ);
+}
+
+// A range of blocks rounds down as the one wide value its blocks make up, into another range and in place.
+BOOST_AUTO_TEST_CASE_TEMPLATE(ARangeOfBlocksAgreesWithTheWideValue, Split, test::block_splits)
+{
+        using wide_type  = Split::wide_type;
+        using block_type = Split::block_type;
+        auto mismatches  = 0UZ;
+        test::for_each_sweep_value<wide_type>([&](wide_type x) -> void {
+                auto const blocks = test::blocks_of<block_type>(x);
+                auto apart        = blocks;
+                xstd::bit_floor(blocks, apart);
+                auto in_place = blocks;
+                xstd::bit_floor(in_place, in_place);
+                // Bound by reference: Clang 19 crashes emitting a const local _BitInt over 128 bits.
+                auto const& expected = xstd::bit_floor(x);
+                mismatches += test::joined<wide_type>(apart) == expected ? 0UZ : 1UZ;
+                mismatches += test::joined<wide_type>(in_place) == expected ? 0UZ : 1UZ;
+        });
         BOOST_CHECK_EQUAL(mismatches, 0UZ);
 }
 
