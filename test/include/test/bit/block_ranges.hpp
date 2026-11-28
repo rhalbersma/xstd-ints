@@ -37,6 +37,18 @@ template<class Block, class Wide>
         return blocks;
 }
 
+// The wide value a range of blocks makes up, block 0 least significant.
+template<class Wide, class Block, std::size_t K>
+[[nodiscard]] constexpr auto joined(std::array<Block, K> const& blocks) noexcept
+        -> Wide
+{
+        auto value = Wide{0};
+        for (auto const i : std::views::iota(0UZ, K)) {
+                value = static_cast<Wide>(value | static_cast<Wide>(static_cast<Wide>(blocks[i]) << static_cast<unsigned>(i * width<Block>)));
+        }
+        return value;
+}
+
 using narrow_splits = std::tuple<
         split<std::uint16_t, std::uint8_t>, split<std::uint32_t, std::uint8_t>, split<std::uint64_t, std::uint8_t>,
         split<std::uint64_t, std::uint16_t>, split<std::uint64_t, std::uint32_t>>;

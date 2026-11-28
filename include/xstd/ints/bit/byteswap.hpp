@@ -14,6 +14,10 @@
 #include <xstd/ints/detail/numeric_limits.hpp>          // numeric_limits
 #include <bit>                                          // byteswap
 #include <cstddef>                                      // size_t
+#include <xstd/ints/bit/detail/block_range.hpp>         // aliases_exactly_or_not_at_all, block_output_range, block_range, block_t, blocks_of, mirror_range
+#include <cassert>                                      // assert
+#include <ranges>                                       // data, size
+#include <span>                                         // span
 
 // [bit.byteswap] over every integer xstd knows whose width is a whole number of bytes.
 namespace xstd {
@@ -33,6 +37,18 @@ template<integer T>
         -> T
 {
         return static_cast<T>(ints::detail::mirror_blocks(static_cast<make_unsigned_t<T>>(x), [](std::size_t block) noexcept -> std::size_t { return std::byteswap(block); }));
+}
+
+// The range read as one wide value has its bytes reversed: each block's, and the blocks' own order.
+template<ints::detail::block_range R, ints::detail::block_output_range<ints::detail::block_t<R>> Out>
+constexpr auto byteswap(R const& blocks, Out&& out)
+        -> void
+{
+        using block_type = ints::detail::block_t<R>;
+        auto const in    = ints::detail::blocks_of(blocks);
+        auto const to    = std::span<block_type>(std::ranges::data(out), std::ranges::size(out));
+        assert(in.size() == to.size() and ints::detail::aliases_exactly_or_not_at_all(in, to));
+        ints::detail::mirror_range(in, to, [](block_type block) -> block_type { return xstd::byteswap(block); });
 }
 
 } // namespace xstd

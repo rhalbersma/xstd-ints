@@ -8,10 +8,14 @@
 
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/numeric_limits.hpp>          // numeric_limits
+#include <xstd/ints/detail/shift_count.hpp>             // shift_count_t
 #include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
+#include <concepts>                                     // same_as
 #include <cstddef>                                      // size_t
-#include <ranges>                                       // contiguous_range, range_value_t, sized_range
+#include <functional>                                   // less
+#include <ranges>                                       // borrowed_range, contiguous_range, iota, range_reference_t, range_value_t, sized_range
 #include <span>                                         // span
+#include <type_traits>                                  // is_lvalue_reference_v
 
 namespace xstd::ints::detail {
 
@@ -34,6 +38,68 @@ template<block_range R>
         -> std::span<block_t<R> const>
 {
         return std::span<block_t<R> const>(std::ranges::data(blocks), std::ranges::size(blocks));
+}
+
+// Where a result is written: blocks of the input's type in contiguous storage that outlives the call.
+template<class Out, class Block>
+concept block_output_range =
+        std::ranges::contiguous_range<Out> and std::ranges::sized_range<Out> and
+        std::same_as<std::ranges::range_reference_t<Out>, Block&> and
+        (std::is_lvalue_reference_v<Out> or std::ranges::borrowed_range<Out>);
+
+// An output may be the input itself, block for block, or lie wholly apart from it: an overlap in between is refused.
+template<class Block>
+[[nodiscard]] constexpr auto aliases_exactly_or_not_at_all(std::span<Block const> in, std::span<Block> out) noexcept
+        -> bool
+{
+        if consteval {
+                return true;
+        } else {
+                auto const less = std::less<Block const*>();
+                auto const same = in.data() == out.data() and in.size() == out.size();
+                return same or in.empty() or out.empty() or not less(in.data(), out.data() + out.size()) or not less(out.data(), in.data() + in.size());
+        }
+}
+
+// The block's worth of bits that starts at bit position at, with zeros where the range has ended.
+template<class Block>
+[[nodiscard]] constexpr auto block_at_bit(std::span<Block const> blocks, std::size_t at) noexcept(nothrow_const_operators<Block>)
+        -> Block
+{
+        using shift_count     = shift_count_t<Block>;
+        constexpr auto digits = static_cast<std::size_t>(numeric_limits<Block>::digits);
+        auto const index      = at / digits;
+        auto const shift      = at % digits;
+        if (index >= blocks.size()) {
+                return Block{0};
+        }
+        auto const low = static_cast<Block>(blocks[index] >> static_cast<shift_count>(shift));
+        if (shift == 0UZ or index + 1UZ >= blocks.size()) {
+                return low;
+        }
+        return static_cast<Block>(low | static_cast<Block>(blocks[index + 1UZ] << static_cast<shift_count>(digits - shift)));
+}
+
+// Each block mirrored and sent to the mirror of its place, which reverses whatever unit mirror reverses within a block.
+template<class Block, class Mirror>
+constexpr auto mirror_range(std::span<Block const> in, std::span<Block> out, Mirror mirror) noexcept(nothrow_const_operators<Block>)
+        -> void
+{
+        auto const size = in.size();
+        if (in.data() == out.data()) {
+                for (auto const i : std::views::iota(0UZ, size / 2UZ)) {
+                        auto const low      = mirror(out[i]);
+                        out[i]              = mirror(out[size - 1UZ - i]);
+                        out[size - 1UZ - i] = low;
+                }
+                if (size % 2UZ != 0UZ) {
+                        out[size / 2UZ] = mirror(out[size / 2UZ]);
+                }
+        } else {
+                for (auto const i : std::views::iota(0UZ, size)) {
+                        out[i] = mirror(in[size - 1UZ - i]);
+                }
+        }
 }
 
 } // namespace xstd::ints::detail

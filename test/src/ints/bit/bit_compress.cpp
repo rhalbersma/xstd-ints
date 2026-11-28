@@ -7,6 +7,7 @@
 #include <xstd/ints/concepts/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/cstdint.hpp>                          // XSTD_HAS_BIT_INT, XSTD_HAS_INT128, bit_int, bit_uint, uint128
 #include <xstd/ints/limits.hpp>                           // numeric_limits
+#include <test/bit/block_ranges.hpp>                      // block_splits, blocks_of, joined
 #include <test/bit/oracle.hpp>                            // oracle_bit_compress
 #include <test/bit/shift_count.hpp>                       // shift_count_t
 #include <test/bit/sweep.hpp>                             // alternating_ones, bit_precise_sweep_types, for_each_edge_value_at, for_each_sweep_pair, for_each_sweep_value, holds_at_every_position, width
@@ -174,6 +175,30 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(AgreesWithStdWhereStdAnswers, T, permutable_types)
 }
 
 #endif
+
+// A range of blocks answers as the one wide value its blocks make up, into another range, over the source and over the mask.
+BOOST_AUTO_TEST_CASE_TEMPLATE(ARangeOfBlocksAgreesWithTheWideValue, Split, test::block_splits)
+{
+        using wide_type  = Split::wide_type;
+        using block_type = Split::block_type;
+        auto mismatches  = 0UZ;
+        test::for_each_sweep_pair<wide_type>([&](wide_type x, wide_type m) -> void {
+                auto const src  = test::blocks_of<block_type>(x);
+                auto const mask = test::blocks_of<block_type>(m);
+                auto apart      = src;
+                xstd::bit_compress(src, mask, apart);
+                auto over_source = src;
+                xstd::bit_compress(over_source, mask, over_source);
+                auto over_mask = mask;
+                xstd::bit_compress(src, over_mask, over_mask);
+                // Bound by reference: Clang 19 crashes emitting a const local _BitInt over 128 bits.
+                auto const& expected = xstd::bit_compress(x, m);
+                mismatches += test::joined<wide_type>(apart) == expected ? 0UZ : 1UZ;
+                mismatches += test::joined<wide_type>(over_source) == expected ? 0UZ : 1UZ;
+                mismatches += test::joined<wide_type>(over_mask) == expected ? 0UZ : 1UZ;
+        });
+        BOOST_CHECK_EQUAL(mismatches, 0UZ);
+}
 
 BOOST_AUTO_TEST_SUITE_END()
 BOOST_AUTO_TEST_SUITE_END()

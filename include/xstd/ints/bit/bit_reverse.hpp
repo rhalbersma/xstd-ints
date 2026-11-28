@@ -13,6 +13,10 @@
 #include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
 #include <bit>                                          // IWYU pragma: keep; bit_reverse, where the standard library ships it
 #include <cstddef>                                      // size_t
+#include <xstd/ints/bit/detail/block_range.hpp>         // aliases_exactly_or_not_at_all, block_output_range, block_range, block_t, blocks_of, mirror_range
+#include <cassert>                                      // assert
+#include <ranges>                                       // data, size
+#include <span>                                         // span
 
 // P3104R5's bit_reverse, over every unsigned integer xstd knows.
 namespace xstd {
@@ -37,6 +41,18 @@ template<unsigned_integer T>
 {
         // A lambda rather than the function: GCC inlines neither block through a function passed as an argument.
         return ints::detail::mirror_blocks(x, [](std::size_t block) noexcept -> std::size_t { return ints::detail::block_reverse(block); });
+}
+
+// The range read as one wide value has its bits reversed: each block's, and the blocks' own order.
+template<ints::detail::block_range R, ints::detail::block_output_range<ints::detail::block_t<R>> Out>
+constexpr auto bit_reverse(R const& blocks, Out&& out)
+        -> void
+{
+        using block_type = ints::detail::block_t<R>;
+        auto const in    = ints::detail::blocks_of(blocks);
+        auto const to    = std::span<block_type>(std::ranges::data(out), std::ranges::size(out));
+        assert(in.size() == to.size() and ints::detail::aliases_exactly_or_not_at_all(in, to));
+        ints::detail::mirror_range(in, to, [](block_type block) -> block_type { return xstd::bit_reverse(block); });
 }
 
 } // namespace xstd
