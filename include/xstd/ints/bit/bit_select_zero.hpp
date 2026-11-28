@@ -39,7 +39,7 @@ template<unsigned_integer T>
                 using shift_count = ints::detail::shift_count_t<T>;
                 constexpr auto N  = shift_count{numeric_limits<T>::digits};
                 constexpr auto L  = shift_count{ints::detail::block_width};
-                // By the precondition the k-th zero lies below the top block's padding once the lower blocks are skipped.
+                // By the precondition the k-th zero lies below the top block's padding once lower blocks are skipped.
                 constexpr auto top = static_cast<shift_count>((N - 1) / L * L);
                 auto rank          = static_cast<unsigned>(k);
                 auto offset        = shift_count{0};
