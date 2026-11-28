@@ -243,6 +243,36 @@ count where the result could be negative. The price is that these six are no dro
 where the result type is spelled: `int n = xstd::popcount(x)` narrows. `rotl` and `rotr` keep their `int` count,
 whose sign is the direction, and `bit_repeat` its `int` length, which it forwards to `std::bit_repeat`.
 
+### Ranges of blocks
+
+Every function of `<xstd/ints/bit.hpp>` also takes a range of blocks, a sized contiguous range of unsigned integers,
+and reads it as one wide integer with block 0 least significant. It is what the library's own wide types already
+are inside: `popcount` of a 128-bit class sums its blocks, and `bit_select_one` skips them by their population. The
+overloads give a caller holding sixteen words, or a container holding a million, the same names.
+
+What they do not carry is a reading. Whether the bits are a set, a sequence or a string is xstd-bits' to say, and
+its algorithms are built over these: a window of bits is a masked first block, a masked last block and the whole
+blocks between, and only the last of those is a range of blocks. So the overloads take whole blocks and no bit
+offsets.
+
+- **The parameter is a range, not a `std::span`.** A `span<T const>` parameter deduces from nothing but a span, so a
+  `vector` or a C array would need a cast. The word overloads are constrained on an integer and these on a range, and
+  no type models both.
+- **A result that is bits goes to an output range.** A range owns nothing, so it cannot return one by value, and
+  returning a container would choose one. The output has the input's block type and size, and may be an input, block
+  for block; any other overlap is a precondition violation. Each overload writes in the order that makes that safe:
+  a right shift low blocks first, a left shift high blocks first, a compression through one pending block that is
+  written when full, an expansion from the top down where the output is the source, and a rotation in place by
+  turning the blocks and then carrying the leftover bits across each boundary in one pass.
+- **Selection reports a shortfall.** The word forms have a precondition, `k` below the population. A range is often
+  one piece of something longer, so `bit_select_one` and `bit_select_zero` return the position and how many the range
+  was short, and the caller carries on into the next piece without counting this one first.
+- **Counts are signed where the sign is a direction.** `rotl` and `rotr` take a `std::ptrdiff_t`, which a range's
+  bit count fits where an `int` may not, and the shifts any `integer`, as their word forms do. `bit_repeat`'s length,
+  which has no direction, is a `std::size_t`.
+- **Left is towards the high bit of the last block,** as for a word. A sequence's front and back are a reading's
+  words, and xstd-bits translates.
+
 ### `bit_mask`
 
 [[bitmask.types]](https://eel.is/c++draft/bitmask.types) gives a bitmask type three implementations: an enumeration
