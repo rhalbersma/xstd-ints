@@ -3,22 +3,22 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <xstd/ints/bit/bit_select.hpp> // bit_select
-#include <xstd/ints/bit/popcount.hpp>   // popcount
-#include <xstd/ints/cstdint.hpp>        // XSTD_HAS_BIT_INT, XSTD_HAS_INT128, bit_int, bit_uint, uint128
-#include <xstd/ints/limits.hpp>         // numeric_limits
-#include <test/bit/oracle.hpp>          // oracle_bit_select
-#include <test/bit/sweep.hpp>           // alternating_ones, bit_precise_sweep_types, for_each_edge_value_at, for_each_sweep_value, holds_at_every_position, width
-#include <test/constexpr_check.hpp>     // XSTD_CONSTEXPR_CHECK
-#include <test/exact_width_types.hpp>   // absl_unsigned_types, boost_unsigned_types, std_unsigned_types, xstd_unsigned_types
-#include <boost/test/unit_test.hpp>     // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <climits>                      // INT_MAX, INT_MIN
-#include <concepts>                     // same_as
-#include <cstdint>                      // int32_t, uint32_t, uint64_t
-#include <ranges>                       // iota
-#include <tuple>                        // tuple_cat
-#include <type_traits>                  // integral_constant
-#include <utility>                      // declval, make_integer_sequence
+#include <xstd/ints/bit/bit_select_one.hpp> // bit_select_one
+#include <xstd/ints/bit/popcount.hpp>       // popcount
+#include <xstd/ints/cstdint.hpp>            // XSTD_HAS_BIT_INT, XSTD_HAS_INT128, bit_int, bit_uint, uint128
+#include <xstd/ints/limits.hpp>             // numeric_limits
+#include <test/bit/oracle.hpp>              // oracle_bit_select_one
+#include <test/bit/sweep.hpp>               // alternating_ones, bit_precise_sweep_types, for_each_edge_value_at, for_each_sweep_value, holds_at_every_position, width
+#include <test/constexpr_check.hpp>         // XSTD_CONSTEXPR_CHECK
+#include <test/exact_width_types.hpp>       // absl_unsigned_types, boost_unsigned_types, std_unsigned_types, xstd_unsigned_types
+#include <boost/test/unit_test.hpp>         // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
+#include <concepts>                         // same_as
+#include <cstddef>                          // size_t
+#include <cstdint>                          // SIZE_MAX, int32_t, uint32_t, uint64_t
+#include <ranges>                           // iota
+#include <tuple>                            // tuple_cat
+#include <type_traits>                      // integral_constant
+#include <utility>                          // declval, make_integer_sequence
 
 namespace {
 
@@ -29,23 +29,23 @@ using selectable_types = decltype(std::tuple_cat(
 ));
 
 template<class T>
-concept xstd_answers = requires (T x) { xstd::bit_select(x, 0); };
+concept xstd_answers = requires (T x) { xstd::bit_select_one(x, 0UZ); };
 
 // Whether the call is a constant expression, asked as a template argument so that a refusal is false, not an error.
-template<std::uint32_t X, int K>
-concept selects_as_a_constant = requires { typename std::integral_constant<int, xstd::bit_select(X, K)>; };
+template<std::uint32_t X, std::size_t K>
+concept selects_as_a_constant = requires { typename std::integral_constant<std::size_t, xstd::bit_select_one(X, K)>; };
 
-// Walking x one bit at a time, each one met is the one bit_select finds at the rank it is met with.
+// Walking x one bit at a time, each one met is the one bit_select_one finds at the rank it is met with.
 template<class T>
 [[nodiscard]] constexpr auto selects_every_one(T x)
         -> bool
 {
         auto agrees = true;
-        auto rank   = 0;
+        auto rank   = 0UZ;
         auto rest   = x;
-        for (auto const n : std::views::iota(0, xstd::numeric_limits<T>::digits)) {
+        for (auto const n : std::views::iota(0UZ, static_cast<std::size_t>(xstd::numeric_limits<T>::digits))) {
                 if (static_cast<T>(rest & T{1}) != T{0}) {
-                        agrees = agrees and xstd::bit_select(x, rank) == n;
+                        agrees = agrees and xstd::bit_select_one(x, rank) == n;
                         ++rank;
                 }
                 rest = static_cast<T>(rest >> 1U);
@@ -66,15 +66,15 @@ template<class T>
 
 BOOST_AUTO_TEST_SUITE(Ints)
 BOOST_AUTO_TEST_SUITE(Bit)
-BOOST_AUTO_TEST_SUITE(BitSelect)
+BOOST_AUTO_TEST_SUITE(BitSelectOne)
 
 // Ranks count from zero at the least significant one.
 BOOST_AUTO_TEST_CASE(AnExample)
 {
-        XSTD_CONSTEXPR_CHECK(xstd::bit_select(std::uint32_t{0b1011'0100U}, 0) == 2);
-        XSTD_CONSTEXPR_CHECK(xstd::bit_select(std::uint32_t{0b1011'0100U}, 1) == 4);
-        XSTD_CONSTEXPR_CHECK(xstd::bit_select(std::uint32_t{0b1011'0100U}, 2) == 5);
-        XSTD_CONSTEXPR_CHECK(xstd::bit_select(std::uint32_t{0b1011'0100U}, 3) == 7);
+        XSTD_CONSTEXPR_CHECK(xstd::bit_select_one(std::uint32_t{0b1011'0100U}, 0UZ) == 2UZ);
+        XSTD_CONSTEXPR_CHECK(xstd::bit_select_one(std::uint32_t{0b1011'0100U}, 1UZ) == 4UZ);
+        XSTD_CONSTEXPR_CHECK(xstd::bit_select_one(std::uint32_t{0b1011'0100U}, 2UZ) == 5UZ);
+        XSTD_CONSTEXPR_CHECK(xstd::bit_select_one(std::uint32_t{0b1011'0100U}, 3UZ) == 7UZ);
 }
 
 // An unsigned integer type and nothing else, as <bit>'s functions ask, widened to the unsigned integers xstd knows.
@@ -99,26 +99,24 @@ BOOST_AUTO_TEST_CASE(TheConstraintIsUnsignedInteger)
 // A narrow contract is not noexcept, whatever the type.
 BOOST_AUTO_TEST_CASE_TEMPLATE(IsNotNoexcept, T, selectable_types)
 {
-        static_assert(not noexcept(xstd::bit_select(T{1}, 0)));
+        static_assert(not noexcept(xstd::bit_select_one(T{1}, 0UZ)));
         BOOST_CHECK(true);
 }
 
-// An int whatever the width, as the counting functions of <bit> answer.
-BOOST_AUTO_TEST_CASE_TEMPLATE(ReturnsAnInt, T, selectable_types)
+// A std::size_t whatever the width, as the counting functions answer.
+BOOST_AUTO_TEST_CASE_TEMPLATE(ReturnsASizeT, T, selectable_types)
 {
-        static_assert(std::same_as<decltype(xstd::bit_select(T{1}, 0)), int>);
+        static_assert(std::same_as<decltype(xstd::bit_select_one(T{1}, 0UZ)), std::size_t>);
         BOOST_CHECK(true);
 }
 
-// A rank that is negative or not below the population is no constant expression, with or without NDEBUG.
+// A rank not below the population is no constant expression, with or without NDEBUG.
 BOOST_AUTO_TEST_CASE(ARankOutsideThePopulationIsNoConstant)
 {
         static_assert(selects_as_a_constant<0b1011'0100U, 0>);
         static_assert(selects_as_a_constant<0b1011'0100U, 3>);
         static_assert(not selects_as_a_constant<0b1011'0100U, 4>);
-        static_assert(not selects_as_a_constant<0b1011'0100U, -1>);
-        static_assert(not selects_as_a_constant<0b1011'0100U, INT_MIN>);
-        static_assert(not selects_as_a_constant<0b1011'0100U, INT_MAX>);
+        static_assert(not selects_as_a_constant<0b1011'0100U, SIZE_MAX>);
         static_assert(not selects_as_a_constant<0U, 0>);
         BOOST_CHECK(true);
 }
@@ -126,22 +124,22 @@ BOOST_AUTO_TEST_CASE(ARankOutsideThePopulationIsNoConstant)
 // The lowest and highest bits, alone and together, every rank of a full value, and ones on either side of bit 64.
 BOOST_AUTO_TEST_CASE_TEMPLATE(TheExtremeValues, T, selectable_types)
 {
-        constexpr auto N    = xstd::numeric_limits<T>::digits;
+        constexpr auto N    = static_cast<std::size_t>(xstd::numeric_limits<T>::digits);
         constexpr auto ones = xstd::numeric_limits<T>::max();
-        constexpr auto top  = static_cast<T>(T{1} << unsigned{N - 1});
-        static_assert(xstd::bit_select(T{1}, 0) == 0);
-        static_assert(xstd::bit_select(top, 0) == N - 1);
-        static_assert(xstd::bit_select(ones, 0) == 0);
-        static_assert(xstd::bit_select(ones, N - 1) == N - 1);
-        static_assert(xstd::bit_select(static_cast<T>(top | T{1}), 1) == N - 1);
+        constexpr auto top  = static_cast<T>(T{1} << static_cast<unsigned>(N - 1UZ));
+        static_assert(xstd::bit_select_one(T{1}, 0UZ) == 0UZ);
+        static_assert(xstd::bit_select_one(top, 0UZ) == N - 1UZ);
+        static_assert(xstd::bit_select_one(ones, 0UZ) == 0UZ);
+        static_assert(xstd::bit_select_one(ones, N - 1UZ) == N - 1UZ);
+        static_assert(xstd::bit_select_one(static_cast<T>(top | T{1}), 1UZ) == N - 1UZ);
         if constexpr (test::width<T> > 64UZ) {
                 constexpr auto straddle = static_cast<T>(static_cast<T>(T{1} << 63U) | static_cast<T>(T{1} << 64U));
-                static_assert(xstd::bit_select(straddle, 0) == 63);
-                static_assert(xstd::bit_select(straddle, 1) == 64);
+                static_assert(xstd::bit_select_one(straddle, 0UZ) == 63UZ);
+                static_assert(xstd::bit_select_one(straddle, 1UZ) == 64UZ);
         }
         auto mismatches = 0UZ;
-        for (auto const k : std::views::iota(0, N)) {
-                mismatches += xstd::bit_select(ones, k) == k ? 0UZ : 1UZ;
+        for (auto const k : std::views::iota(0UZ, N)) {
+                mismatches += xstd::bit_select_one(ones, k) == k ? 0UZ : 1UZ;
         }
         BOOST_CHECK_EQUAL(mismatches, 0UZ);
 }
@@ -153,8 +151,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(AgreesWithTheOracle, T, selectable_types)
         static_assert(test::holds_at_every_position<agrees_at<T>>(std::make_integer_sequence<int, xstd::numeric_limits<T>::digits>{}));
         auto mismatches = 0UZ;
         test::for_each_sweep_value<T>([&](T x) -> void {
-                for (auto const k : std::views::iota(0, xstd::popcount(x))) {
-                        mismatches += xstd::bit_select(x, k) == test::oracle_bit_select(x, k) ? 0UZ : 1UZ;
+                for (auto const k : std::views::iota(0UZ, xstd::popcount(x))) {
+                        mismatches += xstd::bit_select_one(x, k) == test::oracle_bit_select_one(x, k) ? 0UZ : 1UZ;
                 }
         });
         BOOST_CHECK_EQUAL(mismatches, 0UZ);

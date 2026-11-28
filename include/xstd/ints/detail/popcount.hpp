@@ -22,9 +22,9 @@ namespace xstd {
 template<class T>
         requires requires (T x) { std::popcount(x); }
 [[nodiscard]] constexpr auto popcount(T x) noexcept
-        -> int
+        -> std::size_t
 {
-        return std::popcount(x);
+        return static_cast<std::size_t>(std::popcount(x));
 }
 
 #ifdef XSTD_HAS_BIT_INT
@@ -34,9 +34,9 @@ template<class T>
 template<std::size_t N>
         requires (not requires (bit_uint<N> x) { std::popcount(x); })
 [[nodiscard]] constexpr auto popcount(bit_uint<N> x) noexcept
-        -> int
+        -> std::size_t
 {
-        return __builtin_popcountg(x);
+        return static_cast<std::size_t>(__builtin_popcountg(x));
 }
 
 #endif
@@ -46,14 +46,14 @@ template<std::size_t N>
 template<unsigned_integer T>
         requires (not requires (T x) { std::popcount(x); })
 [[nodiscard]] constexpr auto popcount(T x) noexcept(nothrow_const_operators<T>)
-        -> int
+        -> std::size_t
 {
         using shift_count = ints::detail::shift_count_t<T>;
         constexpr auto N  = static_cast<std::size_t>(numeric_limits<T>::digits);
         constexpr auto L  = ints::detail::block_width;
-        auto count        = 0;
+        auto count        = 0UZ;
         for (auto k = 0UZ; k < N; k += L) {
-                count += std::popcount(static_cast<std::size_t>(x >> static_cast<shift_count>(k)));
+                count += static_cast<std::size_t>(std::popcount(static_cast<std::size_t>(x >> static_cast<shift_count>(k))));
         }
         return count;
 }

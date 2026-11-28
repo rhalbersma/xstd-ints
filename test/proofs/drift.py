@@ -62,7 +62,12 @@ def modelled(o, x, y):
         text.append("-")
     else:
         k = y.value % x.value.bit_count()
-        text.append(format(kernels.block_select_by_broadword(o, x, k).value, "x"))
+        text.append(format(kernels.block_select_one_by_broadword(o, x, k).value, "x"))
+    zeros = o.width - x.value.bit_count()
+    if zeros == 0:
+        text.append("-")
+    else:
+        text.append(format(kernels.block_select_zero_by_broadword(o, x, y.value % zeros).value, "x"))
     return text
 
 
@@ -80,7 +85,7 @@ def main():
         return 1
     o = operations.IntOps(width)
     names = ("block_reverse_by_swaps", "block_compress_by_rank", "block_expand_by_walk", "block_expand_by_select",
-             "block_select_by_broadword")
+             "block_select_one_by_broadword", "block_select_zero_by_broadword")
     drifted = 0
     for (x, y), line in zip(pairs, compiled):
         for name, got, want in zip(names, line.split(), modelled(o, x, y)):
@@ -88,7 +93,7 @@ def main():
                 drifted += 1
                 if drifted <= 10:
                     sys.stderr.write(f"{name}({x:#x}, {y:#x}): compiled {got}, modelled {want}\n")
-    print(f"{width}-bit kernels and models agree on {len(pairs) - drifted // 5} of {len(pairs)} pairs" if not drifted
+    print(f"{width}-bit kernels and models agree on {len(pairs) - drifted // 6} of {len(pairs)} pairs" if not drifted
           else f"{drifted} outputs differ")
     return 0 if drifted == 0 else 1
 

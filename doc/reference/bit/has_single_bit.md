@@ -19,7 +19,7 @@ template<class T>
 
 // (4)
 template<class T>
-  constexpr auto bit_width(T x) noexcept(see below) -> int;
+  constexpr auto bit_width(T x) noexcept(see below) -> size_t;
 ```
 
 The integral powers of two around an unsigned integer, for every type the standard functions take and every
@@ -52,7 +52,7 @@ Where `std::f(x)` is well-formed, each returns `std::f(x)`.
 2. *Returns:* The smallest integral power of two that is not less than `x`, so `1` for both `0` and `1`.
 3. *Returns:* `0` if `x` is `0`, and otherwise the largest integral power of two not greater than `x`.
 4. *Returns:* `0` if `x` is `0`, and otherwise one plus the base-2 logarithm of `x`, with any fractional part
-   discarded, as an `int`, the type [LWG 3656](https://wg21.link/LWG3656) gave `std::bit_width`.
+   discarded, as a `size_t`, where [LWG 3656](https://wg21.link/LWG3656) gave `std::bit_width` an `int`.
 
 ### Exceptions
 

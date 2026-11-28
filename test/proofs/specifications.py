@@ -45,3 +45,9 @@ def selects(o, x, k, position):
     """Select's definition: position names a one of x, and exactly k ones of x lie below it."""
     below = o.shl(1, position) - 1
     return o.and_(o.ult(position, o.width), o.bit_at(x, position), o.popcount(x & below) == o.word(k))
+
+
+def selects_zero(o, x, k, position):
+    """Select of zeros: position names a zero of x, and exactly k zeros of x lie below it."""
+    below = o.shl(1, position) - 1
+    return o.and_(o.ult(position, o.width), o.bit_at(~x, position), o.popcount(~x & below) == o.word(k))

@@ -40,7 +40,8 @@ nav:
       - bit_floor.hpp: /xstd-ints/reference/bit/has_single_bit/
       - bit_repeat.hpp: reference/bit/bit_repeat.md
       - bit_reverse.hpp: reference/bit/bit_reverse.md
-      - bit_select.hpp: reference/bit/bit_select.md
+      - bit_select_one.hpp: reference/bit/bit_select_one.md
+      - bit_select_zero.hpp: reference/bit/bit_select_zero.md
       - bit_width.hpp: /xstd-ints/reference/bit/has_single_bit/
       - byteswap.hpp: reference/bit/byteswap.md
       - countl_one.hpp: /xstd-ints/reference/bit/countl_zero/

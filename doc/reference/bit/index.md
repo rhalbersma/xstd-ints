@@ -14,7 +14,7 @@ namespace xstd {
   template<class T>
     constexpr auto bit_floor(T x) noexcept(see below) -> T;
   template<class T>
-    constexpr auto bit_width(T x) noexcept(see below) -> int;
+    constexpr auto bit_width(T x) noexcept(see below) -> size_t;
 
   // [bit.rotate], rotating
   template<class T>
@@ -24,15 +24,15 @@ namespace xstd {
 
   // [bit.count], counting
   template<class T>
-    constexpr auto countl_zero(T x) noexcept(see below) -> int;
+    constexpr auto countl_zero(T x) noexcept(see below) -> size_t;
   template<class T>
-    constexpr auto countl_one(T x) noexcept(see below) -> int;
+    constexpr auto countl_one(T x) noexcept(see below) -> size_t;
   template<class T>
-    constexpr auto countr_zero(T x) noexcept(see below) -> int;
+    constexpr auto countr_zero(T x) noexcept(see below) -> size_t;
   template<class T>
-    constexpr auto countr_one(T x) noexcept(see below) -> int;
+    constexpr auto countr_one(T x) noexcept(see below) -> size_t;
   template<class T>
-    constexpr auto popcount(T x) noexcept(see below) -> int;
+    constexpr auto popcount(T x) noexcept(see below) -> size_t;
 
   // P3793R2, shifting
   template<class T, class S>
@@ -52,7 +52,9 @@ namespace xstd {
 
   // selecting, an xstd extension
   template<unsigned_integer T>
-    constexpr auto bit_select(T x, int k) -> int;
+    constexpr auto bit_select_one(T x, size_t k) -> size_t;
+  template<unsigned_integer T>
+    constexpr auto bit_select_zero(T x, size_t k) -> size_t;
 }
 ```
 
@@ -64,7 +66,8 @@ namespace xstd {
 | [`<xstd/ints/bit/bit_floor.hpp>`](has_single_bit.md) | `bit_floor` |
 | [`<xstd/ints/bit/bit_repeat.hpp>`](bit_repeat.md) | `bit_repeat` |
 | [`<xstd/ints/bit/bit_reverse.hpp>`](bit_reverse.md) | `bit_reverse` |
-| [`<xstd/ints/bit/bit_select.hpp>`](bit_select.md) | `bit_select` |
+| [`<xstd/ints/bit/bit_select_one.hpp>`](bit_select_one.md) | `bit_select_one` |
+| [`<xstd/ints/bit/bit_select_zero.hpp>`](bit_select_zero.md) | `bit_select_zero` |
 | [`<xstd/ints/bit/bit_width.hpp>`](has_single_bit.md) | `bit_width` |
 | [`<xstd/ints/bit/byteswap.hpp>`](byteswap.md) | `byteswap` |
 | [`<xstd/ints/bit/countl_one.hpp>`](countl_zero.md) | `countl_one` |

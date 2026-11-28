@@ -75,7 +75,7 @@ Output:
 
 ## Notation for the bit permutations
 
-In the entries for the four permutations and `bit_select`, as in
+In the entries for the four permutations, `bit_select_one` and `bit_select_zero`, as in
 [P3104R5](https://github.com/cplusplus/papers/issues/1768)'s [[bit.permute]/1](https://eel.is/c++draft/bit.permute#1),
 `N` is `numeric_limits<T>::digits`, xstd's, which answers for the integer classes and the bit-precise types too, and
 `α[n]` is bit `n` of `α`, counted from zero at the least significant end, so that `α` is the sum of `α[n]·2^n` over `n`

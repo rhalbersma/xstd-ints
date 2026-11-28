@@ -116,7 +116,7 @@ auto main(int argc, char** argv) -> int
                         xstd_ns = std::min(xstd_ns, nanoseconds_per_query(ranks, xstd_answers, [&](std::uint64_t k) -> std::uint64_t { return xstd_dictionary.select(k); }));
                         sux_ns  = std::min(sux_ns, nanoseconds_per_query(ranks, sux_answers, [&](std::uint64_t k) -> std::uint64_t { return sux_dictionary.select(k); }));
                         sdsl_ns = std::min(sdsl_ns, nanoseconds_per_query(ranks, sdsl_answers, [&](std::uint64_t k) -> std::uint64_t { return sdsl_dictionary.select(k + 1); }));
-                        // The same search with the in-word step replaced by one countr_zero: the difference is what bit_select costs.
+                        // The same search with the in-word step replaced by one countr_zero: the difference is what bit_select_one costs.
                         scan_ns = std::min(scan_ns, nanoseconds_per_query(ranks, scratch, [&](std::uint64_t k) -> std::uint64_t {
                                                    return xstd_dictionary.select(k, [](std::uint64_t w, std::uint64_t) noexcept -> std::uint64_t { return static_cast<std::uint64_t>(xstd::countr_zero(w)); });
                                            }));

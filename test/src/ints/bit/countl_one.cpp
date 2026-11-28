@@ -15,7 +15,7 @@
 #include <bit>                                            // countl_one
 #include <cstdint>                                        // int32_t, uint64_t
 #include <tuple>                                          // tuple_cat
-#include <utility>                                        // declval, make_integer_sequence
+#include <utility>                                        // cmp_equal, declval, make_integer_sequence
 
 namespace {
 
@@ -49,10 +49,10 @@ BOOST_AUTO_TEST_SUITE(CountlOne)
 // Where <bit> answers, this IS <bit>: the overload forwards and must not drift from it.
 BOOST_AUTO_TEST_CASE(AgreesWithStdWhereStdAnswers)
 {
-        XSTD_CONSTEXPR_CHECK(xstd::countl_one(std::uint64_t{0}) == std::countl_one(std::uint64_t{0}));
-        XSTD_CONSTEXPR_CHECK(xstd::countl_one(std::uint64_t{1}) == std::countl_one(std::uint64_t{1}));
-        XSTD_CONSTEXPR_CHECK(xstd::countl_one(~std::uint64_t{0}) == std::countl_one(~std::uint64_t{0}));
-        XSTD_CONSTEXPR_CHECK(xstd::countl_one(~std::uint64_t{1}) == std::countl_one(~std::uint64_t{1}));
+        XSTD_CONSTEXPR_CHECK(std::cmp_equal(xstd::countl_one(std::uint64_t{0}), std::countl_one(std::uint64_t{0})));
+        XSTD_CONSTEXPR_CHECK(std::cmp_equal(xstd::countl_one(std::uint64_t{1}), std::countl_one(std::uint64_t{1})));
+        XSTD_CONSTEXPR_CHECK(std::cmp_equal(xstd::countl_one(~std::uint64_t{0}), std::countl_one(~std::uint64_t{0})));
+        XSTD_CONSTEXPR_CHECK(std::cmp_equal(xstd::countl_one(~std::uint64_t{1}), std::countl_one(~std::uint64_t{1})));
 }
 
 // <bit>'s own answer wherever it gives one, widened to the unsigned integers it declines and to nothing else.

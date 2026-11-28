@@ -3,16 +3,16 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <xstd/ints/bit.hpp>                                // bit_ceil, bit_compress, bit_expand, bit_floor, bit_repeat, bit_reverse, bit_select, bit_width, byteswap, countl_one, countl_zero, countr_one, countr_zero, has_single_bit, popcount, rotl, rotr
-#include <xstd/ints/bit/detail/portable/block_compress.hpp> // block_compress_by_rank
-#include <xstd/ints/bit/detail/portable/block_expand.hpp>   // block_expand_by_select, block_expand_by_walk
-#include <xstd/ints/bit/detail/portable/block_select.hpp>   // block_select_by_broadword
-#include <xstd/ints/cstdint.hpp>                            // XSTD_HAS_BIT_INT, bit_uint
-#include <sweep.hpp>                                        // for_each_row, mix, passed, patterns
-#include <atomic>                                           // atomic
-#include <cstddef>                                          // size_t
-#include <cstdint>                                          // uint16_t, uint64_t
-#include <iostream>                                         // cout
+#include <xstd/ints/bit.hpp>                                  // bit_ceil, bit_compress, bit_expand, bit_floor, bit_repeat, bit_reverse, bit_select_one, bit_width, byteswap, countl_one, countl_zero, countr_one, countr_zero, has_single_bit, popcount, rotl, rotr
+#include <xstd/ints/bit/detail/portable/block_compress.hpp>   // block_compress_by_rank
+#include <xstd/ints/bit/detail/portable/block_expand.hpp>     // block_expand_by_select, block_expand_by_walk
+#include <xstd/ints/bit/detail/portable/block_select_one.hpp> // block_select_one_by_broadword
+#include <xstd/ints/cstdint.hpp>                              // XSTD_HAS_BIT_INT, bit_uint
+#include <sweep.hpp>                                          // for_each_row, mix, passed, patterns
+#include <atomic>                                             // atomic
+#include <cstddef>                                            // size_t
+#include <cstdint>                                            // uint16_t, uint64_t
+#include <iostream>                                           // cout
 
 #if __has_include(<simde/x86/bmi.h>)
 #define DIFFERENTIAL_HAS_SIMDE
@@ -30,6 +30,7 @@
 #define DIFFERENTIAL_HAS_MULTIPRECISION
 #include <boost/multiprecision/cpp_int.hpp> // cpp_int_backend, export_bits, import_bits, lsb, msb, number
 #include <algorithm>                        // reverse
+#include <utility>                          // cmp_equal
 #include <vector>                           // vector
 #endif
 #endif
@@ -100,7 +101,7 @@ inline constexpr auto random_pairs = std::uint64_t{1} << 26U;
         auto failures    = std::atomic<std::uint64_t>{0};
         auto const check = [&](std::uint64_t x) -> void {
                 for (auto k = 0U; k < static_cast<unsigned>(xstd::popcount(x)); ++k) {
-                        if (xstd::ints::detail::portable::block_select_by_broadword(static_cast<std::size_t>(x), k) != sux::select64(x, k)) {
+                        if (xstd::ints::detail::portable::block_select_one_by_broadword(static_cast<std::size_t>(x), k) != sux::select64(x, k)) {
                                 ++failures;
                         }
                 }
@@ -210,8 +211,8 @@ template<std::size_t N>
                                 bit_set(reversed, static_cast<unsigned>(n - 1 - i));
                         }
                 }
-                auto ok = xstd::popcount(x) == pop and xstd::countl_zero(x) == lz and xstd::countr_zero(x) == tz and xstd::countl_one(x) == lo and xstd::countr_one(x) == to;
-                ok      = ok and xstd::bit_width(x) == (r == 0 ? 0 : static_cast<int>(msb(r)) + 1) and xstd::has_single_bit(x) == (pop == 1);
+                auto ok = std::cmp_equal(xstd::popcount(x), pop) and std::cmp_equal(xstd::countl_zero(x), lz) and std::cmp_equal(xstd::countr_zero(x), tz) and std::cmp_equal(xstd::countl_one(x), lo) and std::cmp_equal(xstd::countr_one(x), to);
+                ok      = ok and std::cmp_equal(xstd::bit_width(x), r == 0 ? 0 : static_cast<int>(msb(r)) + 1) and xstd::has_single_bit(x) == (pop == 1);
                 ok      = ok and to_reference(xstd::bit_floor(x)) == (r == 0 ? R{0} : static_cast<R>(R{1} << msb(r)));
                 if (r <= 1) {
                         ok = ok and xstd::bit_ceil(x) == T{1};
@@ -235,7 +236,7 @@ template<std::size_t N>
                 for (auto i = 0, seen = 0; i < n; ++i) {
                         if (bit_test(r, static_cast<unsigned>(i))) {
                                 if (seen == 0 or seen == pop / 2 or seen == pop - 1) {
-                                        ok = ok and xstd::bit_select(x, seen) == i;
+                                        ok = ok and std::cmp_equal(xstd::bit_select_one(x, static_cast<std::size_t>(seen)), i);
                                 }
                                 ++seen;
                         }

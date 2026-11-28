@@ -10,6 +10,7 @@
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
 #include <bit>                                          // countl_one
+#include <cstddef>                                      // size_t
 
 // [bit.count] over every unsigned integer xstd knows.
 namespace xstd {
@@ -18,16 +19,16 @@ namespace xstd {
 template<class T>
         requires requires (T x) { std::countl_one(x); }
 [[nodiscard]] constexpr auto countl_one(T x) noexcept
-        -> int
+        -> std::size_t
 {
-        return std::countl_one(x);
+        return static_cast<std::size_t>(std::countl_one(x));
 }
 
 // The leading ones of x are the leading zeros of its complement.
 template<unsigned_integer T>
         requires (not requires (T x) { std::countl_one(x); })
 [[nodiscard]] constexpr auto countl_one(T x) noexcept(nothrow_const_operators<T>)
-        -> int
+        -> std::size_t
 {
         return xstd::countl_zero(static_cast<T>(~x));
 }

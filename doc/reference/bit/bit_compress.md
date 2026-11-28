@@ -88,6 +88,6 @@ Output:
 | :----- | :------- |
 | [`bit_expand`](bit_expand.md) | the inverse, through the same mask |
 | [`bit_reverse`](bit_reverse.md), [`bit_repeat`](bit_repeat.md) | the other permutations |
-| [`bit_select`](bit_select.md) | the position of the one of a given rank, an xstd extension beside the permutations |
+| [`bit_select_one`](bit_select_one.md) | the position of the one of a given rank, an xstd extension beside the permutations |
 | [Notation](shl.md#notation-for-the-bit-permutations) | what `N`, `x[n]` and a block mean here |
 | [P3104R6](https://github.com/cplusplus/papers/issues/1768) | the paper that proposes `std::bit_compress` |

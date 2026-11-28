@@ -213,19 +213,35 @@ the two types holds the other, so a 256-bit width is not truncated into an `unsi
 count. A left shift goes through the unsigned counterpart, which keeps a signed value from
 overflowing, and the result converts back modulo the width, as C++20 defines the conversion.
 
-`bit_select(x, k)` is xstd's own, beside the four: it is not a standard function and no part of
+`bit_select_one(x, k)` is xstd's own, beside the four: it is not a standard function and no part of
 [P3104](https://github.com/cplusplus/papers/issues/1768), so it has no `<bit>` overload to forward to and is one template over `unsigned_integer`.
 It answers the position of the `k`-th one bit of `x`, counting from zero at the least
-significant end, which makes it the inverse of rank: `popcount(x & ((T{1} << bit_select(x, k)) - 1)) == k`
-for every `k` below `popcount(x)`. Its signature reads as `<bit>`'s do: `x` taken as the other
-functions take it, `k` an `int` as `bit_repeat`'s length and `rotl`'s count are, and an `int`
-result as `countr_zero` returns. Its one-block kernel under BMI2 rests on a property of `PDEP`:
+significant end, which makes it the inverse of rank: `popcount(x & ((T{1} << bit_select_one(x, k)) - 1)) == k`
+for every `k` below `popcount(x)`. `x` is taken as the other functions take it, and `k` and the
+result are `std::size_t`, as the counts are. `bit_select_zero(x, k)` answers the same for the
+`k`-th zero, and the pair is named as `countr_zero` and `countr_one` are, for the reason `<bit>`
+has both of those: `~x` of a type narrower than `int` is an `int`, which neither function takes.
+Its kernels are the one form's over the block's complement, and a wider type skips whole blocks
+by their zeros; the padding above the last block's width is never reached, since the
+precondition puts the zero below it. The one-block kernel under BMI2 rests on a property of `PDEP`:
 it deposits the `k`-th bit of its source on the `k`-th one of its mask, so expanding the lone bit
 `1 << k` through `x` leaves exactly that one, whose position `TZCNT` reads off, two
 instructions with no loop and no table. `TZCNT` is BMI1's, which every processor with BMI2 has
 but `-mbmi2` alone does not enable: there `countr_zero` falls back to `BSF`, which leaves zero
 undefined, so a zero test joins it, though the precondition leaves the deposit nonzero. A type
 no wider than a block calls the block kernel directly. Its contract is narrow, as `bit_repeat`'s is, so it is not `noexcept`.
+
+### Counts are `std::size_t`
+
+`<bit>` returns its counts as `int`: [P0553R4](https://wg21.link/p0553r4) chose it so that arithmetic on a count
+would not wrap, and [LWG 3656](https://wg21.link/LWG3656) brought `bit_width` into line. xstd-ints returns
+`std::size_t` from `countl_zero`, `countl_one`, `countr_zero`, `countr_one`, `popcount` and `bit_width`, and takes
+and returns it in `bit_select_one` and `bit_select_zero`. A count of bits is an index into bits, and the code that
+consumes one, a walk over a range of blocks, already travels in `std::size_t`: with `int` every such use is a cast,
+and a range of blocks of 2^31 bits or more has no `int` to hold its count. Nothing in the library subtracts from a
+count where the result could be negative. The price is that these six are no drop-in for their `std::` namesakes
+where the result type is spelled: `int n = xstd::popcount(x)` narrows. `rotl` and `rotr` keep their `int` count,
+whose sign is the direction, and `bit_repeat` its `int` length, which it forwards to `std::bit_repeat`.
 
 ### `bit_mask`
 
@@ -820,12 +836,12 @@ here at all: the README's scope, integer extensions open to integer-class types 
 the standard is closed over the built-ins, describes them, but nothing in xstd-bits
 or xstd-misc needs them yet.
 
-### A paper on `bit_select` and rank
+### A paper on `bit_select_one`, `bit_select_zero` and rank
 
-`bit_select`, the position of the k-th set bit, has no standard counterpart, and with
+`bit_select_one`, the position of the k-th set bit, has no standard counterpart, and with
 rank, a masked `popcount`, it is the primitive every succinct data structure is built
 on. As a follow-up to [P3104](https://github.com/cplusplus/papers/issues/1768) it would be the smallest paper this library could write:
-one or two free functions shaped like the rest of `<bit>`. A draft is kept on the
+two free functions shaped like the rest of `<bit>`, `bit_select_one` and `bit_select_zero`. A draft is kept on the
 branch `claude/bit-select-paper`, with the implementation experience it cites: the
 portable kernel and the `PDEP` one with the Zen 1 and 2 exclusion, the oracle and
 fuzz tests, the proofs, and the rank/select comparison against sux and SDSL under
@@ -834,7 +850,7 @@ fuzz tests, the proofs, and the rank/select comparison against sux and SDSL unde
 What it still has to settle: the result for `k >= popcount(x)`, a precondition or
 `numeric_limits<T>::digits`, surveyed against SDSL, folly and Rust's proposals;
 whether to propose rank or leave it as the masked `popcount` it is; and `int` as the
-result type, as `countr_zero` returns. Its links to the benchmark and proof
+result type, as `std::countr_zero` returns, where this library's own are `std::size_t`. Its links to the benchmark and proof
 directories predate their move under `benchmark/` and `test/`, and need updating
 before it is sent.
 
@@ -864,7 +880,8 @@ was too small, never that the call was out of domain.
 | `align_up(value, alignment)` <br> `align_down(value, alignment)` <br> `is_aligned(value, alignment)` | `alignment` is a power of two, which is not zero; `align_up` additionally that the rounded result is representable |
 | `bit_ceil(x)` | The result is representable: `x` is at most the highest power of two of its type. A call that violates it is not a constant expression even under `NDEBUG`, as `[bit.pow.two]` requires |
 | `bit_repeat(x, l)` | `l > 0`. A call that violates it is not a constant expression even under `NDEBUG`, as [P3104R6](https://github.com/cplusplus/papers/issues/1768) requires |
-| `bit_select(x, k)` | `0 <= k` and `k < popcount(x)`, so `x` has a `k`-th one. A call that violates it is not a constant expression even under `NDEBUG`, as for `bit_repeat` |
+| `bit_select_one(x, k)` | `k < popcount(x)`, so `x` has a `k`-th one. A call that violates it is not a constant expression even under `NDEBUG`, as for `bit_repeat` |
+| `bit_select_zero(x, k)` | `k < numeric_limits<T>::digits - popcount(x)`, so `x` has a `k`-th zero. A call that violates it is not a constant expression even under `NDEBUG`, as for `bit_repeat` |
 
 `sign`, `unsigned_abs`, the `<bit>` counterparts other than `bit_ceil` and `bit_repeat`, and every concept and
 trait are total: every value of a type they accept is in their domain.

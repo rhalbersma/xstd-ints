@@ -24,10 +24,10 @@ namespace test {
 
 // The k lowest bits, k being anything from none to the whole width.
 template<class T>
-[[nodiscard]] constexpr auto low_ones(int k)
+[[nodiscard]] constexpr auto low_ones(std::size_t k)
         -> T
 {
-        return k < xstd::numeric_limits<T>::digits ? static_cast<T>(static_cast<T>(T{1} << static_cast<shift_count_t<T>>(k)) - T{1}) : xstd::numeric_limits<T>::max();
+        return k < static_cast<std::size_t>(xstd::numeric_limits<T>::digits) ? static_cast<T>(static_cast<T>(T{1} << static_cast<shift_count_t<T>>(k)) - T{1}) : xstd::numeric_limits<T>::max();
 }
 
 // Expanding a compression keeps src's masked bits; compressing an expansion keeps src's popcount(mask) low bits.

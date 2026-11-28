@@ -5,6 +5,17 @@ Each release of xstd-ints, newest first. A version is a tag `vX.Y.Z` matching `p
 by what a user of the library meets. The numbers are this repository's pull requests; what predates the first, #239, which split the repository out of
 earlier work, carries none.
 
+## 0.2.0 (unreleased)
+
+### `<bit>`
+
+- **Breaking:** the counting functions return `std::size_t`, where `<bit>`'s return `int`: `countl_zero`,
+  `countl_one`, `countr_zero`, `countr_one`, `popcount` and `bit_width`. A count is then the type an index into a
+  range of blocks already has. Code that keeps a result in an `int` converts it.
+- **Breaking:** `bit_select` is `bit_select_one`, and takes its rank and returns its position as `std::size_t`.
+- `bit_select_zero`, the position of the k-th zero bit, beside it as `countr_one` stands beside `countr_zero`. It
+  answers for the types narrower than `int`, whose complement `bit_select_one` cannot take.
+
 ## 0.1.0 (2026-11-07)
 
 The first release: integer extensions to the C++ standard library, open to the 128-bit integer classes and to
