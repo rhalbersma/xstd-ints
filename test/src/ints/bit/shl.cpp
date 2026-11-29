@@ -215,7 +215,7 @@ BOOST_AUTO_TEST_CASE(ACountWiderThanSizeTIsCapped)
 #ifdef XSTD_HAS_INT128
         constexpr auto blocks = std::array<std::uint32_t, 2>{0x8000'0001U, 0x8000'0001U};
         auto out              = blocks;
-        xstd::shl(blocks, static_cast<xstd::uint128>(xstd::uint128{1} << 100U), out);
+        xstd::shl(blocks, xstd::uint128{1} << 100U, out);
         BOOST_CHECK(out[0] == 0U and out[1] == 0U);
         xstd::shl(blocks, xstd::uint128{4}, out);
         auto expected = blocks;
