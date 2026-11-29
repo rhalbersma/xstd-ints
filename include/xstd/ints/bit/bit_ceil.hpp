@@ -12,7 +12,7 @@
 #include <xstd/ints/detail/unsigned_integer.hpp> // unsigned_integer
 #include <bit>                                   // bit_ceil
 #include <cassert>                               // assert
-#include <utility>                               // unreachable
+#include <utility>                               // cmp_greater_equal, cmp_less, unreachable
 
 // [bit.pow.two]'s bit_ceil over every unsigned integer xstd knows: a narrow contract, so not noexcept.
 namespace xstd {
@@ -36,10 +36,10 @@ template<unsigned_integer T>
         // Bound by reference: Clang 19 crashes emitting a const local _BitInt over 128 bits.
         auto const& below   = x == T{0} ? x : static_cast<T>(x - T{1});
         auto const exponent = xstd::bit_width(below);
-        assert(exponent < numeric_limits<T>::digits);
+        assert(std::cmp_less(exponent, numeric_limits<T>::digits));
         // [bit.pow.two]: a call violating the precondition is not a core constant expression, NDEBUG or not.
         if consteval {
-                if (exponent >= numeric_limits<T>::digits) {
+                if (std::cmp_greater_equal(exponent, numeric_limits<T>::digits)) {
                         std::unreachable();
                 }
         }

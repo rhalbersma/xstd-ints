@@ -13,7 +13,7 @@ Each claim is a formula Z3 must find no counterexample to; together they prove, 
   invariant per loop: it holds on entry, one pass of the body keeps it while a variable falls, so the loop ends, and on
   exit it makes the result a closed form of the instruction, which a further claim proves equal to the SDM's
   pseudocode. Every shift is within the width wherever the C++ executes it.
-- block_select_by_broadword finds the k-th one wherever k < popcount(x): its counts are the prefix populations of the
+- block_select_one_by_broadword finds the k-th one wherever k < popcount(x): its counts are the prefix populations of the
   bytes, and from any such counts the rest of the kernel lands on the k-th one, a case for each byte and each bit
   within it. block_expand_by_select relies on this, not on the select's code, and meets its precondition at every call.
 
@@ -171,6 +171,11 @@ def select_byte_in_range(o):
     return z3.Implies(path, z3.ULT(bytes_below, o.width // 8))
 
 
+def zero_select_is_one_select_of_the_complement(o):
+    x, k, position = words(o, "x", "k", "position")
+    return z3.Implies(specifications.selects(o, ~x, k, position), specifications.selects_zero(o, x, k, position))
+
+
 def select_expand_invariant(o, chosen, mask, src, dst):
     processed = chosen & ~src
     return z3.And(src & ~chosen == 0, below_lowest_one(processed, src), dst == closed_pdep(o, processed, mask, mask))
@@ -228,10 +233,11 @@ def claims(width):
     ]
     found += [(f"block_compress_by_rank: invariant on {part}", compress_claim(part), True) for part in ("entry", "pass", "exit")]
     found += [(f"block_expand_by_walk: invariant on {part}", walk_claim(part), True) for part in ("entry", "pass", "exit")]
-    found += [("block_select_by_broadword: counts are prefix populations", select_counts_claim, True),
-              ("block_select_by_broadword: the byte found lies within the word", select_byte_in_range, True)]
-    found += [(f"block_select_by_broadword: byte {byte}, bit {bit}", select_case(byte, bit), True)
+    found += [("block_select_one_by_broadword: counts are prefix populations", select_counts_claim, True),
+              ("block_select_one_by_broadword: the byte found lies within the word", select_byte_in_range, True)]
+    found += [(f"block_select_one_by_broadword: byte {byte}, bit {bit}", select_case(byte, bit), True)
               for byte in range(width // 8) for bit in range(8)]
+    found += [("block_select_zero_by_broadword: the one it selects in the complement is the zero", zero_select_is_one_select_of_the_complement, True)]
     found += [(f"block_expand_by_select: invariant on {part}", select_expand_claim(part), True) for part in ("entry", "precondition", "exit")]
     found += [(f"block_expand_by_select: invariant on a pass selecting position {c}", select_expand_claim("pass", c), True)
               for c in range(width)]

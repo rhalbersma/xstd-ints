@@ -11,26 +11,27 @@
 #include <xstd/ints/detail/numeric_limits.hpp>          // numeric_limits
 #include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
 #include <bit>                                          // bit_width
+#include <cstddef>                                      // size_t
 
-// [bit.pow.two]'s bit_width over every unsigned integer xstd knows, an int as LWG 3656 made it.
+// [bit.pow.two]'s bit_width over every unsigned integer xstd knows, a std::size_t where LWG 3656 has an int.
 namespace xstd {
 
 // Constrained on the call, so constraint and body cannot drift: std::unsigned_integral admits what <bit> refuses.
 template<class T>
         requires requires (T x) { std::bit_width(x); }
 [[nodiscard]] constexpr auto bit_width(T x) noexcept
-        -> int
+        -> std::size_t
 {
-        return std::bit_width(x);
+        return static_cast<std::size_t>(std::bit_width(x));
 }
 
 // The bits below and including the highest one.
 template<unsigned_integer T>
         requires (not requires (T x) { std::bit_width(x); })
 [[nodiscard]] constexpr auto bit_width(T x) noexcept(nothrow_const_operators<T>)
-        -> int
+        -> std::size_t
 {
-        return numeric_limits<T>::digits - xstd::countl_zero(x);
+        return static_cast<std::size_t>(numeric_limits<T>::digits) - xstd::countl_zero(x);
 }
 
 } // namespace xstd

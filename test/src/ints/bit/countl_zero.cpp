@@ -17,7 +17,7 @@
 #include <cstddef>                                        // size_t
 #include <cstdint>                                        // uint64_t
 #include <tuple>                                          // tuple_cat
-#include <utility>                                        // declval
+#include <utility>                                        // cmp_equal, declval
 
 namespace {
 
@@ -37,10 +37,10 @@ BOOST_AUTO_TEST_SUITE(CountlZero)
 // Where <bit> answers, this IS <bit>: the overload forwards and must not drift from it.
 BOOST_AUTO_TEST_CASE(AgreesWithStdWhereStdAnswers)
 {
-        XSTD_CONSTEXPR_CHECK(xstd::countl_zero(std::uint64_t{0}) == std::countl_zero(std::uint64_t{0}));
-        XSTD_CONSTEXPR_CHECK(xstd::countl_zero(std::uint64_t{1}) == std::countl_zero(std::uint64_t{1}));
-        XSTD_CONSTEXPR_CHECK(xstd::countl_zero(~std::uint64_t{0}) == std::countl_zero(~std::uint64_t{0}));
-        XSTD_CONSTEXPR_CHECK(xstd::countl_zero(std::uint64_t{1} << 63U) == std::countl_zero(std::uint64_t{1} << 63U));
+        XSTD_CONSTEXPR_CHECK(std::cmp_equal(xstd::countl_zero(std::uint64_t{0}), std::countl_zero(std::uint64_t{0})));
+        XSTD_CONSTEXPR_CHECK(std::cmp_equal(xstd::countl_zero(std::uint64_t{1}), std::countl_zero(std::uint64_t{1})));
+        XSTD_CONSTEXPR_CHECK(std::cmp_equal(xstd::countl_zero(~std::uint64_t{0}), std::countl_zero(~std::uint64_t{0})));
+        XSTD_CONSTEXPR_CHECK(std::cmp_equal(xstd::countl_zero(std::uint64_t{1} << 63U), std::countl_zero(std::uint64_t{1} << 63U)));
 }
 
 // Total across every width the library carries, the 128-bit classes included, which is where this reaches past <bit>.

@@ -99,7 +99,7 @@ SELECT_IN_BYTE = select_in_byte()
 SELECT_INDEX_BITS = 11
 
 
-# block_select_by_broadword, in two parts that meet at its counts: the ones of each byte and every byte below it.
+# block_select_one_by_broadword, in two parts that meet at its counts: the ones of each byte and every byte below it.
 def select_counts(o, x):
     byte_mask = BYTE_VALUES - 1
     ones_per_byte = ones(o) // byte_mask
@@ -121,15 +121,15 @@ def select_from_counts(o, x, k, counts, path, table=SELECT_IN_BYTE, lookup=None)
     byte_tops = (ones_per_byte << (BYTE_DIGITS - 1)) % (1 << o.width)
     bytes_below = o.popcount((((o.word(k) * ones_per_byte) | byte_tops) - counts) & byte_tops)
     offset = o.word(BYTE_DIGITS) * bytes_below
-    o.require(path, o.ult(offset, o.width), "block_select_by_broadword: shifts by offset within the width")
+    o.require(path, o.ult(offset, o.width), "block_select_one_by_broadword: shifts by offset within the width")
     rank_in_byte = o.word(k) - (o.lshr(o.shl(counts, BYTE_DIGITS), offset) & byte_mask)
     # Below 8 in the word, so it never wrapped, so the C++ unsigned arithmetic gives the same small value.
-    o.require(path, o.ult(rank_in_byte, BYTE_DIGITS), "block_select_by_broadword: rank within the byte below 8")
+    o.require(path, o.ult(rank_in_byte, BYTE_DIGITS), "block_select_one_by_broadword: rank within the byte below 8")
     byte = o.lshr(x, offset) & byte_mask
     # The table answers zero for a rank the byte does not have, so the rank must name one of its ones.
-    o.require(path, o.ult(rank_in_byte, o.popcount(byte)), "block_select_by_broadword: rank names a one of the byte")
+    o.require(path, o.ult(rank_in_byte, o.popcount(byte)), "block_select_one_by_broadword: rank names a one of the byte")
     index = byte | o.shl(rank_in_byte, BYTE_DIGITS)
-    o.require(path, o.ult(index, len(table)), "block_select_by_broadword: index inside select_in_byte")
+    o.require(path, o.ult(index, len(table)), "block_select_one_by_broadword: index inside select_in_byte")
     answer = o.table(table, index, SELECT_INDEX_BITS) if lookup is None else lookup(o, byte, rank_in_byte)
     return offset + answer, bytes_below, answer
 
@@ -144,11 +144,15 @@ def select_in_byte_holds(table=SELECT_IN_BYTE):
     return True
 
 
-def block_select_by_broadword(o, x, k, path=None, table=SELECT_IN_BYTE):
+def block_select_one_by_broadword(o, x, k, path=None, table=SELECT_IN_BYTE):
     path = o.true if path is None else path
-    o.require(path, o.ult(k, o.popcount(x)), "block_select_by_broadword: precondition k < popcount(x)")
+    o.require(path, o.ult(k, o.popcount(x)), "block_select_one_by_broadword: precondition k < popcount(x)")
     position, _, _ = select_from_counts(o, x, k, select_counts(o, x), path, table)
     return position
+
+
+def block_select_zero_by_broadword(o, x, k, path=None, table=SELECT_IN_BYTE):
+    return block_select_one_by_broadword(o, ~x, k, path, table)
 
 
 # block_expand_by_select: the state is (src, dst), the loop runs while src != 0, src cut to the mask's population first.
@@ -162,7 +166,7 @@ def select_expand_going(o, state):
     return src != 0
 
 
-def select_expand_step(o, mask, state, path, select=block_select_by_broadword):
+def select_expand_step(o, mask, state, path, select=block_select_one_by_broadword):
     src, dst = state
     position = select(o, mask, o.countr_zero(src), path)
     o.require(path, o.ult(position, o.width), "block_expand_by_select: 1UZ << select within the width")

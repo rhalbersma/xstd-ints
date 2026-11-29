@@ -10,6 +10,7 @@
 #include <xstd/ints/type_traits/is_signed.hpp>     // is_signed_v
 #include <xstd/ints/type_traits/make_unsigned.hpp> // make_unsigned_t
 #include <test/bit/shift_count.hpp>                // shift_count_t
+#include <cstddef>                                 // size_t
 #include <ranges>                                  // iota
 
 namespace test {
@@ -17,10 +18,10 @@ namespace test {
 // The counting oracles walk one bit at a time, sharing nothing with any implementation under test.
 template<class T>
 [[nodiscard]] constexpr auto oracle_countl_zero(T x) noexcept
-        -> int
+        -> std::size_t
 {
         auto const ones = xstd::numeric_limits<T>::max();
-        auto count      = 0;
+        auto count      = 0UZ;
         for (auto probe = static_cast<T>(ones ^ static_cast<T>(ones >> 1U)); probe != T{0} and (x & probe) == T{0}; probe = static_cast<T>(probe >> 1U)) {
                 ++count;
         }
@@ -29,9 +30,9 @@ template<class T>
 
 template<class T>
 [[nodiscard]] constexpr auto oracle_countr_zero(T x) noexcept
-        -> int
+        -> std::size_t
 {
-        auto count = 0;
+        auto count = 0UZ;
         for (auto probe = T{1}; probe != T{0} and (x & probe) == T{0}; probe = static_cast<T>(probe + probe)) {
                 ++count;
         }
@@ -40,23 +41,23 @@ template<class T>
 
 template<class T>
 [[nodiscard]] constexpr auto oracle_popcount(T value) noexcept
-        -> int
+        -> std::size_t
 {
         // A local, not the parameter: x86 MSVC's optimizer lets an inlined callee's writes to it reach the caller.
         auto x     = value;
-        auto count = 0;
+        auto count = 0UZ;
         for (; x != T{0}; x = static_cast<T>(x >> 1U)) {
-                count += (x & T{1}) != T{0} ? 1 : 0;
+                count += (x & T{1}) != T{0} ? 1UZ : 0UZ;
         }
         return count;
 }
 
 template<class T>
 [[nodiscard]] constexpr auto oracle_countl_one(T x) noexcept
-        -> int
+        -> std::size_t
 {
         auto const ones = xstd::numeric_limits<T>::max();
-        auto count      = 0;
+        auto count      = 0UZ;
         for (auto probe = static_cast<T>(ones ^ static_cast<T>(ones >> 1U)); probe != T{0} and (x & probe) != T{0}; probe = static_cast<T>(probe >> 1U)) {
                 ++count;
         }
@@ -65,9 +66,9 @@ template<class T>
 
 template<class T>
 [[nodiscard]] constexpr auto oracle_countr_one(T x) noexcept
-        -> int
+        -> std::size_t
 {
-        auto count = 0;
+        auto count = 0UZ;
         for (auto probe = T{1}; probe != T{0} and (x & probe) != T{0}; probe = static_cast<T>(probe + probe)) {
                 ++count;
         }
@@ -76,11 +77,11 @@ template<class T>
 
 template<class T>
 [[nodiscard]] constexpr auto oracle_bit_width(T value) noexcept
-        -> int
+        -> std::size_t
 {
         // A local, not the parameter: x86 MSVC's optimizer lets an inlined callee's writes to it reach the caller.
         auto x     = value;
-        auto width = 0;
+        auto width = 0UZ;
         for (; x != T{0}; x = static_cast<T>(x >> 1U)) {
                 ++width;
         }
@@ -241,21 +242,40 @@ template<class T>
 
 // The position of x's k-th one, counted off one bit at a time; the width where x has no k-th one.
 template<class T>
-[[nodiscard]] constexpr auto oracle_bit_select(T value, int k) noexcept
-        -> int
+[[nodiscard]] constexpr auto oracle_bit_select_one(T value, std::size_t k) noexcept
+        -> std::size_t
 {
         // A local, not the parameter: x86 MSVC's optimizer lets an inlined callee's writes to it reach the caller.
         auto x = value;
-        for (auto const n : std::views::iota(0, xstd::numeric_limits<T>::digits)) {
+        for (auto const n : std::views::iota(0UZ, static_cast<std::size_t>(xstd::numeric_limits<T>::digits))) {
                 if (static_cast<T>(x & T{1}) != T{0}) {
-                        if (k == 0) {
+                        if (k == 0UZ) {
                                 return n;
                         }
                         --k;
                 }
                 x = static_cast<T>(x >> 1U);
         }
-        return xstd::numeric_limits<T>::digits;
+        return static_cast<std::size_t>(xstd::numeric_limits<T>::digits);
+}
+
+// The position of x's k-th zero, counted off one bit at a time; the width where x has no k-th zero.
+template<class T>
+[[nodiscard]] constexpr auto oracle_bit_select_zero(T value, std::size_t k) noexcept
+        -> std::size_t
+{
+        // A local, not the parameter: x86 MSVC's optimizer lets an inlined callee's writes to it reach the caller.
+        auto x = value;
+        for (auto const n : std::views::iota(0UZ, static_cast<std::size_t>(xstd::numeric_limits<T>::digits))) {
+                if (static_cast<T>(x & T{1}) == T{0}) {
+                        if (k == 0UZ) {
+                                return n;
+                        }
+                        --k;
+                }
+                x = static_cast<T>(x >> 1U);
+        }
+        return static_cast<std::size_t>(xstd::numeric_limits<T>::digits);
 }
 
 } // namespace test

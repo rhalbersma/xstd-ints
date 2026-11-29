@@ -87,6 +87,6 @@ Output:
 | :----- | :------- |
 | [`bit_compress`](bit_compress.md) | the inverse, through the same mask |
 | [`bit_reverse`](bit_reverse.md), [`bit_repeat`](bit_repeat.md) | the other permutations |
-| [`bit_select`](bit_select.md) | the position of the one of a given rank, where expanding `2^k` deposits |
+| [`bit_select_one`](bit_select_one.md) | the position of the one of a given rank, where expanding `2^k` deposits |
 | [Notation](shl.md#notation-for-the-bit-permutations) | what `N`, `x[n]` and a block mean here |
 | [P3104R6](https://github.com/cplusplus/papers/issues/1768) | the paper that proposes `std::bit_expand` |

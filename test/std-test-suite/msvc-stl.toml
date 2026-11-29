@@ -95,3 +95,10 @@ sha256 = "704fcc6203a1e3b8c638e787a8f52a4f195c26b04b7ef3365eb5e587756fcf7b"
 line = "test_all<unsigned long long>();"
 to = "test_all<unsigned long long>(); XSTD_TYPES_UNSIGNED_CONSTEXPR(XSTD_TYPES_TEST_ALL)"
 departure = "none: xstd's 128-bit and bit-precise unsigned types with constexpr operators run the same checks"
+
+[[msvc-stl.assertion]]
+file = "tests/std/tests/P0556R3_bit_integral_power_of_two_operations/test.cpp"
+sha256 = "704fcc6203a1e3b8c638e787a8f52a4f195c26b04b7ef3365eb5e587756fcf7b"
+line = "static_assert(is_same_v<decltype(bit_width(T{0})), int>);"
+to = "static_assert(is_same_v<decltype(bit_width(T{0})), std::size_t>);"
+departure = "xstd's counts are std::size_t, the type an index into a range of blocks has, where LWG 3656 gives bit_width int"

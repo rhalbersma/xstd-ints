@@ -3,12 +3,14 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <xstd/ints/bit/bit_compress.hpp> // bit_compress
-#include <xstd/ints/bit/bit_expand.hpp>   // bit_expand
-#include <xstd/ints/bit/bit_reverse.hpp>  // bit_reverse
-#include <xstd/ints/bit/bit_select.hpp>   // bit_select
-#include <xstd/ints/cstdint.hpp>          // uint128
-#include <cstdint>                        // uint64_t
+#include <xstd/ints/bit/bit_compress.hpp>    // bit_compress
+#include <xstd/ints/bit/bit_expand.hpp>      // bit_expand
+#include <xstd/ints/bit/bit_reverse.hpp>     // bit_reverse
+#include <xstd/ints/bit/bit_select_one.hpp>  // bit_select_one
+#include <xstd/ints/bit/bit_select_zero.hpp> // bit_select_zero
+#include <xstd/ints/cstdint.hpp>             // uint128
+#include <cstddef>                           // size_t
+#include <cstdint>                           // uint64_t
 
 // Each function is compiled once per target configuration, and its assembly read against the directives above it.
 extern "C" {
@@ -36,7 +38,7 @@ extern "C" {
 }
 
 // TZCNT is BMI1's, so BMI2 alone leaves a zero test after the PDEP.
-// CHECK-LABEL: codegen_bit_select:
+// CHECK-LABEL: codegen_bit_select_one:
 // PORTABLE-NOT: {{^\s+(pext|pdep)\s}}
 // PDEP-SELECT: {{^\s+pdep\s}}
 // TZCNT-NOT: {{^\s+(j[a-z]+|call)\s}}
@@ -44,10 +46,25 @@ extern "C" {
 // TZCNT-NEXT: {{^\s+tzcnt\s}}
 // TZCNT-NOT: {{^\s+(j[a-z]+|call)\s}}
 // TZCNT: {{^\s+ret}}
-[[nodiscard]] auto codegen_bit_select(std::uint64_t x, int k)
-        -> int
+[[nodiscard]] auto codegen_bit_select_one(std::uint64_t x, std::size_t k)
+        -> std::size_t
 {
-        return xstd::bit_select(x, k);
+        return xstd::bit_select_one(x, k);
+}
+
+// The zero form is the same deposit through the complement.
+// CHECK-LABEL: codegen_bit_select_zero:
+// PORTABLE-NOT: {{^\s+(pext|pdep)\s}}
+// PDEP-SELECT: {{^\s+pdep\s}}
+// TZCNT-NOT: {{^\s+(j[a-z]+|call)\s}}
+// TZCNT: {{^\s+pdep\s}}
+// TZCNT-NEXT: {{^\s+tzcnt\s}}
+// TZCNT-NOT: {{^\s+(j[a-z]+|call)\s}}
+// TZCNT: {{^\s+ret}}
+[[nodiscard]] auto codegen_bit_select_zero(std::uint64_t x, std::size_t k)
+        -> std::size_t
+{
+        return xstd::bit_select_zero(x, k);
 }
 
 // CHECK-LABEL: codegen_bit_reverse:

@@ -22,9 +22,9 @@ namespace xstd {
 template<class T>
         requires requires (T x) { std::countl_zero(x); }
 [[nodiscard]] constexpr auto countl_zero(T x) noexcept
-        -> int
+        -> std::size_t
 {
-        return std::countl_zero(x);
+        return static_cast<std::size_t>(std::countl_zero(x));
 }
 
 #ifdef XSTD_HAS_BIT_INT
@@ -34,9 +34,9 @@ template<class T>
 template<std::size_t N>
         requires (not requires (bit_uint<N> x) { std::countl_zero(x); })
 [[nodiscard]] constexpr auto countl_zero(bit_uint<N> x) noexcept
-        -> int
+        -> std::size_t
 {
-        return __builtin_clzg(x, static_cast<int>(N));
+        return static_cast<std::size_t>(__builtin_clzg(x, static_cast<int>(N)));
 }
 
 #endif
@@ -46,7 +46,7 @@ template<std::size_t N>
 template<unsigned_integer T>
         requires (not requires (T x) { std::countl_zero(x); })
 [[nodiscard]] constexpr auto countl_zero(T x) noexcept(nothrow_const_operators<T>)
-        -> int
+        -> std::size_t
 {
         using shift_count = ints::detail::shift_count_t<T>;
         constexpr auto N  = static_cast<std::size_t>(numeric_limits<T>::digits);
@@ -55,10 +55,10 @@ template<unsigned_integer T>
         for (auto i = K - 1UZ; i < K; --i) {
                 auto const block = static_cast<std::size_t>(x >> static_cast<shift_count>(i * L));
                 if (block != std::size_t{0}) {
-                        return static_cast<int>(N - (i * L)) - std::bit_width(block);
+                        return N - (i * L) - static_cast<std::size_t>(std::bit_width(block));
                 }
         }
-        return static_cast<int>(N);
+        return N;
 }
 
 } // namespace xstd

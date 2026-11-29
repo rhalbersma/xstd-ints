@@ -3,27 +3,27 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <xstd/ints/bit/detail/intrinsic/block_reverse.hpp> // IWYU pragma: keep; block_reverse and the macros naming which one it is
-#include <xstd/ints/bit/detail/portable/block_compress.hpp> // block_compress_by_rank
-#include <xstd/ints/bit/detail/portable/block_expand.hpp>   // block_expand_by_select, block_expand_by_walk
-#include <xstd/ints/bit/detail/portable/block_reverse.hpp>  // block_reverse_by_swaps
-#include <xstd/ints/bit/detail/portable/block_select.hpp>   // block_select_by_broadword
-#include <alternatives.hpp>                                 // compress_by_walk_with_if, compress_by_parallel_suffix, expand_by_walk_with_if, expand_by_parallel_suffix, word_width
-#include <machine.hpp>                                      // clock_ghz, compiler_name, cpu_name
-#include <zp7.hpp>                                          // zp7_by_clmul, zp7_by_shifts
-#include <nanobench.h>                                      // Bench, doNotOptimizeAway, Result
-#include <algorithm>                                        // max, min, sort
-#include <bit>                                              // countr_zero, popcount
-#include <chrono>                                           // milliseconds
-#include <cstddef>                                          // size_t
-#include <cstdio>                                           // printf, puts
-#include <limits>                                           // numeric_limits
-#include <numeric>                                          // iota
-#include <random>                                           // mt19937_64
-#include <span>                                             // span
-#include <string>                                           // string, to_string
-#include <utility>                                          // move, pair, swap
-#include <vector>                                           // vector
+#include <xstd/ints/bit/detail/intrinsic/block_reverse.hpp>   // IWYU pragma: keep; block_reverse and the macros naming which one it is
+#include <xstd/ints/bit/detail/portable/block_compress.hpp>   // block_compress_by_rank
+#include <xstd/ints/bit/detail/portable/block_expand.hpp>     // block_expand_by_select, block_expand_by_walk
+#include <xstd/ints/bit/detail/portable/block_reverse.hpp>    // block_reverse_by_swaps
+#include <xstd/ints/bit/detail/portable/block_select_one.hpp> // block_select_one_by_broadword
+#include <alternatives.hpp>                                   // compress_by_walk_with_if, compress_by_parallel_suffix, expand_by_walk_with_if, expand_by_parallel_suffix, word_width
+#include <machine.hpp>                                        // clock_ghz, compiler_name, cpu_name
+#include <zp7.hpp>                                            // zp7_by_clmul, zp7_by_shifts
+#include <nanobench.h>                                        // Bench, doNotOptimizeAway, Result
+#include <algorithm>                                          // max, min, sort
+#include <bit>                                                // countr_zero, popcount
+#include <chrono>                                             // milliseconds
+#include <cstddef>                                            // size_t
+#include <cstdio>                                             // printf, puts
+#include <limits>                                             // numeric_limits
+#include <numeric>                                            // iota
+#include <random>                                             // mt19937_64
+#include <span>                                               // span
+#include <string>                                             // string, to_string
+#include <utility>                                            // move, pair, swap
+#include <vector>                                             // vector
 
 #ifdef __BMI2__
 #include <immintrin.h> // _pdep_u64, _pext_u64
@@ -230,12 +230,12 @@ struct table
                 rows.push_back({std::to_string(ones) + " ones, any rank", std::move(inputs)});
         }
         auto columns = std::vector<column>{
-                make_column("by broadword", [](std::size_t x, std::size_t k) -> std::size_t { return portable::block_select_by_broadword(x, static_cast<unsigned>(k)); }),
+                make_column("by broadword", [](std::size_t x, std::size_t k) -> std::size_t { return portable::block_select_one_by_broadword(x, static_cast<unsigned>(k)); }),
 #ifdef __BMI2__
                 make_column("PDEP, TZCNT", [](std::size_t x, std::size_t k) -> std::size_t { return static_cast<std::size_t>(std::countr_zero(_pdep_u64(1ULL << k, x))); }),
 #endif
         };
-        return {.title = "`bit_select` on one 64-bit block", .rows = std::move(rows), .columns = std::move(columns)};
+        return {.title = "`bit_select_one` on one 64-bit block", .rows = std::move(rows), .columns = std::move(columns)};
 }
 
 [[nodiscard]] auto reverse_table()

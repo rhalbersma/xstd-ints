@@ -3,37 +3,35 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#ifndef XSTD_INTS_BIT_BIT_SELECT_HPP
-#define XSTD_INTS_BIT_BIT_SELECT_HPP
+#ifndef XSTD_INTS_BIT_BIT_SELECT_ONE_HPP
+#define XSTD_INTS_BIT_BIT_SELECT_ONE_HPP
 
-#include <xstd/ints/bit/detail/block_select.hpp> // block_select
-#include <xstd/ints/detail/block_width.hpp>      // block_width
-#include <xstd/ints/detail/numeric_limits.hpp>   // numeric_limits
-#include <xstd/ints/detail/popcount.hpp>         // popcount
-#include <xstd/ints/detail/shift_count.hpp>      // shift_count_t
-#include <xstd/ints/detail/unsigned_integer.hpp> // unsigned_integer
-#include <bit>                                   // popcount
-#include <cassert>                               // assert
-#include <cstddef>                               // size_t
-#include <utility>                               // unreachable
+#include <xstd/ints/bit/detail/block_select_one.hpp> // block_select_one
+#include <xstd/ints/detail/block_width.hpp>          // block_width
+#include <xstd/ints/detail/numeric_limits.hpp>       // numeric_limits
+#include <xstd/ints/detail/popcount.hpp>             // popcount
+#include <xstd/ints/detail/shift_count.hpp>          // shift_count_t
+#include <xstd/ints/detail/unsigned_integer.hpp>     // unsigned_integer
+#include <bit>                                       // popcount
+#include <cassert>                                   // assert
+#include <cstddef>                                   // size_t
+#include <utility>                                   // unreachable
 
-// An xstd extension beside P3104's permutations, not a standard function: rank's inverse, with a narrow contract.
 namespace xstd {
 
-// The position of x's k-th one, counting from zero at the least significant end.
 template<unsigned_integer T>
-[[nodiscard]] constexpr auto bit_select(T x, int k)
-        -> int
+[[nodiscard]] constexpr auto bit_select_one(T x, std::size_t k)
+        -> std::size_t
 {
-        assert(0 <= k and k < xstd::popcount(x));
+        assert(k < xstd::popcount(x));
         // As P3104R6 has it for bit_repeat: a call violating the precondition is no constant expression, NDEBUG or not.
         if consteval {
-                if (k < 0 or k >= xstd::popcount(x)) {
+                if (k >= xstd::popcount(x)) {
                         std::unreachable();
                 }
         }
         if constexpr (numeric_limits<T>::digits <= ints::detail::block_width) {
-                return static_cast<int>(ints::detail::block_select(static_cast<std::size_t>(x), static_cast<unsigned>(k)));
+                return ints::detail::block_select_one(static_cast<std::size_t>(x), static_cast<unsigned>(k));
         } else {
                 // Whole blocks are skipped by their population until the k-th one lies in the current block.
                 using shift_count = ints::detail::shift_count_t<T>;
@@ -51,10 +49,10 @@ template<unsigned_integer T>
                         block = static_cast<std::size_t>(x >> offset);
                         ones  = static_cast<unsigned>(std::popcount(block));
                 }
-                return static_cast<int>(offset) + static_cast<int>(ints::detail::block_select(block, rank));
+                return static_cast<std::size_t>(offset) + ints::detail::block_select_one(block, rank);
         }
 }
 
 } // namespace xstd
 
-#endif // XSTD_INTS_BIT_BIT_SELECT_HPP
+#endif // XSTD_INTS_BIT_BIT_SELECT_ONE_HPP

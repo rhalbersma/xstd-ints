@@ -6,14 +6,14 @@
 #ifndef XSTD_INTS_CONSTANT_TIME_CASES_HPP
 #define XSTD_INTS_CONSTANT_TIME_CASES_HPP
 
-#include <xstd/ints/bit/detail/portable/block_compress.hpp> // block_compress_by_rank
-#include <xstd/ints/bit/detail/portable/block_expand.hpp>   // block_expand_by_select, block_expand_by_walk
-#include <xstd/ints/bit/detail/portable/block_reverse.hpp>  // block_reverse_by_swaps
-#include <xstd/ints/bit/detail/portable/block_select.hpp>   // block_select_by_broadword
-#include <array>                                            // array
-#include <bit>                                              // popcount
-#include <cstdint>                                          // uint64_t
-#include <string_view>                                      // string_view
+#include <xstd/ints/bit/detail/portable/block_compress.hpp>   // block_compress_by_rank
+#include <xstd/ints/bit/detail/portable/block_expand.hpp>     // block_expand_by_select, block_expand_by_walk
+#include <xstd/ints/bit/detail/portable/block_reverse.hpp>    // block_reverse_by_swaps
+#include <xstd/ints/bit/detail/portable/block_select_one.hpp> // block_select_one_by_broadword
+#include <array>                                              // array
+#include <bit>                                                // popcount
+#include <cstdint>                                            // uint64_t
+#include <string_view>                                        // string_view
 
 #ifdef __BMI2__
 #include <immintrin.h> // _pdep_u64, _pext_u64
@@ -44,7 +44,7 @@ namespace portable = xstd::ints::detail::portable;
 inline constexpr auto alternate = std::uint64_t{0x5555'5555'5555'5555};
 inline constexpr auto all_ones  = ~std::uint64_t{0};
 
-// A word with at least one one, and a rank below its population, as block_select_by_broadword requires.
+// A word with at least one one, and a rank below its population, as block_select_one_by_broadword requires.
 [[nodiscard]] constexpr auto selectable(std::uint64_t x, std::uint64_t r) noexcept
         -> inputs
 {
@@ -65,7 +65,7 @@ inline constexpr auto cases = std::array{
                 "select_by_broadword.dense",
                 true,
                 true,
-                [](inputs in) noexcept -> std::uint64_t { return portable::block_select_by_broadword(in.a, static_cast<unsigned>(in.b)); },
+                [](inputs in) noexcept -> std::uint64_t { return portable::block_select_one_by_broadword(in.a, static_cast<unsigned>(in.b)); },
                 [](std::uint64_t, std::uint64_t s) noexcept -> inputs { return selectable(all_ones, s); },
                 [](std::uint64_t r, std::uint64_t s) noexcept -> inputs { return selectable(r, s); },
         },
@@ -73,7 +73,7 @@ inline constexpr auto cases = std::array{
                 "select_by_broadword.one_bit",
                 true,
                 true,
-                [](inputs in) noexcept -> std::uint64_t { return portable::block_select_by_broadword(in.a, static_cast<unsigned>(in.b)); },
+                [](inputs in) noexcept -> std::uint64_t { return portable::block_select_one_by_broadword(in.a, static_cast<unsigned>(in.b)); },
                 [](std::uint64_t, std::uint64_t) noexcept -> inputs { return {std::uint64_t{1} << 63U, 0}; },
                 [](std::uint64_t r, std::uint64_t s) noexcept -> inputs { return selectable(r, s); },
         },

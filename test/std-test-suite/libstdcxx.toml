@@ -52,6 +52,13 @@ to = "(void)std::bit_ceil( maxpow2<unsigned> + 1u ); // should fail __glibcxx_as
 departure = "xstd marks bit_ceil [[nodiscard]], as libc++ does, so a result the test throws away is cast to void"
 
 [[libstdcxx.assertion]]
+file = "libstdc++-v3/testsuite/26_numerics/bit/bit.pow.two/lwg3656.cc"
+sha256 = "74211f02c3f0b40e4cd30de11de6b72d01150618678c6a8fc5d144a7b257cdb1"
+line = "template<> constexpr bool is_int<int> = true;"
+to = "template<> constexpr bool is_int<std::size_t> = true;"
+departure = "xstd's counts are std::size_t, the type an index into a range of blocks has, where LWG 3656 gives bit_width int"
+
+[[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/26_numerics/bit/bit.byteswap/byteswap.cc"
 sha256 = "aede759699cd58bef008e648c18fbec2443b3ef4607059254c28ab6c9028c15f"
 line = "static_assert( std::byteswap<volatile uint32_t>(0xdeadbeef) == 0xefbeadde );"

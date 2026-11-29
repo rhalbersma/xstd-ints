@@ -73,12 +73,12 @@ counterpart sits beside its nearest kin, citing the kin's clause where one is sh
 | `make_signed<absl::uint128>`<br>`make_unsigned<absl::int128>`<br>`make_signed<boost::int128::uint128>`<br>`make_unsigned<boost::int128::int128>` | Extends | [[meta.trans.sign]](https://eel.is/c++draft/meta.trans.sign) specializations of xstd's traits that pair Boost.Int128's and Abseil's 128-bit classes |
 | `hash_append_int` | New | [[unord.hash]](https://eel.is/c++draft/unord.hash) none in the standard: Boost.Hash2's `hash_append`, for the value of every `integer` rather than its object representation |
 | `byteswap` | Extends | [[bit.byteswap]](https://eel.is/c++draft/bit.byteswap) forwarding where the standard library takes the argument, and swapping the value of every other `integer` whose width is a whole number of bytes |
-| `has_single_bit`<br>`bit_ceil`<br>`bit_floor`<br>`bit_width` | Extends | [[bit.pow.two]](https://eel.is/c++draft/bit.pow.two) forwarding where the standard library takes the argument, and answering every other `unsigned_integer` |
+| `has_single_bit`<br>`bit_ceil`<br>`bit_floor`<br>`bit_width` | Extends | [[bit.pow.two]](https://eel.is/c++draft/bit.pow.two) forwarding where the standard library takes the argument, and answering every other `unsigned_integer`, `bit_width` as a `size_t` where the standard returns `int` |
 | `shl`<br>`shr` | Extends | [[bit.shift]](https://eel.is/c++draft/bit.shift) from [P3793R2](https://github.com/cplusplus/papers/issues/2399), forwarding where the standard library declares them, and answering every pair of `integer` types elsewhere |
 | `rotl`<br>`rotr` | Extends | [[bit.rotate]](https://eel.is/c++draft/bit.rotate) forwarding where the standard library takes the argument, and answering every other `unsigned_integer` |
-| `countl_zero`<br>`countl_one`<br>`countr_zero`<br>`countr_one`<br>`popcount` | Extends | [[bit.count]](https://eel.is/c++draft/bit.count) forwarding where the standard library takes the argument, and answering every other `unsigned_integer` |
+| `countl_zero`<br>`countl_one`<br>`countr_zero`<br>`countr_one`<br>`popcount` | Extends | [[bit.count]](https://eel.is/c++draft/bit.count) forwarding where the standard library takes the argument, and answering every other `unsigned_integer`, as a `size_t` where the standard returns `int` |
 | `bit_reverse`<br>`bit_repeat`<br>`bit_compress`<br>`bit_expand` | Extends | [[bit.permute]](https://eel.is/c++draft/bit.permute) from [P3104R6](https://github.com/cplusplus/papers/issues/1768), forwarding where the standard library declares them for the type, except `bit_compress` and `bit_expand` on libstdc++ where xstd has BMI2, and answering every `unsigned_integer` it does not forward |
-| `bit_select` | New | [[bit.permute]](https://eel.is/c++draft/bit.permute) none: no paper proposes it, and `<bit>` has nothing to forward to |
+| `bit_select_one`<br>`bit_select_zero` | New | [[bit.permute]](https://eel.is/c++draft/bit.permute) none: no paper proposes it, and `<bit>` has nothing to forward to |
 | `integer_class` | Generalizes | [[iterator.concept.winc]](https://eel.is/c++draft/iterator.concept.winc) the operations that subclause states of an integer-class type, as a concept, opened to the built-in integers and to every width |
 | `to_chars` | Extends | [[charconv.to.chars]](https://eel.is/c++draft/charconv.to.chars) forwarding for `char` and the standard integer types, and writing every other `integer` as that subclause specifies |
 | `to_chars_max_size` | New | [[charconv.to.chars]](https://eel.is/c++draft/charconv.to.chars) none: the size of a buffer that holds every value of `I` at every base |
@@ -129,7 +129,7 @@ in another language where that counterpart shares its purpose. Papers are linked
 - **`has_single_bit`, `bit_ceil`, `bit_floor`, `bit_width`:** [P0556R3](https://wg21.link/p0556r3), *Integral
   power-of-2 operations* (Jens Maurer), under the names of [P1956R1](https://wg21.link/p1956r1), *On the naming of
   low-level bit manipulation functions* (Vincent Reverdy). [LWG 3656](https://wg21.link/LWG3656), *Inconsistent bit
-  operations returning a count*, gives `bit_width` its `int`. [N3864](https://wg21.link/n3864) proposed the first
+  operations returning a count*, gives `std::bit_width` its `int`. [N3864](https://wg21.link/n3864) proposed the first
   three as `ispow2`, `ceilp2` and `floorp2`.
 - **`shl`, `shr`:** [P3793R2](https://wg21.link/p3793r2), *Better shifting* (Brian Bi, Jan Schultke).
   [N3864](https://wg21.link/n3864) proposed logical and arithmetic shifts as `shll`, `shlr`, `shal` and `shar`,
@@ -139,9 +139,9 @@ in another language where that counterpart shares its purpose. Papers are linked
   `deposit_bits_right` and `extract_bits_right`: its definitions and examples give `deposit_bits_right` what
   `bit_compress` does and `extract_bits_right` what `bit_expand` does, while its table of instructions maps them to
   `PDEP` and `PEXT`, the other way round.
-- **`bit_select`:** Sebastiano Vigna's
+- **`bit_select_one`, `bit_select_zero`:** Sebastiano Vigna's
   [*Broadword Implementation of Rank/Select Queries*](https://vigna.di.unimi.it/ftp/papers/Broadword.pdf), whose
-  broadword select it runs wherever it does not use `PDEP`.
+  broadword select they run wherever they do not use `PDEP`.
 - **`abs`, `div`:** [P0533R9](https://wg21.link/p0533r9), *`constexpr` for `<cmath>` and `<cstdlib>`* (Oliver Rosten,
   Edward Rosten), which makes the standard functions `constexpr`.
 - **`div_result`, `div_euclid`, `div_floor`, `div_ceil`:**
