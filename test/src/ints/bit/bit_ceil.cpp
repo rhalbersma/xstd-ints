@@ -138,8 +138,9 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(ARangeOfBlocksAgreesWithTheWideValue, Split, test:
         using wide_type  = Split::wide_type;
         using block_type = Split::block_type;
         // Static: in a lambda, x86 MSVC passes an over-aligned constexpr local's bytes, not its address.
-        static constexpr auto top = static_cast<wide_type>(wide_type{1} << static_cast<unsigned>(test::width<wide_type> - 1UZ));
-        auto mismatches           = 0UZ;
+        static constexpr auto high = static_cast<unsigned>(test::width<wide_type> - 1UZ);
+        static constexpr auto top  = static_cast<wide_type>(wide_type{1} << high);
+        auto mismatches            = 0UZ;
         test::for_each_sweep_value<wide_type>([&](wide_type x) -> void {
                 if (x > top) {
                         return;

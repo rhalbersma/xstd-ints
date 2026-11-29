@@ -32,7 +32,9 @@ template<class Block, class Wide>
 {
         auto blocks = std::array<Block, width<Wide> / width<Block>>{};
         for (auto const i : std::views::iota(0UZ, blocks.size())) {
-                blocks[i] = static_cast<Block>(value >> static_cast<unsigned>(i * width<Block>));
+                // Named, not written in the shift: on x86 MSVC the cast is a no-op and C4554 reads the product as unparenthesized.
+                auto const offset = static_cast<unsigned>(i * width<Block>);
+                blocks[i]         = static_cast<Block>(value >> offset);
         }
         return blocks;
 }
@@ -44,7 +46,8 @@ template<class Wide, class Block, std::size_t K>
 {
         auto value = Wide{0};
         for (auto const i : std::views::iota(0UZ, K)) {
-                value = static_cast<Wide>(value | static_cast<Wide>(static_cast<Wide>(blocks[i]) << static_cast<unsigned>(i * width<Block>)));
+                auto const offset = static_cast<unsigned>(i * width<Block>);
+                value             = static_cast<Wide>(value | static_cast<Wide>(static_cast<Wide>(blocks[i]) << offset));
         }
         return value;
 }
