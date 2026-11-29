@@ -32,7 +32,7 @@ template<class Block, class Wide>
 {
         auto blocks = std::array<Block, width<Wide> / width<Block>>{};
         for (auto const i : std::views::iota(0UZ, blocks.size())) {
-                // Named, not written in the shift: on x86 MSVC the cast is a no-op and C4554 reads the product as unparenthesized.
+                // Named, not written in the shift: on x86 MSVC the cast is a no-op, and C4554 flags the bare product.
                 auto const offset = static_cast<unsigned>(i * width<Block>);
                 blocks[i]         = static_cast<Block>(value >> offset);
         }
