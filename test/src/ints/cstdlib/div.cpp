@@ -24,13 +24,14 @@ auto check_agrees_with(StdDiv std_div)
         -> void
 {
         using limits     = xstd::numeric_limits<T>;
+        auto mismatches  = 0UZ;
         auto const check = [&](T numer, T denom) -> void {
                 // Both leave a zero divisor and the one quotient past max() undefined, as [expr.mul]/4 does.
                 if (denom == T{0} or (numer == limits::min() and denom == T{-1})) {
                         return;
                 }
                 auto const expected = std_div(numer, denom);
-                BOOST_CHECK_EQUAL(xstd::div(numer, denom), (xstd::div_result<T>{expected.quot, expected.rem}));
+                mismatches += xstd::div(numer, denom) == xstd::div_result<T>{expected.quot, expected.rem} ? 0UZ : 1UZ;
         };
         auto const edges = std::array{limits::min(), static_cast<T>(limits::min() + 1), T{-2}, T{-1}, T{0}, T{1}, T{2}, static_cast<T>(limits::max() - 1), limits::max()};
         for (auto const numer : edges) {
@@ -45,6 +46,8 @@ auto check_agrees_with(StdDiv std_div)
                 check(numer, denom);
                 check(numer, static_cast<T>(denom % T{1000}));
         }
+        // Counted and checked once: a check per pair is half a million lines of log, and a slow pipe times out on them.
+        BOOST_CHECK_EQUAL(mismatches, 0UZ);
 }
 
 } // namespace
