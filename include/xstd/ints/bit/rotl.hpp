@@ -6,6 +6,34 @@
 #ifndef XSTD_INTS_BIT_ROTL_HPP
 #define XSTD_INTS_BIT_ROTL_HPP
 
-#include <xstd/ints/detail/rotl.hpp> // IWYU pragma: export; rotl
+#include <xstd/ints/bit/detail/block_range.hpp>  // aliases_exactly_or_not_at_all, block_digits, block_output_range, block_range, block_t, blocks_of
+#include <xstd/ints/bit/detail/shift_blocks.hpp> // rotate_blocks_left
+#include <xstd/ints/detail/rotl.hpp>             // IWYU pragma: export; rotl
+#include <cassert>                               // assert
+#include <cstddef>                               // ptrdiff_t, size_t
+#include <ranges>                                // data, size
+#include <span>                                  // span
+
+namespace xstd {
+
+// The range read as one wide value turns towards its high end; a negative count turns it the other way.
+template<ints::detail::block_range R, ints::detail::block_output_range<ints::detail::block_t<R>> Out>
+constexpr auto rotl(R const& blocks, std::ptrdiff_t s, Out&& out)
+        -> void
+{
+        using block_type = ints::detail::block_t<R>;
+        auto const in    = ints::detail::blocks_of(blocks);
+        auto const to    = std::span<block_type>(std::ranges::data(out), std::ranges::size(out));
+        assert(in.size() == to.size() and ints::detail::aliases_exactly_or_not_at_all(in, to));
+        if (not in.empty()) {
+                // Reduced before anything is negated, so the most negative count cannot overflow.
+                auto const bits    = in.size() * ints::detail::block_digits<R>;
+                auto const modulus = static_cast<std::ptrdiff_t>(bits);
+                auto const reduced = static_cast<std::size_t>(((s % modulus) + modulus) % modulus);
+                ints::detail::rotate_blocks_left(in, to, reduced);
+        }
+}
+
+} // namespace xstd
 
 #endif // XSTD_INTS_BIT_ROTL_HPP

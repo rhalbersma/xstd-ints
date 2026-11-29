@@ -6,6 +6,7 @@
 #include <xstd/ints/bit/bit_repeat.hpp> // bit_repeat
 #include <xstd/ints/cstdint.hpp>        // XSTD_HAS_BIT_INT, XSTD_HAS_INT128, bit_int, bit_uint, uint128
 #include <xstd/ints/limits.hpp>         // numeric_limits
+#include <test/bit/block_ranges.hpp>    // block_splits, blocks_of, joined
 #include <test/bit/oracle.hpp>          // oracle_bit_repeat
 #include <test/bit/sweep.hpp>           // bit_precise_sweep_types, for_each_edge_value_at, for_each_sweep_value, holds_at_every_position
 #include <test/constexpr_check.hpp>     // XSTD_CONSTEXPR_CHECK
@@ -14,6 +15,7 @@
 #include <array>                        // array
 #include <climits>                      // INT_MAX, INT_MIN
 #include <concepts>                     // same_as
+#include <cstddef>                      // size_t
 #include <cstdint>                      // int32_t, uint32_t, uint64_t
 #include <ranges>                       // iota
 #include <tuple>                        // tuple_cat
@@ -131,6 +133,30 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(AgreesWithTheOracle, T, permutable_types)
         for (auto const l : std::views::iota(1, xstd::numeric_limits<T>::digits + 2)) {
                 test::for_each_sweep_value<T>([&](T x) -> void { mismatches += xstd::bit_repeat(x, l) == test::oracle_bit_repeat(x, l) ? 0UZ : 1UZ; });
         }
+        BOOST_CHECK_EQUAL(mismatches, 0UZ);
+}
+
+// A range of blocks repeats as its wide value does, for periods inside a block, across blocks and past the width.
+BOOST_AUTO_TEST_CASE_TEMPLATE(ARangeOfBlocksAgreesWithTheWideValue, Split, test::block_splits)
+{
+        using wide_type  = Split::wide_type;
+        using block_type = Split::block_type;
+        constexpr auto N = static_cast<int>(test::width<wide_type>);
+        constexpr auto L = static_cast<int>(test::width<block_type>);
+        auto mismatches  = 0UZ;
+        test::for_each_edge_value<wide_type>([&](wide_type x) -> void {
+                auto const blocks = test::blocks_of<block_type>(x);
+                for (auto const l : {1, 2, 3, L - 1, L, L + 1, (2 * L) - 3, N - 1, N, N + 7}) {
+                        auto apart = blocks;
+                        xstd::bit_repeat(blocks, static_cast<std::size_t>(l), apart);
+                        auto in_place = blocks;
+                        xstd::bit_repeat(in_place, static_cast<std::size_t>(l), in_place);
+                        // Bound by reference: Clang 19 crashes emitting a const local _BitInt over 128 bits.
+                        auto const& expected = xstd::bit_repeat(x, l);
+                        mismatches += test::joined<wide_type>(apart) == expected ? 0UZ : 1UZ;
+                        mismatches += test::joined<wide_type>(in_place) == expected ? 0UZ : 1UZ;
+                }
+        });
         BOOST_CHECK_EQUAL(mismatches, 0UZ);
 }
 

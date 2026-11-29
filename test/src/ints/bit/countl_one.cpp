@@ -7,15 +7,20 @@
 #include <xstd/ints/concepts/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/cstdint.hpp>                          // XSTD_HAS_BIT_INT, XSTD_HAS_INT128, bit_int, bit_uint, int128, uint128
 #include <xstd/ints/limits.hpp>                           // numeric_limits
+#include <test/bit/block_ranges.hpp>                      // block_splits, blocks_of
 #include <test/bit/oracle.hpp>                            // oracle_countl_one
 #include <test/bit/sweep.hpp>                             // bit_precise_sweep_types, for_each_edge_value_at, for_each_sweep_value, holds_at_every_position
 #include <test/constexpr_check.hpp>                       // XSTD_CONSTEXPR_CHECK
 #include <test/exact_width_types.hpp>                     // absl_unsigned_types, boost_unsigned_types, std_unsigned_types, xstd_unsigned_types
 #include <boost/test/unit_test.hpp>                       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <bit>                                            // countl_one
+#include <concepts>                                       // same_as
+#include <cstddef>                                        // size_t
 #include <cstdint>                                        // int32_t, uint64_t
+#include <span>                                           // span
 #include <tuple>                                          // tuple_cat
 #include <utility>                                        // cmp_equal, declval, make_integer_sequence
+#include <vector>                                         // vector
 
 namespace {
 
@@ -101,6 +106,25 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(AgreesWithTheOracle, T, basis_unsigned_types)
         auto mismatches = 0UZ;
         test::for_each_sweep_value<T>([&](T x) -> void { mismatches += xstd::countl_one(x) == test::oracle_countl_one(x) ? 0UZ : 1UZ; });
         BOOST_CHECK_EQUAL(mismatches, 0UZ);
+}
+
+// A range of blocks answers as the one wide value its blocks make up, and an empty range as a value of no bits.
+BOOST_AUTO_TEST_CASE_TEMPLATE(ARangeOfBlocksAgreesWithTheWideValue, Split, test::block_splits)
+{
+        using wide_type  = Split::wide_type;
+        using block_type = Split::block_type;
+        static_assert(xstd::countl_one(test::blocks_of<block_type>(xstd::numeric_limits<wide_type>::max())) == xstd::countl_one(xstd::numeric_limits<wide_type>::max()));
+        static_assert(xstd::countl_one(test::blocks_of<block_type>(wide_type{1})) == xstd::countl_one(wide_type{1}));
+        static_assert(std::same_as<decltype(xstd::countl_one(std::span<block_type const>())), std::size_t>);
+        auto mismatches = 0UZ;
+        test::for_each_sweep_value<wide_type>([&](wide_type x) -> void {
+                auto const blocks = test::blocks_of<block_type>(x);
+                mismatches += xstd::countl_one(blocks) == xstd::countl_one(x) ? 0UZ : 1UZ;
+                mismatches += xstd::countl_one(std::vector<block_type>(blocks.begin(), blocks.end())) == xstd::countl_one(x) ? 0UZ : 1UZ;
+                mismatches += xstd::countl_one(std::span<block_type const>(blocks)) == xstd::countl_one(x) ? 0UZ : 1UZ;
+        });
+        BOOST_CHECK_EQUAL(mismatches, 0UZ);
+        BOOST_CHECK(xstd::countl_one(std::span<block_type const>()) == 0UZ);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

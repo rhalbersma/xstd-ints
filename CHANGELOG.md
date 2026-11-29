@@ -15,6 +15,12 @@ earlier work, carries none.
 - **Breaking:** `bit_select` is `bit_select_one`, and takes its rank and returns its position as `std::size_t`.
 - `bit_select_zero`, the position of the k-th zero bit, beside it as `countr_one` stands beside `countr_zero`. It
   answers for the types narrower than `int`, whose complement `bit_select_one` cannot take.
+- Every function of `<xstd/ints/bit.hpp>` has an overload over a range of blocks: a contiguous range of unsigned
+  integers, such as a `std::array`, a `std::vector` or a `std::span` of `uint64_t`, read as one wide integer with block
+  0 least significant. The counts, `bit_width` and `has_single_bit` return their answer. `bit_select_one` and
+  `bit_select_zero` return a `bit_select_result`, the position and how many the range was short. The rest write to an
+  output range, which may be the input: `bit_floor`, `bit_ceil`, `bit_reverse`, `bit_repeat`, `bit_compress`,
+  `bit_expand`, `byteswap`, `shl`, `shr`, `rotl` and `rotr`.
 
 ## 0.1.0 (2026-11-07)
 

@@ -55,8 +55,16 @@ namespace xstd {
     constexpr auto bit_select_one(T x, size_t k) -> size_t;
   template<unsigned_integer T>
     constexpr auto bit_select_zero(T x, size_t k) -> size_t;
+
+  // what a selection over a range of blocks returns
+  struct bit_select_result;
+
+  // every function above, over a range of blocks: see Ranges of blocks
 }
 ```
+
+Each function also answers for a [range of blocks](block_ranges.md), a contiguous range of unsigned integers read as
+one wide integer, through an overload its own header declares.
 
 | Header | Declares |
 | :----- | :------- |
@@ -67,6 +75,7 @@ namespace xstd {
 | [`<xstd/ints/bit/bit_repeat.hpp>`](bit_repeat.md) | `bit_repeat` |
 | [`<xstd/ints/bit/bit_reverse.hpp>`](bit_reverse.md) | `bit_reverse` |
 | [`<xstd/ints/bit/bit_select_one.hpp>`](bit_select_one.md) | `bit_select_one` |
+| [`<xstd/ints/bit/bit_select_result.hpp>`](bit_select_result.md) | `bit_select_result` |
 | [`<xstd/ints/bit/bit_select_zero.hpp>`](bit_select_zero.md) | `bit_select_zero` |
 | [`<xstd/ints/bit/bit_width.hpp>`](has_single_bit.md) | `bit_width` |
 | [`<xstd/ints/bit/byteswap.hpp>`](byteswap.md) | `byteswap` |

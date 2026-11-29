@@ -6,6 +6,7 @@
 #ifndef XSTD_INTS_BIT_COUNTL_ONE_HPP
 #define XSTD_INTS_BIT_COUNTL_ONE_HPP
 
+#include <xstd/ints/bit/detail/block_range.hpp>         // block_digits, block_range, blocks_of, nothrow_blocks
 #include <xstd/ints/detail/countl_zero.hpp>             // countl_zero
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
@@ -31,6 +32,25 @@ template<unsigned_integer T>
         -> std::size_t
 {
         return xstd::countl_zero(static_cast<T>(~x));
+}
+
+// The highest block holding a zero decides, its leading ones counted down from the top of the range.
+template<ints::detail::block_range R>
+[[nodiscard]] constexpr auto countl_one(R const& blocks) noexcept(ints::detail::nothrow_blocks<R>)
+        -> std::size_t
+{
+        using block_type      = ints::detail::block_t<R>;
+        constexpr auto digits = ints::detail::block_digits<R>;
+        auto const span       = ints::detail::blocks_of(blocks);
+        auto count            = 0UZ;
+        for (auto i = span.size() - 1UZ; i < span.size(); --i) {
+                auto const zeros = static_cast<block_type>(~span[i]);
+                if (zeros != block_type{0}) {
+                        return count + xstd::countl_zero(zeros);
+                }
+                count += digits;
+        }
+        return count;
 }
 
 } // namespace xstd
