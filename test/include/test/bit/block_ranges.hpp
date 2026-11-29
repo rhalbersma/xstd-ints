@@ -62,7 +62,7 @@ using int128_splits = std::tuple<split<xstd::uint128, std::uint64_t>, split<xstd
 using int128_splits = std::tuple<>;
 #endif
 
-#ifdef TEST_HAS_BIT_PRECISE_BIT
+#if defined(TEST_HAS_BIT_PRECISE_BIT) && __BITINT_MAXWIDTH__ >= 256
 using bit_precise_splits = std::tuple<split<xstd::bit_uint<192>, std::uint64_t>, split<xstd::bit_uint<256>, std::uint64_t>>;
 #else
 using bit_precise_splits = std::tuple<>;
