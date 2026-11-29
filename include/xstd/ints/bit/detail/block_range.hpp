@@ -12,7 +12,7 @@
 #include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
 #include <concepts>                                     // same_as
 #include <cstddef>                                      // size_t
-#include <functional>                                   // less
+#include <functional>                                   // greater_equal
 #include <ranges>                                       // borrowed_range, contiguous_range, iota, range_reference_t, range_value_t, sized_range
 #include <span>                                         // span
 #include <type_traits>                                  // is_lvalue_reference_v
@@ -56,9 +56,9 @@ template<class Block>
                 return true;
         } else {
                 // Bitwise, not short-circuited: every operand is cheap, and an assert's condition should add no branch.
-                auto const less  = std::less<Block const*>();
-                auto const same  = static_cast<unsigned>(in.data() == out.data()) & static_cast<unsigned>(in.size() == out.size());
-                auto const apart = static_cast<unsigned>(not less(in.data(), out.data() + out.size())) | static_cast<unsigned>(not less(out.data(), in.data() + in.size()));
+                auto const at_or_after = std::greater_equal<Block const*>();
+                auto const same        = static_cast<unsigned>(in.data() == out.data()) & static_cast<unsigned>(in.size() == out.size());
+                auto const apart       = static_cast<unsigned>(at_or_after(in.data(), out.data() + out.size())) | static_cast<unsigned>(at_or_after(out.data(), in.data() + in.size()));
                 return (same | apart) != 0U;
         }
 }
