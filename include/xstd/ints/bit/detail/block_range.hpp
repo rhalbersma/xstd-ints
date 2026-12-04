@@ -23,7 +23,8 @@ namespace xstd::ints::detail {
 template<class R>
 concept block_range = std::ranges::contiguous_range<R> and std::ranges::sized_range<R> and unsigned_integer<std::ranges::range_value_t<R>>;
 
-template<block_range R>
+// Unconstrained, so that GCC sees through it: its checking builds misfile a constrained alias's specializations.
+template<class R>
 using block_t = std::ranges::range_value_t<R>;
 
 template<block_range R>

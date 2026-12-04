@@ -5,6 +5,14 @@ Each release of xstd-ints, newest first. A version is a tag `vX.Y.Z` matching `p
 by what a user of the library meets. The numbers are this repository's pull requests; what predates the first, #239, which split the repository out of
 earlier work, carries none.
 
+## 0.2.1 (2026-12-04)
+
+### `<bit>`
+
+- The range overloads of `<xstd/ints/bit.hpp>` compile on GCC 17's checking builds, such as its trunk snapshots,
+  which stopped on an internal compiler error in the first header to name the block type of two ranges, as
+  `bit_compress` and `bit_expand` do.
+
 ## 0.2.0 (2026-11-29)
 
 ### `<bit>`
