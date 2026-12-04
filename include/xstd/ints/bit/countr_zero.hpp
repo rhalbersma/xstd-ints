@@ -13,7 +13,7 @@
 namespace xstd {
 
 // The lowest block holding a one decides, its trailing zeros counted up from its offset.
-template<ints::detail::block_range R>
+template<block_range R>
 [[nodiscard]] constexpr auto countr_zero(R const& blocks) noexcept(ints::detail::nothrow_blocks<R>)
         -> std::size_t
 {

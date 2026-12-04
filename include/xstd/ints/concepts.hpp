@@ -12,6 +12,7 @@
 #include <xstd/ints/concepts/signed_integer.hpp>          // IWYU pragma: export; signed_integer
 #include <xstd/ints/concepts/unsigned_integer.hpp>        // IWYU pragma: export; unsigned_integer
 #include <xstd/ints/concepts/bit_mask.hpp>                // IWYU pragma: export; bit_mask
+#include <xstd/ints/concepts/block_range.hpp>             // IWYU pragma: export; block_range
 #include <xstd/ints/concepts/nothrow_const_operators.hpp> // IWYU pragma: export; nothrow_const_operators
 
 #endif // XSTD_INTS_CONCEPTS_HPP

@@ -35,7 +35,7 @@ template<unsigned_integer T>
 }
 
 // The lowest block holding a zero decides, its trailing ones counted up from its offset.
-template<ints::detail::block_range R>
+template<block_range R>
 [[nodiscard]] constexpr auto countr_one(R const& blocks) noexcept(ints::detail::nothrow_blocks<R>)
         -> std::size_t
 {
