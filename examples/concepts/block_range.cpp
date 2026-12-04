@@ -9,6 +9,7 @@
 #include <cstddef>                            // byte, size_t
 #include <cstdint>                            // int64_t, uint8_t, uint32_t, uint64_t
 #include <iostream>                           // cout
+#include <ranges>                             // empty
 #include <span>                               // span
 #include <vector>                             // vector
 
@@ -27,8 +28,10 @@ template<xstd::block_range R>
 [[nodiscard]] auto density(R const& blocks)
         -> double
 {
-        auto const bits = std::span(blocks).size_bytes() * 8UZ;
-        return bits == 0UZ ? 0.0 : static_cast<double>(xstd::popcount(blocks)) / static_cast<double>(bits);
+        if (std::ranges::empty(blocks)) {
+                return 0.0;
+        }
+        return static_cast<double>(xstd::popcount(blocks)) / static_cast<double>(std::span(blocks).size_bytes() * 8UZ);
 }
 
 auto main() -> int
