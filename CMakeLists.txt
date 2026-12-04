@@ -102,6 +102,7 @@ target_sources(
         include/xstd/ints/concepts.hpp
         include/xstd/ints/concepts/alignable.hpp
         include/xstd/ints/concepts/bit_mask.hpp
+        include/xstd/ints/concepts/block_range.hpp
         include/xstd/ints/concepts/integer.hpp
         include/xstd/ints/concepts/integer_class.hpp
         include/xstd/ints/concepts/nothrow_const_operators.hpp
@@ -122,6 +123,7 @@ target_sources(
         include/xstd/ints/detail/alignable.hpp
         include/xstd/ints/detail/bit_int.hpp
         include/xstd/ints/detail/bit_width.hpp
+        include/xstd/ints/detail/block_range.hpp
         include/xstd/ints/detail/block_width.hpp
         include/xstd/ints/detail/countl_zero.hpp
         include/xstd/ints/detail/countr_zero.hpp
