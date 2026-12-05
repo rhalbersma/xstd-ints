@@ -19,7 +19,8 @@
 
 namespace xstd::ints::detail {
 
-template<block_range R>
+// Unconstrained, so that GCC sees through it: its checking builds misfile a constrained alias's specializations.
+template<class R>
 using block_t = std::ranges::range_value_t<R>;
 
 template<block_range R>
