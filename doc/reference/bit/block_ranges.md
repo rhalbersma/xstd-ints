@@ -23,6 +23,8 @@ namespace xstd {
   // writing to an output range
   template<block_range R, block-output-range<R> Out> constexpr auto bit_floor(R const& blocks, Out&& out) -> void;
   template<block_range R, block-output-range<R> Out> constexpr auto bit_ceil(R const& blocks, Out&& out) -> void;
+  template<block_range R, block-output-range<R> Out> constexpr auto bit_reset_lowest_one(R const& blocks, Out&& out) -> void;
+  template<block_range R, block-output-range<R> Out> constexpr auto bit_isolate_lowest_one(R const& blocks, Out&& out) -> void;
   template<block_range R, block-output-range<R> Out> constexpr auto bit_reverse(R const& blocks, Out&& out) -> void;
   template<block_range R, block-output-range<R> Out> constexpr auto byteswap(R const& blocks, Out&& out) -> void;
   template<block_range R, block-output-range<R> Out>

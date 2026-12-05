@@ -308,6 +308,38 @@ template<class T>
         return count;
 }
 
+// The position of x's lowest one, found one bit at a time; the width for zero.
+template<class T>
+[[nodiscard]] constexpr auto oracle_lowest_one(T value) noexcept
+        -> std::size_t
+{
+        return oracle_bit_select_one(value, 0UZ);
+}
+
+// x without the bit at its lowest one, cleared bit by bit from the oracle's position.
+template<class T>
+[[nodiscard]] constexpr auto oracle_bit_reset_lowest_one(T value) noexcept
+        -> T
+{
+        auto const at = oracle_lowest_one(value);
+        if (at == static_cast<std::size_t>(xstd::numeric_limits<T>::digits)) {
+                return value;
+        }
+        return static_cast<T>(value ^ static_cast<T>(T{1} << static_cast<shift_count_t<T>>(at)));
+}
+
+// The bit at x's lowest one on its own, built from the oracle's position.
+template<class T>
+[[nodiscard]] constexpr auto oracle_bit_isolate_lowest_one(T value) noexcept
+        -> T
+{
+        auto const at = oracle_lowest_one(value);
+        if (at == static_cast<std::size_t>(xstd::numeric_limits<T>::digits)) {
+                return T{0};
+        }
+        return static_cast<T>(T{1} << static_cast<shift_count_t<T>>(at));
+}
+
 } // namespace test
 
 #endif // TEST_BIT_ORACLE_HPP

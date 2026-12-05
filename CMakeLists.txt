@@ -53,9 +53,11 @@ target_sources(
         include/xstd/ints/bit/bit_compress.hpp
         include/xstd/ints/bit/bit_expand.hpp
         include/xstd/ints/bit/bit_floor.hpp
+        include/xstd/ints/bit/bit_isolate_lowest_one.hpp
         include/xstd/ints/bit/bit_rank_one.hpp
         include/xstd/ints/bit/bit_rank_zero.hpp
         include/xstd/ints/bit/bit_repeat.hpp
+        include/xstd/ints/bit/bit_reset_lowest_one.hpp
         include/xstd/ints/bit/bit_reverse.hpp
         include/xstd/ints/bit/bit_select_one.hpp
         include/xstd/ints/bit/bit_select_result.hpp
