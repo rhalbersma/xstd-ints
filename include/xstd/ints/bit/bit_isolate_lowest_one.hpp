@@ -33,11 +33,12 @@ constexpr auto bit_isolate_lowest_one(R const& blocks, Out&& out)
         auto const to    = std::span<block_type>(std::ranges::data(out), std::ranges::size(out));
         assert(in.size() == to.size() and ints::detail::aliases_exactly_or_not_at_all(in, to));
         // Each block is read before it is written, so the output may be the input.
-        auto found = false;
+        // The wide x & (~x + 1): the carry passes through every zero block and is spent on the first one.
+        auto carry = block_type{1};
         for (auto const i : std::views::iota(0UZ, to.size())) {
                 auto const block = in[i];
-                to[i]            = found ? block_type{0} : xstd::bit_isolate_lowest_one(block);
-                found            = found or block != block_type{0};
+                to[i]            = static_cast<block_type>(block & static_cast<block_type>(static_cast<block_type>(~block) + carry));
+                carry            = static_cast<block_type>(carry & static_cast<block_type>(block == block_type{0}));
         }
 }
 
