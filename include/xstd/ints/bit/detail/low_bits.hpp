@@ -23,7 +23,8 @@ template<unsigned_integer T>
                 return x;
         }
         using shift_count = shift_count_t<T>;
-        auto const below  = static_cast<T>(static_cast<T>(T{1} << static_cast<shift_count>(i)) - T{1});
+        // Bound by reference: Clang 19 crashes emitting a const local _BitInt over 128 bits.
+        auto const& below = static_cast<T>(static_cast<T>(T{1} << static_cast<shift_count>(i)) - T{1});
         return static_cast<T>(x & below);
 }
 
