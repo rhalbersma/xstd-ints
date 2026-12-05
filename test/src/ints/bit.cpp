@@ -62,6 +62,8 @@ BOOST_AUTO_TEST_CASE(ReExportsTheWholeDirectory)
                 xstd::bit_compress(x, x);
                 xstd::bit_expand(x, x);
                 xstd::bit_floor(x);
+                xstd::bit_rank_one(x, k);
+                xstd::bit_rank_zero(x, k);
                 xstd::bit_repeat(x, s);
                 xstd::bit_reverse(x);
                 xstd::bit_select_one(x, k);

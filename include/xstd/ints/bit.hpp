@@ -10,6 +10,8 @@
 #include <xstd/ints/bit/bit_compress.hpp>      // IWYU pragma: export; bit_compress
 #include <xstd/ints/bit/bit_expand.hpp>        // IWYU pragma: export; bit_expand
 #include <xstd/ints/bit/bit_floor.hpp>         // IWYU pragma: export; bit_floor
+#include <xstd/ints/bit/bit_rank_one.hpp>      // IWYU pragma: export; bit_rank_one
+#include <xstd/ints/bit/bit_rank_zero.hpp>     // IWYU pragma: export; bit_rank_zero
 #include <xstd/ints/bit/bit_repeat.hpp>        // IWYU pragma: export; bit_repeat
 #include <xstd/ints/bit/bit_reverse.hpp>       // IWYU pragma: export; bit_reverse
 #include <xstd/ints/bit/bit_select_one.hpp>    // IWYU pragma: export; bit_select_one

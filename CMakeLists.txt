@@ -53,6 +53,8 @@ target_sources(
         include/xstd/ints/bit/bit_compress.hpp
         include/xstd/ints/bit/bit_expand.hpp
         include/xstd/ints/bit/bit_floor.hpp
+        include/xstd/ints/bit/bit_rank_one.hpp
+        include/xstd/ints/bit/bit_rank_zero.hpp
         include/xstd/ints/bit/bit_repeat.hpp
         include/xstd/ints/bit/bit_reverse.hpp
         include/xstd/ints/bit/bit_select_one.hpp
@@ -80,6 +82,7 @@ target_sources(
         include/xstd/ints/bit/detail/intrinsic/bmi2.hpp
         include/xstd/ints/bit/detail/intrinsic/gfni.hpp
         include/xstd/ints/bit/detail/intrinsic/rbit.hpp
+        include/xstd/ints/bit/detail/low_bits.hpp
         include/xstd/ints/bit/detail/mirror_blocks.hpp
         include/xstd/ints/bit/detail/portable/block_compress.hpp
         include/xstd/ints/bit/detail/portable/block_expand.hpp

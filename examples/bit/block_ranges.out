@@ -2,4 +2,5 @@ ones: 4
 one of rank 2 at bit 64, missing 0
 one of rank 5 at bit 128, missing 2
 zero of rank 1 at bit 2
+ones below bit 64: 2
 after shl by 1, ones: 3, the lowest at bit 2

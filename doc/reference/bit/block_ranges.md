@@ -14,9 +14,11 @@ namespace xstd {
   template<block_range R> constexpr auto bit_width(R const& blocks) noexcept(see below) -> size_t;
   template<block_range R> constexpr auto has_single_bit(R const& blocks) noexcept(see below) -> bool;
 
-  // selecting
+  // selecting and ranking
   template<block_range R> constexpr auto bit_select_one(R const& blocks, size_t k) -> bit_select_result;
   template<block_range R> constexpr auto bit_select_zero(R const& blocks, size_t k) -> bit_select_result;
+  template<block_range R> constexpr auto bit_rank_one(R const& blocks, size_t i) -> size_t;
+  template<block_range R> constexpr auto bit_rank_zero(R const& blocks, size_t i) -> size_t;
 
   // writing to an output range
   template<block_range R, block-output-range<R> Out> constexpr auto bit_floor(R const& blocks, Out&& out) -> void;
@@ -80,6 +82,8 @@ Let `B` be the number of bits of the range, its size times the width of a block,
 - `bit_select_one` and `bit_select_zero` return a [`bit_select_result`](bit_select_result.md). Where `x` has a one, or
   a zero, of rank `k`, `position` is its position and `missing` is zero. Otherwise `position` is `B` and `missing` is
   how many more the range would have needed, at least one.
+- `bit_rank_one` and `bit_rank_zero` return the ones, or the zeros, of `x` below position `i`, for `i <= B`, as their
+  word forms do at a width of `B`.
 - The others write to `out` what their word form returns for `x` at a width of `B`:
     - `shl` and `shr` move towards the high and the low end, zeros entering, a negative count moving the other way, and
       a count of `B` or more in magnitude leaving zero;
@@ -90,7 +94,7 @@ Let `B` be the number of bits of the range, its size times the width of a block,
 
 - The counts, `bit_width` and `has_single_bit` have the exception specification `nothrow_const_operators<T>`, for the
   block type `T`.
-- The selects and every overload that writes are not `noexcept`: they have preconditions.
+- The selects, the ranks and every overload that writes are not `noexcept`: they have preconditions.
 - *Throws:* Nothing, for a block type whose operators throw nothing.
 
 ### Remarks
@@ -128,4 +132,5 @@ Output:
 | [`block_range`](../concepts/block_range.md) | what the overloads take |
 | [`bit_select_result`](bit_select_result.md) | what the selects return |
 | [`bit_select_one`](bit_select_one.md), [`bit_select_zero`](bit_select_zero.md) | the word forms, with their precondition |
+| [`bit_rank_one`](bit_rank_one.md), [`bit_rank_zero`](bit_rank_zero.md) | the word forms, with their precondition |
 | [`<xstd/ints/bit.hpp>`](index.md) | the word forms of all of them |
