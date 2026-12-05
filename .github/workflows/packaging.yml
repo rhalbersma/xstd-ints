@@ -90,7 +90,7 @@ jobs:
           conan="${RUNNER_TEMP}/conan/${bin}/conan"
           "${conan}" profile detect
           if [ "${RUNNER_OS}" = Linux ]; then executables=(-c 'tools.build:compiler_executables={"c": "gcc-15", "cpp": "g++-15"}'); else executables=(); fi
-          "${conan}" create "${RUNNER_TEMP}/pinned/conan" --version 0.2.1 -s compiler.cppstd=23 "${executables[@]}"
+          "${conan}" create "${RUNNER_TEMP}/pinned/conan" --version 0.2.2 -s compiler.cppstd=23 "${executables[@]}"
 
   # The one name to require, red unless every leg above succeeded.
   all:

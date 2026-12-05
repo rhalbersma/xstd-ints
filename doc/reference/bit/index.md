@@ -16,6 +16,12 @@ namespace xstd {
   template<class T>
     constexpr auto bit_width(T x) noexcept(see below) -> size_t;
 
+  // the lowest one, an xstd extension beside [bit.pow.two]
+  template<unsigned_integer T>
+    constexpr auto bit_reset_lowest_one(T x) noexcept(see below) -> T;
+  template<unsigned_integer T>
+    constexpr auto bit_isolate_lowest_one(T x) noexcept(see below) -> T;
+
   // [bit.rotate], rotating
   template<class T>
     constexpr auto rotl(T x, int s) noexcept(see below) -> T;
@@ -50,11 +56,15 @@ namespace xstd {
   template<class T>
     constexpr auto bit_reverse(T x) noexcept(see below) -> T;
 
-  // selecting, an xstd extension
+  // selecting and ranking, an xstd extension
   template<unsigned_integer T>
     constexpr auto bit_select_one(T x, size_t k) -> size_t;
   template<unsigned_integer T>
     constexpr auto bit_select_zero(T x, size_t k) -> size_t;
+  template<unsigned_integer T>
+    constexpr auto bit_rank_one(T x, size_t i) -> size_t;
+  template<unsigned_integer T>
+    constexpr auto bit_rank_zero(T x, size_t i) -> size_t;
 
   // what a selection over a range of blocks returns
   struct bit_select_result;
@@ -72,7 +82,11 @@ one wide integer, through an overload its own header declares.
 | [`<xstd/ints/bit/bit_compress.hpp>`](bit_compress.md) | `bit_compress` |
 | [`<xstd/ints/bit/bit_expand.hpp>`](bit_expand.md) | `bit_expand` |
 | [`<xstd/ints/bit/bit_floor.hpp>`](has_single_bit.md) | `bit_floor` |
+| [`<xstd/ints/bit/bit_isolate_lowest_one.hpp>`](bit_isolate_lowest_one.md) | `bit_isolate_lowest_one` |
+| [`<xstd/ints/bit/bit_rank_one.hpp>`](bit_rank_one.md) | `bit_rank_one` |
+| [`<xstd/ints/bit/bit_rank_zero.hpp>`](bit_rank_zero.md) | `bit_rank_zero` |
 | [`<xstd/ints/bit/bit_repeat.hpp>`](bit_repeat.md) | `bit_repeat` |
+| [`<xstd/ints/bit/bit_reset_lowest_one.hpp>`](bit_reset_lowest_one.md) | `bit_reset_lowest_one` |
 | [`<xstd/ints/bit/bit_reverse.hpp>`](bit_reverse.md) | `bit_reverse` |
 | [`<xstd/ints/bit/bit_select_one.hpp>`](bit_select_one.md) | `bit_select_one` |
 | [`<xstd/ints/bit/bit_select_result.hpp>`](bit_select_result.md) | `bit_select_result` |

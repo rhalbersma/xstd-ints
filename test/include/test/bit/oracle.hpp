@@ -278,6 +278,68 @@ template<class T>
         return static_cast<std::size_t>(xstd::numeric_limits<T>::digits);
 }
 
+// The ones of x below position i, counted off one bit at a time.
+template<class T>
+[[nodiscard]] constexpr auto oracle_bit_rank_one(T value, std::size_t i) noexcept
+        -> std::size_t
+{
+        // A local, not the parameter: x86 MSVC's optimizer lets an inlined callee's writes to it reach the caller.
+        auto x     = value;
+        auto count = 0UZ;
+        for ([[maybe_unused]] auto const n : std::views::iota(0UZ, i)) {
+                count += static_cast<T>(x & T{1}) != T{0} ? 1UZ : 0UZ;
+                x = static_cast<T>(x >> 1U);
+        }
+        return count;
+}
+
+// The zeros of x below position i, counted off one bit at a time.
+template<class T>
+[[nodiscard]] constexpr auto oracle_bit_rank_zero(T value, std::size_t i) noexcept
+        -> std::size_t
+{
+        // A local, not the parameter: x86 MSVC's optimizer lets an inlined callee's writes to it reach the caller.
+        auto x     = value;
+        auto count = 0UZ;
+        for ([[maybe_unused]] auto const n : std::views::iota(0UZ, i)) {
+                count += static_cast<T>(x & T{1}) == T{0} ? 1UZ : 0UZ;
+                x = static_cast<T>(x >> 1U);
+        }
+        return count;
+}
+
+// The position of x's lowest one, found one bit at a time; the width for zero.
+template<class T>
+[[nodiscard]] constexpr auto oracle_lowest_one(T value) noexcept
+        -> std::size_t
+{
+        return oracle_bit_select_one(value, 0UZ);
+}
+
+// x without the bit at its lowest one, cleared bit by bit from the oracle's position.
+template<class T>
+[[nodiscard]] constexpr auto oracle_bit_reset_lowest_one(T value) noexcept
+        -> T
+{
+        auto const at = oracle_lowest_one(value);
+        if (at == static_cast<std::size_t>(xstd::numeric_limits<T>::digits)) {
+                return value;
+        }
+        return static_cast<T>(value ^ static_cast<T>(T{1} << static_cast<shift_count_t<T>>(at)));
+}
+
+// The bit at x's lowest one on its own, built from the oracle's position.
+template<class T>
+[[nodiscard]] constexpr auto oracle_bit_isolate_lowest_one(T value) noexcept
+        -> T
+{
+        auto const at = oracle_lowest_one(value);
+        if (at == static_cast<std::size_t>(xstd::numeric_limits<T>::digits)) {
+                return T{0};
+        }
+        return static_cast<T>(T{1} << static_cast<shift_count_t<T>>(at));
+}
+
 } // namespace test
 
 #endif // TEST_BIT_ORACLE_HPP
