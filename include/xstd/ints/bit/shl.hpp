@@ -41,7 +41,7 @@ template<integer T, integer S>
 }
 
 // The range read as one wide value moves towards its high end, zeros entering; a negative count moves it the other way.
-template<ints::detail::block_range R, integer S, ints::detail::block_output_range<ints::detail::block_t<R>> Out>
+template<block_range R, integer S, ints::detail::block_output_range<ints::detail::block_t<R>> Out>
 constexpr auto shl(R const& blocks, S s, Out&& out)
         -> void
 {

@@ -40,7 +40,7 @@ template<unsigned_integer T>
 }
 
 // The range read as one wide value turns towards its low end; a negative count turns it the other way.
-template<ints::detail::block_range R, ints::detail::block_output_range<ints::detail::block_t<R>> Out>
+template<block_range R, ints::detail::block_output_range<ints::detail::block_t<R>> Out>
 constexpr auto rotr(R const& blocks, std::ptrdiff_t s, Out&& out)
         -> void
 {

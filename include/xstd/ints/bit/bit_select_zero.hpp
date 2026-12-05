@@ -58,7 +58,7 @@ template<unsigned_integer T>
 }
 
 // Whole blocks are skipped by their zeros; a range holding too few answers its bit count and how many it was short.
-template<ints::detail::block_range R>
+template<block_range R>
 [[nodiscard]] constexpr auto bit_select_zero(R const& blocks, std::size_t k)
         -> bit_select_result
 {

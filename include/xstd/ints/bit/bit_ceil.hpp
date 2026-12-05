@@ -52,7 +52,7 @@ template<unsigned_integer T>
 }
 
 // The lowest power of two not below the range read as one wide value, which must fit the range.
-template<ints::detail::block_range R, ints::detail::block_output_range<ints::detail::block_t<R>> Out>
+template<block_range R, ints::detail::block_output_range<ints::detail::block_t<R>> Out>
 constexpr auto bit_ceil(R const& blocks, Out&& out)
         -> void
 {

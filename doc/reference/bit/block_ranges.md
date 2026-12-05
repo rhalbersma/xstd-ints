@@ -6,36 +6,36 @@ that declares its word form. An xstd extension: the standard's `<bit>` takes one
 ```cpp
 namespace xstd {
   // counting, and the width
-  template<block-range R> constexpr auto popcount(R const& blocks) noexcept(see below) -> size_t;
-  template<block-range R> constexpr auto countl_zero(R const& blocks) noexcept(see below) -> size_t;
-  template<block-range R> constexpr auto countl_one(R const& blocks) noexcept(see below) -> size_t;
-  template<block-range R> constexpr auto countr_zero(R const& blocks) noexcept(see below) -> size_t;
-  template<block-range R> constexpr auto countr_one(R const& blocks) noexcept(see below) -> size_t;
-  template<block-range R> constexpr auto bit_width(R const& blocks) noexcept(see below) -> size_t;
-  template<block-range R> constexpr auto has_single_bit(R const& blocks) noexcept(see below) -> bool;
+  template<block_range R> constexpr auto popcount(R const& blocks) noexcept(see below) -> size_t;
+  template<block_range R> constexpr auto countl_zero(R const& blocks) noexcept(see below) -> size_t;
+  template<block_range R> constexpr auto countl_one(R const& blocks) noexcept(see below) -> size_t;
+  template<block_range R> constexpr auto countr_zero(R const& blocks) noexcept(see below) -> size_t;
+  template<block_range R> constexpr auto countr_one(R const& blocks) noexcept(see below) -> size_t;
+  template<block_range R> constexpr auto bit_width(R const& blocks) noexcept(see below) -> size_t;
+  template<block_range R> constexpr auto has_single_bit(R const& blocks) noexcept(see below) -> bool;
 
   // selecting
-  template<block-range R> constexpr auto bit_select_one(R const& blocks, size_t k) -> bit_select_result;
-  template<block-range R> constexpr auto bit_select_zero(R const& blocks, size_t k) -> bit_select_result;
+  template<block_range R> constexpr auto bit_select_one(R const& blocks, size_t k) -> bit_select_result;
+  template<block_range R> constexpr auto bit_select_zero(R const& blocks, size_t k) -> bit_select_result;
 
   // writing to an output range
-  template<block-range R, block-output-range<R> Out> constexpr auto bit_floor(R const& blocks, Out&& out) -> void;
-  template<block-range R, block-output-range<R> Out> constexpr auto bit_ceil(R const& blocks, Out&& out) -> void;
-  template<block-range R, block-output-range<R> Out> constexpr auto bit_reverse(R const& blocks, Out&& out) -> void;
-  template<block-range R, block-output-range<R> Out> constexpr auto byteswap(R const& blocks, Out&& out) -> void;
-  template<block-range R, block-output-range<R> Out>
+  template<block_range R, block-output-range<R> Out> constexpr auto bit_floor(R const& blocks, Out&& out) -> void;
+  template<block_range R, block-output-range<R> Out> constexpr auto bit_ceil(R const& blocks, Out&& out) -> void;
+  template<block_range R, block-output-range<R> Out> constexpr auto bit_reverse(R const& blocks, Out&& out) -> void;
+  template<block_range R, block-output-range<R> Out> constexpr auto byteswap(R const& blocks, Out&& out) -> void;
+  template<block_range R, block-output-range<R> Out>
     constexpr auto bit_repeat(R const& blocks, size_t l, Out&& out) -> void;
-  template<block-range R, block-range M, block-output-range<R> Out>
+  template<block_range R, block_range M, block-output-range<R> Out>
     constexpr auto bit_compress(R const& src, M const& mask, Out&& out) -> void;
-  template<block-range R, block-range M, block-output-range<R> Out>
+  template<block_range R, block_range M, block-output-range<R> Out>
     constexpr auto bit_expand(R const& src, M const& mask, Out&& out) -> void;
-  template<block-range R, integer S, block-output-range<R> Out>
+  template<block_range R, integer S, block-output-range<R> Out>
     constexpr auto shl(R const& blocks, S s, Out&& out) -> void;
-  template<block-range R, integer S, block-output-range<R> Out>
+  template<block_range R, integer S, block-output-range<R> Out>
     constexpr auto shr(R const& blocks, S s, Out&& out) -> void;
-  template<block-range R, block-output-range<R> Out>
+  template<block_range R, block-output-range<R> Out>
     constexpr auto rotl(R const& blocks, ptrdiff_t s, Out&& out) -> void;
-  template<block-range R, block-output-range<R> Out>
+  template<block_range R, block-output-range<R> Out>
     constexpr auto rotr(R const& blocks, ptrdiff_t s, Out&& out) -> void;
 }
 ```
@@ -56,9 +56,9 @@ sequence or a string.
 
 *Constraints:*
 
-- *`block-range`*: `R` models `ranges::contiguous_range` and `ranges::sized_range`, and its value type models
-  `unsigned_integer`. A C array, a `std::array`, a `std::vector` and a `std::span` of `uint64_t` are ranges of blocks.
-  A `std::vector<bool>`, a `std::deque`, an array of a signed type and a `std::string` are not.
+- `R` and `M` model [`block_range`](../concepts/block_range.md). A C array, a `std::array`, a `std::vector` and a
+  `std::span` of `uint64_t` are ranges of blocks. A `std::vector<bool>`, a `std::deque`, an array of a signed type, a
+  `std::string` and a `std::span` of `volatile` blocks are not.
 - *`block-output-range<R>`*: `Out` models `ranges::contiguous_range` and `ranges::sized_range`, its reference type is
   an lvalue reference to `R`'s value type, and it is an lvalue or models `ranges::borrowed_range`.
 - For `bit_compress` and `bit_expand`, `R` and `M` have the same value type.
@@ -125,6 +125,7 @@ Output:
 
 | Entity | Relation |
 | :----- | :------- |
+| [`block_range`](../concepts/block_range.md) | what the overloads take |
 | [`bit_select_result`](bit_select_result.md) | what the selects return |
 | [`bit_select_one`](bit_select_one.md), [`bit_select_zero`](bit_select_zero.md) | the word forms, with their precondition |
 | [`<xstd/ints/bit.hpp>`](index.md) | the word forms of all of them |

@@ -255,6 +255,9 @@ its algorithms are built over these: a window of bits is a masked first block, a
 blocks between, and only the last of those is a range of blocks. So the overloads take whole blocks and no bit
 offsets.
 
+- **The constraint is public.** `block_range` names what the overloads take, so a library built over them, as
+  xstd-bits is, constrains its own functions on the same concept rather than a copy of it. It refuses `volatile`
+  blocks, which ask for every access where the overloads read each block once.
 - **The parameter is a range, not a `std::span`.** A `span<T const>` parameter deduces from nothing but a span, so a
   `vector` or a C array would need a cast. The word overloads are constrained on an integer and these on a range, and
   no type models both.

@@ -7,6 +7,13 @@ earlier work, carries none.
 
 ## 0.2.1 (2026-12-05)
 
+### Concepts
+
+- `block_range`, what the overloads over a range of blocks take, is public in `<xstd/ints/concepts/block_range.hpp>`,
+  so a library building on those overloads can constrain its own functions the same way (#404).
+- A range of `volatile` blocks is not one, and the overloads turn it away at overload resolution rather than fail to
+  compile inside: they read each block once and merge what they read, where `volatile` asks for every access (#404).
+
 ### `<bit>`
 
 - The range overloads of `<xstd/ints/bit.hpp>` compile on GCC 17's checking builds, such as its trunk snapshots,

@@ -13,7 +13,7 @@
 namespace xstd {
 
 // Each block's population, summed.
-template<ints::detail::block_range R>
+template<block_range R>
 [[nodiscard]] constexpr auto popcount(R const& blocks) noexcept(ints::detail::nothrow_blocks<R>)
         -> std::size_t
 {

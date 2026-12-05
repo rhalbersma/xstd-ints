@@ -60,7 +60,7 @@ template<unsigned_integer T>
 }
 
 // Each block's selection is packed above what the lower blocks selected, through one block that is written when full.
-template<ints::detail::block_range R, ints::detail::block_range M, ints::detail::block_output_range<ints::detail::block_t<R>> Out>
+template<block_range R, block_range M, ints::detail::block_output_range<ints::detail::block_t<R>> Out>
         requires std::same_as<ints::detail::block_t<R>, ints::detail::block_t<M>>
 constexpr auto bit_compress(R const& src, M const& mask, Out&& out)
         -> void
