@@ -6,10 +6,10 @@
 #ifndef XSTD_INTS_BIT_DETAIL_BLOCK_RANGE_HPP
 #define XSTD_INTS_BIT_DETAIL_BLOCK_RANGE_HPP
 
+#include <xstd/ints/detail/block_range.hpp>             // IWYU pragma: export; block_range
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/numeric_limits.hpp>          // numeric_limits
 #include <xstd/ints/detail/shift_count.hpp>             // shift_count_t
-#include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
 #include <concepts>                                     // same_as
 #include <cstddef>                                      // size_t
 #include <functional>                                   // greater_equal
@@ -18,10 +18,6 @@
 #include <type_traits>                                  // is_lvalue_reference_v
 
 namespace xstd::ints::detail {
-
-// Blocks in memory order, read as one wide unsigned integer: block 0 least significant, its low bit first.
-template<class R>
-concept block_range = std::ranges::contiguous_range<R> and std::ranges::sized_range<R> and unsigned_integer<std::ranges::range_value_t<R>>;
 
 template<block_range R>
 using block_t = std::ranges::range_value_t<R>;

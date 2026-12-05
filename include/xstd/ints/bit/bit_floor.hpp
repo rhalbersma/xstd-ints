@@ -43,7 +43,7 @@ template<unsigned_integer T>
 }
 
 // The highest one of the range read as one wide value is kept and every bit below it cleared.
-template<ints::detail::block_range R, ints::detail::block_output_range<ints::detail::block_t<R>> Out>
+template<block_range R, ints::detail::block_output_range<ints::detail::block_t<R>> Out>
 constexpr auto bit_floor(R const& blocks, Out&& out)
         -> void
 {

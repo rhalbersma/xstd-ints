@@ -5,6 +5,15 @@ Each release of xstd-ints, newest first. A version is a tag `vX.Y.Z` matching `p
 by what a user of the library meets. The numbers are this repository's pull requests; what predates the first, #239, which split the repository out of
 earlier work, carries none.
 
+## Unreleased
+
+### Concepts
+
+- `block_range`, what the overloads over a range of blocks take, is public in `<xstd/ints/concepts/block_range.hpp>`,
+  so a library building on those overloads can constrain its own functions the same way.
+- A range of `volatile` blocks is not one, and the overloads turn it away at overload resolution rather than fail to
+  compile inside: they read each block once and merge what they read, where `volatile` asks for every access.
+
 ## 0.2.0 (2026-11-29)
 
 ### `<bit>`

@@ -13,7 +13,7 @@
 namespace xstd {
 
 // The highest block holding a one decides, its leading zeros counted down from the top of the range.
-template<ints::detail::block_range R>
+template<block_range R>
 [[nodiscard]] constexpr auto countl_zero(R const& blocks) noexcept(ints::detail::nothrow_blocks<R>)
         -> std::size_t
 {

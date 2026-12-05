@@ -60,7 +60,7 @@ template<unsigned_integer T>
 }
 
 // Each block draws its bits from where the lower blocks stopped, from the top down where the output is the source.
-template<ints::detail::block_range R, ints::detail::block_range M, ints::detail::block_output_range<ints::detail::block_t<R>> Out>
+template<block_range R, block_range M, ints::detail::block_output_range<ints::detail::block_t<R>> Out>
         requires std::same_as<ints::detail::block_t<R>, ints::detail::block_t<M>>
 constexpr auto bit_expand(R const& src, M const& mask, Out&& out)
         -> void

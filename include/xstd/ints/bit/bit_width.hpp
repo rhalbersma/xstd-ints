@@ -15,7 +15,7 @@
 namespace xstd {
 
 // The bits below and including the highest one of the range.
-template<ints::detail::block_range R>
+template<block_range R>
 [[nodiscard]] constexpr auto bit_width(R const& blocks) noexcept(ints::detail::nothrow_blocks<R>)
         -> std::size_t
 {

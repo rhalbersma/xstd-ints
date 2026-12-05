@@ -44,7 +44,7 @@ template<unsigned_integer T>
 }
 
 // The range read as one wide value has its bits reversed: each block's, and the blocks' own order.
-template<ints::detail::block_range R, ints::detail::block_output_range<ints::detail::block_t<R>> Out>
+template<block_range R, ints::detail::block_output_range<ints::detail::block_t<R>> Out>
 constexpr auto bit_reverse(R const& blocks, Out&& out)
         -> void
 {

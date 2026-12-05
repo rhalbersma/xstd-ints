@@ -33,7 +33,7 @@ template<unsigned_integer T>
 }
 
 // One block holds a single one and every other block holds none.
-template<ints::detail::block_range R>
+template<block_range R>
 [[nodiscard]] constexpr auto has_single_bit(R const& blocks) noexcept(ints::detail::nothrow_blocks<R>)
         -> bool
 {

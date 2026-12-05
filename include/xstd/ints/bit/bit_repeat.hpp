@@ -62,7 +62,7 @@ template<unsigned_integer T>
 }
 
 // The low l bits of the range, repeated up the output, which may be the input: those bits are never rewritten.
-template<ints::detail::block_range R, ints::detail::block_output_range<ints::detail::block_t<R>> Out>
+template<block_range R, ints::detail::block_output_range<ints::detail::block_t<R>> Out>
 constexpr auto bit_repeat(R const& blocks, std::size_t l, Out&& out)
         -> void
 {

@@ -164,6 +164,8 @@ BOOST_AUTO_TEST_CASE(TheRangeConstraintIsContiguousUnsignedBlocks)
         static_assert(not range_answers<std::deque<std::uint64_t>>);
         static_assert(not range_answers<std::array<std::int64_t, 4>>);
         static_assert(not range_answers<std::string>);
+        // Device registers, whose every access volatile asks for, where the overload reads each block once.
+        static_assert(not range_answers<std::span<std::uint32_t volatile>>);
         BOOST_CHECK(true);
 }
 
