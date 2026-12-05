@@ -32,7 +32,7 @@ jobs:
     permissions:
       contents: read
       security-events: write
-    uses: rhalbersma/cpp-ci/.github/workflows/codeql.yml@46625f976faaa32503d9b73479fb7cff298f66b1
+    uses: rhalbersma/cpp-ci/.github/workflows/codeql.yml@02ba21676a44d1aa8150e6d2555db82bcd491515
     with:
       # Boost.Test, which vcpkg.json keeps out of its default features so that
       # consuming this library resolves no Boost at all.
