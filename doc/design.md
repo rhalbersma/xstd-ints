@@ -874,15 +874,17 @@ or xstd-misc needs them yet.
 `bit_select_one`, the position of the k-th set bit, has no standard counterpart, and with
 rank, a masked `popcount`, it is the primitive every succinct data structure is built
 on. As a follow-up to [P3104](https://github.com/cplusplus/papers/issues/1768) it would be the smallest paper this library could write:
-two free functions shaped like the rest of `<bit>`, `bit_select_one` and `bit_select_zero`. A draft is kept on the
+four free functions shaped like the rest of `<bit>`, `bit_select_one` and `bit_select_zero` and their inverses
+`bit_rank_one` and `bit_rank_zero`. Rank is provided rather than left as the masked `popcount` it is, because that
+spelling, `popcount(x & ((T{1} << i) - 1))`, shifts by the width at `i == N`, the one position every walk to the end
+asks about, and `bit_rank_one` is total there. A draft is kept on the
 branch `claude/bit-select-paper`, with the implementation experience it cites: the
 portable kernel and the `PDEP` one with the Zen 1 and 2 exclusion, the oracle and
 fuzz tests, the proofs, and the rank/select comparison against sux and SDSL under
 `benchmark/succinct/`.
 
 What it still has to settle: the result for `k >= popcount(x)`, a precondition or
-`numeric_limits<T>::digits`, surveyed against SDSL, folly and Rust's proposals;
-whether to propose rank or leave it as the masked `popcount` it is; and `int` as the
+`numeric_limits<T>::digits`, surveyed against SDSL, folly and Rust's proposals; and `int` as the
 result type, as `std::countr_zero` returns, where this library's own are `std::size_t`. Its links to the benchmark and proof
 directories predate their move under `benchmark/` and `test/`, and need updating
 before it is sent.

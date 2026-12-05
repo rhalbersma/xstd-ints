@@ -38,7 +38,11 @@ nav:
       - bit_compress.hpp: reference/bit/bit_compress.md
       - bit_expand.hpp: reference/bit/bit_expand.md
       - bit_floor.hpp: /xstd-ints/reference/bit/has_single_bit/
+      - bit_isolate_lowest_one.hpp: reference/bit/bit_isolate_lowest_one.md
+      - bit_rank_one.hpp: reference/bit/bit_rank_one.md
+      - bit_rank_zero.hpp: reference/bit/bit_rank_zero.md
       - bit_repeat.hpp: reference/bit/bit_repeat.md
+      - bit_reset_lowest_one.hpp: reference/bit/bit_reset_lowest_one.md
       - bit_reverse.hpp: reference/bit/bit_reverse.md
       - bit_select_one.hpp: reference/bit/bit_select_one.md
       - bit_select_result.hpp: reference/bit/bit_select_result.md

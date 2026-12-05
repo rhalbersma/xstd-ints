@@ -7,6 +7,8 @@
 #define TEST_BIT_SELECT_PROPERTIES_HPP
 
 #include <xstd/ints/bit/bit_expand.hpp>                         // bit_expand
+#include <xstd/ints/bit/bit_rank_one.hpp>                       // bit_rank_one
+#include <xstd/ints/bit/bit_rank_zero.hpp>                      // bit_rank_zero
 #include <xstd/ints/bit/bit_select_one.hpp>                     // bit_select_one
 #include <xstd/ints/bit/bit_select_zero.hpp>                    // bit_select_zero
 #include <xstd/ints/bit/countr_zero.hpp>                        // countr_zero
@@ -62,7 +64,7 @@ namespace test {
 
 #endif
 
-// The k-th one of x has exactly k ones below it, and is where expanding a lone k-th bit through x deposits it.
+// The k-th one of x has exactly k ones below it, by rank, and is where expanding a lone k-th bit through x deposits it.
 template<class T>
 [[nodiscard]] constexpr auto selection_inverts_rank(T x, std::size_t k)
         -> bool
@@ -74,7 +76,7 @@ template<class T>
         auto const& below = static_cast<T>(found - T{1});
         auto const& lone  = static_cast<T>(T{1} << static_cast<shift_count>(k));
         return static_cast<T>(x & found) != T{0} and xstd::popcount(static_cast<T>(x & below)) == k and
-               xstd::countr_zero(xstd::bit_expand(lone, x)) == at;
+               xstd::bit_rank_one(x, at) == k and xstd::countr_zero(xstd::bit_expand(lone, x)) == at;
 }
 
 // The k-th zero of x is the k-th one of its complement.
@@ -93,12 +95,13 @@ template<class T>
         return xstd::bit_select_one(x, k) == oracle_bit_select_one(x, k) and selection_inverts_rank(x, k);
 }
 
-// At rank k the zero form agrees with its oracle and with the one form over the complement.
+// At rank k the zero form agrees with its oracle and with the one form over the complement, and rank inverts it.
 template<class T>
 [[nodiscard]] constexpr auto zero_selection_holds(T x, std::size_t k)
         -> bool
 {
-        return xstd::bit_select_zero(x, k) == oracle_bit_select_zero(x, k) and zero_selection_mirrors_one(x, k);
+        return xstd::bit_select_zero(x, k) == oracle_bit_select_zero(x, k) and zero_selection_mirrors_one(x, k) and
+               xstd::bit_rank_zero(x, xstd::bit_select_zero(x, k)) == k;
 }
 
 } // namespace test

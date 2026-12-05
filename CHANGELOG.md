@@ -5,6 +5,19 @@ Each release of xstd-ints, newest first. A version is a tag `vX.Y.Z` matching `p
 by what a user of the library meets. The numbers are this repository's pull requests; what predates the first, #239, which split the repository out of
 earlier work, carries none.
 
+## 0.2.2 (2026-12-05)
+
+### `<bit>`
+
+- `bit_rank_one` and `bit_rank_zero`, the ones or the zeros of an unsigned integer below a position, in
+  `<xstd/ints/bit/bit_rank_one.hpp>` and `<xstd/ints/bit/bit_rank_zero.hpp>`: the inverses of `bit_select_one` and
+  `bit_select_zero`. They take the position as a `std::size_t` up to the width, where the masked `popcount` they
+  replace shifts by the width, and each has an overload over a range of blocks (#406).
+- `bit_reset_lowest_one` and `bit_isolate_lowest_one`, an unsigned integer without its lowest one and its lowest one on
+  its own, in `<xstd/ints/bit/bit_reset_lowest_one.hpp>` and `<xstd/ints/bit/bit_isolate_lowest_one.hpp>`: `x & (x - 1)`
+  and `x & -x`, total, with the casts a type narrower than `int` needs, and each has an overload over a range of blocks
+  that writes to an output range, which may be the input (#406).
+
 ## 0.2.1 (2026-12-05)
 
 ### Concepts

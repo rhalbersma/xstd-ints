@@ -1,0 +1,5 @@
+10100110: a one at bit 1
+10100100: a one at bit 2
+10100000: a one at bit 5
+10000000: a one at bit 7
+blocks: 0, 8
