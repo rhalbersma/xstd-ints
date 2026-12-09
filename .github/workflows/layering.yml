@@ -28,6 +28,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: rhalbersma/cpp-ci/.github/actions/layering@46625f976faaa32503d9b73479fb7cff298f66b1
+      - uses: rhalbersma/cpp-ci/.github/actions/layering@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # v0.17.0
         with:
           config: tools/layering.toml

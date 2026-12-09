@@ -32,7 +32,7 @@ jobs:
   # cannot lower it without a commit in this repository. xstd-bits and tabula
   # state theirs for the same reason; tabula's is a ratchet below 100.
   coverage:
-    uses: rhalbersma/cpp-ci/.github/workflows/coverage.yml@46625f976faaa32503d9b73479fb7cff298f66b1
+    uses: rhalbersma/cpp-ci/.github/workflows/coverage.yml@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # v0.17.0
     with:
       fail_under_line: 100
       fail_under_branch: 100
