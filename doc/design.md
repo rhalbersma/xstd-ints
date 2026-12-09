@@ -891,11 +891,9 @@ before it is sent.
 
 ### Release notes and versioned documentation
 
-Once the library has tagged releases, as packaging through vcpkg and Conan needs,
-each release can carry a `CHANGELOG.md` entry written from its squash-merge titles,
-and the site can keep one version of the documentation per release, through `mike`
-for MkDocs Material, as xstd-misc plans to. Neither has anything to record before the
-first tag.
+Each tagged release carries a `CHANGELOG.md` entry written from its squash-merge titles.
+The site can also keep one version of the documentation per release, through `mike`
+for MkDocs Material, as xstd-misc plans to.
 
 ## Contracts
 

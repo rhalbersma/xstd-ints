@@ -5,6 +5,11 @@ Each release of xstd-ints, newest first. A version is a tag `vX.Y.Z` matching `p
 by what a user of the library meets. The numbers are this repository's pull requests; what predates the first, #239, which split the repository out of
 earlier work, carries none.
 
+## Unreleased
+
+- The vcpkg overlay port, the Conan recipe and their Packaging workflow are gone: the library is fetched by its tag
+  and goes to no package registry (#409).
+
 ## 0.2.3 (2026-12-09)
 
 The headers are unchanged from 0.2.2.
