@@ -510,7 +510,7 @@ The committed recipes name the tag `v<version>` and carry placeholder hashes. [`
 python3 packaging/pin.py "$(git rev-parse HEAD)" /tmp/pinned
 cmake -S packaging/vcpkg/test -B /tmp/test-port -DCMAKE_TOOLCHAIN_FILE="${VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake" -DVCPKG_OVERLAY_PORTS=/tmp/pinned/vcpkg
 cmake --build /tmp/test-port && ctest --test-dir /tmp/test-port
-conan create /tmp/pinned/conan --version 0.2.2 -s compiler.cppstd=23
+conan create /tmp/pinned/conan --version 0.2.3 -s compiler.cppstd=23
 ```
 
 The commit has to be on GitHub, since the archive is GitHub's. The [Packaging workflow](.github/workflows/packaging.yml) does the same for the commit under test on Linux, macOS and Windows: the port through a clean CMake project whose manifest names only `xstd-ints`, and the recipe through its `test_package`. Conan installs from [`packaging/conan-requirements.txt`](packaging/conan-requirements.txt), pinned by hash.

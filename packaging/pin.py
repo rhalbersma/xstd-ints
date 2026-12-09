@@ -58,9 +58,9 @@ def pin_conan(out, url, data, version):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("ref", help="a tag or commit on GitHub, such as v0.2.2 or a full SHA")
+    parser.add_argument("ref", help="a tag or commit on GitHub, such as v0.2.3 or a full SHA")
     parser.add_argument("out", type=pathlib.Path, help="where to write the pinned copies")
-    parser.add_argument("--version", default="0.2.2", help="the version both recipes report")
+    parser.add_argument("--version", default="0.2.3", help="the version both recipes report")
     args = parser.parse_args()
     url, data = archive(args.ref)
     ports = pin_vcpkg(args.out, args.ref, data, args.version)
