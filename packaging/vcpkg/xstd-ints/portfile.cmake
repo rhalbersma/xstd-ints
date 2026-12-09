@@ -2,7 +2,7 @@ vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO rhalbersma/xstd-ints
     REF "v${VERSION}"
-    SHA512 0
+    SHA512 a98c6cc3eb60c51da383f091b8bcc51d4f166e8eecf2d76d0ee0c896f1a9eef6a59ea5f00ce9cba6b73821fc2c40a7970fa449c7e36b5c116e86a31984e9b366
     HEAD_REF main
 )
 
