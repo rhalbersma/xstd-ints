@@ -15,7 +15,6 @@
 #include <cstddef>                        // size_t
 #include <cstdint>                        // uint64_t
 #include <random>                         // mt19937_64
-#include <string_view>                    // string_view
 #include <utility>                        // pair
 #include <vector>                         // vector
 
