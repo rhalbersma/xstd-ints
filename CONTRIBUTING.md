@@ -54,7 +54,14 @@ overloads forwarding to `<bit>` compile and their agreement tests run.
 
 The `s390x` row is the one big-endian leg: GCC 15's s390x cross compiler, in Debug, with the
 tests run under QEMU's user-mode emulator. Emulation is several times slower than native, so
-the nightly canary dispatches it, and no pull request runs it.
+the weekly canary dispatches it, and no pull request runs it.
+
+The `Android` row builds with NDK r30 for arm64-v8a at API 35, 36 and 37, Android 15, 16 and 17, in Debug at
+`-O1`: each level's bionic declarations and the NDK's libc++, with the tests statically linked and run under QEMU's
+user-mode emulator rather than on a device. The `iOS` row builds for the iOS Simulator at the deployment targets of
+iOS 18, 26 and 27, which turn libc++'s availability markup on, each with the newest Xcode on the macOS image that
+carries that release's simulator, and runs the tests on that release's own runtime. Both run on every pull request,
+and the weekly canary dispatches them on `main`.
 
 The tests compile in the library's strictly conforming dialect wherever that
 dialect keeps the 128-bit column. `<bit>`'s functions take
@@ -225,7 +232,7 @@ tools/ci-local.sh gcc-17-svn clang-tidy-24-svn   # the legs named
 tools/ci-local.sh --list           # every leg, in the order a full run takes them
 ```
 
-MSVC, clang-cl, MinGW and Apple Clang have no Linux equivalent, and Emscripten, CodeQL, s390x and the libc++ and sanitizer legs above the stable rung stay CI's; `--list` names the legs a full run takes.
+MSVC, clang-cl, MinGW, Apple Clang, Android and iOS have no Linux equivalent, and Emscripten, CodeQL, s390x and the libc++ and sanitizer legs above the stable rung stay CI's; `--list` names the legs a full run takes.
 
 ### Building the documentation
 
@@ -569,7 +576,7 @@ builds: prose, `doc/`, the suites with workflows of their own (`benchmark/`,
 ladders. The README counts as prose unless one of its ```` ```cpp ```` blocks, each compiled as a test, is added,
 removed or changed. When every changed file is one of those, the ladder is skipped and its gate passes; any other
 file, a new directory included, runs the ladder, reduced for a compiler ladder as above, and the gate passes only if
-every leg did. Any other event, a manual run and the canary's nightly dispatch among them, always builds. The names
+every leg did. Any other event, a manual run and the canary's weekly dispatch among them, always builds. The names
 under branch protection do not change. This table is
 [xstd-bits](https://github.com/rhalbersma/xstd-bits/blob/main/CONTRIBUTING.md)' as well, less the C++26 legs
 it alone carries, the three repositories holding one bar between them.

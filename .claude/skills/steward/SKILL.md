@@ -18,7 +18,7 @@ file covers the rest: what happens between opening a pull request and merging it
 - **Validation states what ran:**
   - which `tools/ci-local.sh` legs ran, and on which commit;
   - which `main` was merged in;
-  - what local CI cannot cover (MSVC, clang-cl, MinGW, Apple Clang, Emscripten, CodeQL), named as CI's alone.
+  - what local CI cannot cover (MSVC, clang-cl, MinGW, Apple Clang, Emscripten, Android, iOS, CodeQL), named as CI's alone.
 - **Keep the body current.** A fix round that changes what the pull request does updates the body in the same round.
 - **Open it as a draft.** It leaves draft only to merge.
 

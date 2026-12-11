@@ -238,8 +238,8 @@ Push only what the full run reports green: CI is there to confirm, not to discov
 Never build with whatever `g++` or `clang++` happen to resolve to. Ubuntu 24.04 ships GCC 13, which rejects
 `-std=c++2c` outright, so the default compiler cannot build this library at all, and a check that quietly falls
 back to a cut-down reproduction proves less than it appears to. What `ci-local.sh` cannot cover, MSVC, clang-cl,
-MinGW, Apple Clang, Emscripten, CodeQL and the sanitizer ladder's other rungs, is CI's alone; say so rather than
-claim it was checked.
+MinGW, Apple Clang, Emscripten, Android, iOS, CodeQL and the sanitizer ladder's other rungs, is CI's alone; say so
+rather than claim it was checked.
 
 Run anything that takes more than a minute in the background: a build, a `ci-local.sh` leg, a sweep, a proof, a
 fuzz run. The conversation then stays free for questions asked in the meantime. Report the result when it lands,
@@ -254,7 +254,7 @@ change is meant to be comment-only, and that every marker still sits on the line
 ## Pull requests and CI
 
 A push to a pull request runs dozens of jobs, though each compiler ladder builds only its floor and ceiling rungs,
-in Debug; a merge into `main` runs the other workflows again but no compiler ladder, as the nightly canary runs the
+in Debug; a merge into `main` runs the other workflows again but no compiler ladder, as the weekly canary runs the
 full matrix there. Pull requests whose CI runs side by side finish no sooner for it: each waits longer for its first
 result, and every merge makes the others' runs stale. CI is therefore a queue, one pull request long, across
 xstd-ints, xstd-bits, xstd-misc and cpp-ci, which draw on one account's runners.
