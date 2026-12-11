@@ -21,8 +21,8 @@
 # setup-toolchain.sh installs, for a machine whose network refuses the source archives vcpkg downloads. CPP_CI_DIR runs
 # a cpp-ci checkout of your own in place of the pinned one.
 #
-# Not here, having no Linux equivalent: MSVC, clang-cl, MinGW and Apple Clang. Emscripten, CodeQL, s390x and the
-# libc++ and sanitizer legs of the rungs above the stable one are CI's too; --list names each with its reason.
+# Not here, having no Linux equivalent: MSVC, clang-cl, MinGW, Apple Clang, Android and iOS. Emscripten, CodeQL, s390x
+# and the libc++ and sanitizer legs of the rungs above the stable one are CI's too; --list names each with its reason.
 
 set -uo pipefail
 

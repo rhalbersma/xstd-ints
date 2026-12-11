@@ -13,9 +13,9 @@ concurrency:
   cancel-in-progress: true
 
 # No push or pull_request: the tests run under QEMU, several times slower
-# than on a native leg, so this leg runs nightly alone.
+# than on a native leg, so this leg runs weekly alone.
 on:
-  # canary.yml dispatches this nightly on main, the run its README badge shows.
+  # canary.yml dispatches this weekly on main, the run its README badge shows.
   workflow_dispatch:
 
 jobs:

@@ -19,7 +19,7 @@ When adding or changing a public utility:
 
 This repository enforces its quality bar through CI rather than through review discretion. A PR is mergeable once every required check below is green; none of these are aspirational:
 
-- **Every compiler/platform leg passes.** See the table in [README.md](README.md) for the current matrix (GCC, Clang, Clang-CL, MSVC, MinGW, Apple Clang). Every leg is required, including every `Development` leg (`17-SVN`, `24-SVN`, `2026-Preview`) and the `libc++` leg: xstd tracks the development channel deliberately and none of these are advisory. On a pull request each ladder builds only its floor and ceiling rungs, in Debug, while the single-purpose legs beside it run as they are; the nightly canary builds every rung and build type on `main`.
+- **Every compiler/platform leg passes.** See the table in [README.md](README.md) for the current matrix (GCC, Clang, Clang-CL, MSVC, MinGW, Apple Clang, Emscripten, s390x, Android, iOS). Every leg is required, including every `Development` leg (`17-SVN`, `24-SVN`, `2026-Preview`) and the `libc++` leg: xstd tracks the development channel deliberately and none of these are advisory. On a pull request each ladder builds only its floor and ceiling rungs, in Debug, while the single-purpose legs beside it run as they are; the weekly canary builds every rung and build type on `main`.
 - **`clang-tidy` is clean.** The [Clang-Tidy workflow](.github/workflows/clang-tidy.yml) runs the checks in [`.clang-tidy`](.clang-tidy) with `WarningsAsErrors: '*'` over the public headers, so any finding fails the job outright - there is no "advisory, fix later" mode.
 - **Line and branch coverage stay at 100%, project-wide and for the PR's own diff.** [`codecov.yml`](.github/codecov.yml) sets both the `project` and `patch` Codecov status checks to a 100% target with zero tolerance, backed by the [Coverage workflow](.github/workflows/coverage.yml)'s own `gcovr --fail-under-line 100 --fail-under-branch 100` gate. New code needs a test that exercises every line and branch it adds; existing coverage may not regress. Excluded from this bar: `assert(...)` contract checks (their failure path is undefined behavior by design, not something a correct test can hit), compiler-synthesized `= default;` special members (gcov cannot attribute a hit counter to them regardless of how often they run), and the exception-unwinding branch gcc/gcov attaches to any call that could throw (`--exclude-throw-branches`/`--exclude-unreachable-branches`) - not a code path a test can meaningfully hit either.
 - **No new sanitizer failures.** The [sanitizers workflow](.github/workflows/sanitizers.yml) must stay green.
@@ -27,6 +27,7 @@ This repository enforces its quality bar through CI rather than through review d
 - **The standard library's own tests pass.** The [Std test suite workflow](.github/workflows/std-test-suite.yml) runs libc++'s, libstdc++'s and the MSVC STL's tests of the functions, traits, concepts and `numeric_limits` xstd mirrors against xstd's, on clang 22 with libc++, on GCC 15 with libstdc++, and on GCC trunk for what only trunk tests - see [Standard library test suites](#standard-library-test-suites) below.
 - **The headers stay layered.** The [Layering workflow](.github/workflows/layering.yml) runs cpp-ci's layering check over the `#include` lines, against the folder kinds in [`tools/layering.toml`](tools/layering.toml). Every public header is a leaf that only the umbrellas and `ext/` include, a front over its definition in the shared `detail/`, so deleting one breaks nothing else. The shared `detail/` includes no public header, and a folder's own `detail/` serves that folder alone. A new folder is listed in `tools/layering.toml` before it lands. `tools/ci-local.sh layering` runs the same check.
 - **The public headers stay self-sufficient.** Each header is compiled as its own translation unit (see `test/CMakeLists.txt`); don't rely on include order from another header.
+- **A public header's compile cost does not grow unremarked.** The [Compile budget workflow](.github/workflows/compile-budget.yml) compiles each public header on its own under Clang, on a pull request that changes `include/`, and compares it with the base: it fails when a header's preprocessed lines, class template instantiations or function template instantiations grow by more than 5%, and reports the frontend's time beside them without gating on it. It is not a required check: growth the change earns is said so in the pull request, and the table in the job's summary shows which header grew and by how much.
 - **The README's examples compile.** `test/CMakeLists.txt` writes each ```` ```cpp ```` block of [README.md](README.md) to a translation unit of its own, `readme.example<n>`, built with the tests' warnings on every leg. An example that includes an `<xstd/ints/ext/>` header is built where the library it adapts resolved, as that header's own test is, and one that names `xstd::int128` or `xstd::uint128` tests `XSTD_HAS_INT128` itself, as a test source does.
 - **The reference's examples print what their pages show.** [`examples/CMakeLists.txt`](examples/CMakeLists.txt) builds each `examples/<group>/<header>.cpp` with the tests' warnings on every leg, and CTest runs it through [`examples/check_output.cmake`](examples/check_output.cmake), which compares what it prints with the `.out` beside it, line endings aside. An example of an `ext/` header builds where its library resolved, as the README's do. The site build fails on a header page without an Example section and on an example no page shows.
 - **The documentation site builds.** The [Pages workflow](.github/workflows/pages.yml) runs `mkdocs build --strict` over the README and `doc/`, which fails on a link to a page or an anchor that does not exist, and deploys the site from `main`.
@@ -54,7 +55,14 @@ overloads forwarding to `<bit>` compile and their agreement tests run.
 
 The `s390x` row is the one big-endian leg: GCC 15's s390x cross compiler, in Debug, with the
 tests run under QEMU's user-mode emulator. Emulation is several times slower than native, so
-the nightly canary dispatches it, and no pull request runs it.
+the weekly canary dispatches it, and no pull request runs it.
+
+The `Android` row builds with NDK r30 for arm64-v8a at API 35, 36 and 37, Android 15, 16 and 17, in Debug at
+`-O1`: each level's bionic declarations and the NDK's libc++, with the tests statically linked and run under QEMU's
+user-mode emulator rather than on a device. The `iOS` row builds for the iOS Simulator at the deployment targets of
+iOS 18, 26 and 27, which turn libc++'s availability markup on, each with the newest Xcode on the macOS image that
+carries that release's simulator, and runs the tests on that release's own runtime. Both run on every pull request,
+and the weekly canary dispatches them on `main`.
 
 The tests compile in the library's strictly conforming dialect wherever that
 dialect keeps the 128-bit column. `<bit>`'s functions take
@@ -225,7 +233,7 @@ tools/ci-local.sh gcc-17-svn clang-tidy-24-svn   # the legs named
 tools/ci-local.sh --list           # every leg, in the order a full run takes them
 ```
 
-MSVC, clang-cl, MinGW and Apple Clang have no Linux equivalent, and Emscripten, CodeQL, s390x and the libc++ and sanitizer legs above the stable rung stay CI's; `--list` names the legs a full run takes.
+MSVC, clang-cl, MinGW, Apple Clang, Android and iOS have no Linux equivalent, and Emscripten, CodeQL, s390x and the libc++ and sanitizer legs above the stable rung stay CI's; `--list` names the legs a full run takes.
 
 ### Building the documentation
 
@@ -569,7 +577,7 @@ builds: prose, `doc/`, the suites with workflows of their own (`benchmark/`,
 ladders. The README counts as prose unless one of its ```` ```cpp ```` blocks, each compiled as a test, is added,
 removed or changed. When every changed file is one of those, the ladder is skipped and its gate passes; any other
 file, a new directory included, runs the ladder, reduced for a compiler ladder as above, and the gate passes only if
-every leg did. Any other event, a manual run and the canary's nightly dispatch among them, always builds. The names
+every leg did. Any other event, a manual run and the canary's weekly dispatch among them, always builds. The names
 under branch protection do not change. This table is
 [xstd-bits](https://github.com/rhalbersma/xstd-bits/blob/main/CONTRIBUTING.md)' as well, less the C++26 legs
 it alone carries, the three repositories holding one bar between them.

@@ -30,8 +30,9 @@ execute_process(
     ERROR_VARIABLE output
 )
 
-# glibc puts the file before "Assertion `...' failed."; the BSD, musl and Emscripten C libraries put it after.
-set(library_assert "([^\n]*/xstd/ints/[^\n]*Assertion[^\n]*failed)|(Assertion failed[^\n]*/xstd/ints/)")
+# glibc puts the file before "Assertion `...' failed.", and Android's bionic before "assertion "..." failed"; the BSD,
+# musl and Emscripten C libraries put it after.
+set(library_assert "([^\n]*/xstd/ints/[^\n]*[Aa]ssertion[^\n]*failed)|(Assertion failed[^\n]*/xstd/ints/)")
 
 set(in_library FALSE)
 if(output MATCHES "${library_assert}")
