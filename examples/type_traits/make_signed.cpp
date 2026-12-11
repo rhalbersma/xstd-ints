@@ -7,7 +7,7 @@
 #include <xstd/ints/cstdint/int128.hpp>            // int128, uint128, XSTD_HAS_INT128
 #include <xstd/ints/type_traits/make_signed.hpp>   // make_signed_t
 #include <concepts>                                // same_as
-#include <cstdint>                                 // int8_t, int32_t, int64_t, uint8_t, uint32_t, uint64_t
+#include <cstdint>                                 // int8_t, int32_t, uint8_t, uint32_t, uint64_t
 #include <iostream>                                // cout
 
 static_assert(std::same_as<xstd::make_signed_t<std::uint32_t>, std::int32_t>);

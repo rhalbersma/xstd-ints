@@ -7,7 +7,7 @@
 #include <xstd/ints/cstdlib/sign.hpp>          // sign
 #include <xstd/ints/limits/numeric_limits.hpp> // numeric_limits
 #include <cstdint>                             // int8_t, int32_t, uint64_t
-#include <initializer_list>                    // initializer_list
+#include <initializer_list>                    // IWYU pragma: keep; initializer_list
 #include <iomanip>                             // setw
 #include <iostream>                            // cout
 #include <type_traits>                         // is_same_v

@@ -7,7 +7,7 @@
 #include <xstd/ints/memory/align_up.hpp> // align_up
 #include <array>                         // array
 #include <concepts>                      // same_as
-#include <cstddef>                       // byte, size_t
+#include <cstddef>                       // byte
 #include <cstdint>                       // uint8_t, uint32_t
 #include <iostream>                      // cout
 

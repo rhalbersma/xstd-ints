@@ -6,7 +6,7 @@
 #ifndef XSTD_INTS_BIT_POPCOUNT_HPP
 #define XSTD_INTS_BIT_POPCOUNT_HPP
 
-#include <xstd/ints/bit/detail/block_range.hpp> // block_digits, block_range, blocks_of, nothrow_blocks
+#include <xstd/ints/bit/detail/block_range.hpp> // block_range, blocks_of, nothrow_blocks
 #include <xstd/ints/detail/popcount.hpp>        // IWYU pragma: export; popcount
 #include <cstddef>                              // size_t
 

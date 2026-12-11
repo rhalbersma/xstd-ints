@@ -7,7 +7,7 @@
 #define XSTD_INTS_BIT_BIT_EXPAND_HPP
 
 #include <xstd/ints/bit/detail/block_expand.hpp>        // block_expand
-#include <xstd/ints/bit/detail/block_range.hpp>         // aliases_exactly_or_not_at_all, block_at_bit, block_digits, block_output_range, block_range, block_t, blocks_of
+#include <xstd/ints/bit/detail/block_range.hpp>         // aliases_exactly_or_not_at_all, block_at_bit, block_output_range, block_range, block_t, blocks_of
 #include <xstd/ints/bit/detail/std_permutes_bits.hpp>   // XSTD_HAS_STD_BIT_COMPRESS, std_compresses_bits
 #include <xstd/ints/detail/block_width.hpp>             // block_width
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators

@@ -7,11 +7,11 @@
 # Runs the GitHub Actions jobs' Linux legs on what setup-toolchain.sh installs, so a change fails here, fast, before
 # it waits on CI's runners. The legs this repository's workflow stubs take from cpp-ci run through cpp-ci's
 # tools/ci_local.py, at the commit the stubs pin, which reads them from the stubs themselves; the jobs this repository
-# defines itself, layering, site, codegen and std-test-suite, run here beside them. Legs run cheapest first and the
+# defines itself, audit, site, codegen and std-test-suite, run here beside them. Legs run cheapest first and the
 # run stops at the first that fails. Each leg works under build/ci-local/<leg> and logs to build/ci-local/<leg>.log,
 # and the run ends in one line per leg.
 #
-#   tools/ci-local.sh --quick                before a commit: actionlint, format, layering, GCC 15, clang 22, clang-tidy 22
+#   tools/ci-local.sh --quick                before a commit: actionlint, format, audit, GCC 15, clang 22, clang-tidy 22
 #   tools/ci-local.sh                        before a push or a pull request: every leg
 #   tools/ci-local.sh gcc-17-svn clang-tidy-24-svn   the legs named, in the order given
 #   tools/ci-local.sh --keep-going ...       every leg asked for, whatever fails
@@ -40,13 +40,15 @@ readonly cpp_ci
 ci_local=(python3 -I "${cpp_ci}/tools/ci_local.py" --caller "${root}" --out "${out}" --deps "${deps}")
 
 # This repository's own legs: the cheap checks after format, the stable rung's builds after its suite legs.
-readonly own_checks=(layering site)
+readonly own_checks=(audit site)
 readonly own_builds=(codegen std-test-suite)
-readonly quick_legs=(actionlint format layering gcc-15 clang-22 clang-tidy-22)
+readonly quick_legs=(actionlint format audit gcc-15 clang-22 clang-tidy-22)
 
-# cpp-ci's layering check, from the pinned checkout, over the folder kinds tools/layering.toml names.
-layering() {
-        (cd "${root}" && python3 -I "${cpp_ci}/.github/actions/layering/layering.py" tools/layering.toml)
+# The Audit workflow's checks: the include comments, the qualified ranges::, and cpp-ci's layering check from the
+# pinned checkout over the folder kinds tools/layering.toml names.
+audit() {
+        (cd "${root}" && python3 -I tools/include_comments.py && python3 -I tools/qualified_ranges.py \
+                && python3 -I "${cpp_ci}/.github/actions/layering/layering.py" tools/layering.toml)
 }
 
 # The Pages workflow's build: MkDocs Material, pinned by hash, into a virtual environment of its own, then the site in
@@ -112,7 +114,7 @@ all_legs() {
 
 run_leg() {
         case "$1" in
-                layering) layering > "${out}/$1.log" 2>&1 ;;
+                audit) audit > "${out}/$1.log" 2>&1 ;;
                 site) site > "${out}/$1.log" 2>&1 ;;
                 codegen) codegen > "${out}/$1.log" 2>&1 ;;
                 std-test-suite) std_test_suite > "${out}/$1.log" 2>&1 ;;

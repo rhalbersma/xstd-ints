@@ -15,7 +15,7 @@
 #endif
 
 #ifdef XSTD_INTS_HAS_FAST_BMI2
-#include <immintrin.h> // _pdep_u64, _pext_u64
+#include <immintrin.h> // IWYU pragma: keep; _pdep_u64, _pext_u64, for the PDEP and PEXT kernels
 #endif
 
 #endif // XSTD_INTS_BIT_DETAIL_INTRINSIC_BMI2_HPP

@@ -7,7 +7,7 @@
 #define XSTD_INTS_EXAMPLES_PERFT_BOARD_HPP
 
 #include <xstd/ints/bit/countr_zero.hpp> // countr_zero
-#include <sliders.hpp>                   // bishop_directions, bit, bitboard, rook_directions, square, walked_attacks
+#include <sliders.hpp>                   // bit, bitboard, square
 #include <array>                         // array
 #include <cstddef>                       // size_t
 #include <cstdint>                       // uint8_t

@@ -11,7 +11,7 @@
 #include <xstd/ints/bit/bit_reverse.hpp>  // bit_reverse
 #include <xstd/ints/bit/popcount.hpp>     // popcount
 #include <array>                          // array
-#include <bit>                            // countr_zero, popcount
+#include <bit>                            // popcount
 #include <cstddef>                        // size_t
 #include <cstdint>                        // uint64_t
 #include <random>                         // mt19937_64

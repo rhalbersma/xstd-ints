@@ -10,7 +10,7 @@
 #include <xstd/ints/cstdlib/div_euclid.hpp>        // div_euclid
 #include <xstd/ints/cstdlib/div_floor.hpp>         // div_floor
 #include <xstd/ints/cstdlib/unsigned_abs.hpp>      // unsigned_abs
-#include <xstd/ints/ext/absl/int128.hpp>           // int128, uint128, make_signed, make_unsigned
+#include <xstd/ints/ext/absl/int128.hpp>           // int128, uint128, make_signed_t, make_unsigned_t
 #include <xstd/ints/limits/numeric_limits.hpp>     // numeric_limits
 #include <xstd/ints/type_traits/make_signed.hpp>   // make_signed_t
 #include <xstd/ints/type_traits/make_unsigned.hpp> // make_unsigned_t

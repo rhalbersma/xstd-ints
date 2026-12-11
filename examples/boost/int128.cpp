@@ -13,7 +13,7 @@
 #include <xstd/ints/cstdlib/div_floor.hpp>         // div_floor
 #include <xstd/ints/cstdlib/div_result.hpp>        // div_result
 #include <xstd/ints/cstdlib/sign.hpp>              // sign
-#include <xstd/ints/ext/boost/int128.hpp>          // int128, uint128, make_signed, make_unsigned
+#include <xstd/ints/ext/boost/int128.hpp>          // int128, uint128, make_signed_t, make_unsigned_t
 #include <xstd/ints/type_traits/make_signed.hpp>   // make_signed_t
 #include <xstd/ints/type_traits/make_unsigned.hpp> // make_unsigned_t
 #include <array>                                   // array

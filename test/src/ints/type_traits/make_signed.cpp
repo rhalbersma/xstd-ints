@@ -3,7 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <xstd/ints/type_traits/make_signed.hpp> // make_signed
+#include <xstd/ints/type_traits/make_signed.hpp> // make_signed_t
 #include <xstd/ints/concepts/signed_integer.hpp> // signed_integer
 #include <test/constexpr_check.hpp>              // XSTD_CONSTEXPR_CHECK
 #include <test/exact_width_types.hpp>            // exact-width integer types

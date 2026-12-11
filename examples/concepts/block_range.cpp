@@ -6,7 +6,7 @@
 #include <xstd/ints/bit/popcount.hpp>         // popcount
 #include <xstd/ints/concepts/block_range.hpp> // block_range
 #include <array>                              // array
-#include <cstddef>                            // byte, size_t
+#include <cstddef>                            // byte
 #include <cstdint>                            // int64_t, uint8_t, uint32_t, uint64_t
 #include <iostream>                           // cout
 #include <ranges>                             // empty

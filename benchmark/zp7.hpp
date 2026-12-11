@@ -10,7 +10,7 @@
 #include <stdint.h> // NOLINT(modernize-deprecated-headers): uint64_t, as zp7.c spells it
 
 #if defined(__PCLMUL__) or defined(__POPCNT__) or defined(__BMI2__)
-#include <immintrin.h> // _bzhi_u64, _mm_and_si128, _mm_clmulepi64_si128, _mm_cvtsi128_si64, _mm_cvtsi64_si128
+#include <immintrin.h> // IWYU pragma: keep; _bzhi_u64, _mm_and_si128, _mm_clmulepi64_si128, _mm_cvtsi128_si64, _mm_cvtsi64_si128, as zp7.c calls them
 #include <x86intrin.h> // _popcnt64, which Clang declares here rather than in immintrin.h
 #endif
 

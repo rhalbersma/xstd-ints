@@ -12,7 +12,7 @@
 #endif
 
 #ifdef XSTD_INTS_HAS_GFNI
-#include <immintrin.h> // _mm_cvtsi128_si32, _mm_cvtsi128_si64, _mm_cvtsi32_si128, _mm_cvtsi64_si128, _mm_gf2p8affine_epi64_epi8, _mm_set1_epi64x
+#include <immintrin.h> // IWYU pragma: keep; _mm_cvtsi128_si32, _mm_cvtsi128_si64, _mm_cvtsi32_si128, _mm_cvtsi64_si128, _mm_gf2p8affine_epi64_epi8, _mm_set1_epi64x, for the GFNI kernels
 #endif
 
 #endif // XSTD_INTS_BIT_DETAIL_INTRINSIC_GFNI_HPP

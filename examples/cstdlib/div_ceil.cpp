@@ -8,7 +8,7 @@
 #include <xstd/ints/cstdlib/div_floor.hpp>     // div_floor
 #include <xstd/ints/limits/numeric_limits.hpp> // numeric_limits
 #include <cstdint>                             // int32_t, uint32_t
-#include <initializer_list>                    // initializer_list
+#include <initializer_list>                    // IWYU pragma: keep; initializer_list
 #include <iomanip>                             // setw
 #include <iostream>                            // cout
 

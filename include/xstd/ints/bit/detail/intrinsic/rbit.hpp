@@ -12,7 +12,7 @@
 #endif
 
 #ifdef XSTD_INTS_HAS_RBIT
-#include <arm_acle.h> // __rbit, __rbitll
+#include <arm_acle.h> // IWYU pragma: keep; __rbit, __rbitll, for the RBIT kernels
 #endif
 
 #endif // XSTD_INTS_BIT_DETAIL_INTRINSIC_RBIT_HPP
