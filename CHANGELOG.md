@@ -5,10 +5,15 @@ Each release of xstd-ints, newest first. A version is a tag `vX.Y.Z` matching `p
 by what a user of the library meets. The numbers are this repository's pull requests; what predates the first, #239, which split the repository out of
 earlier work, carries none.
 
-## Unreleased
+## 0.2.4 (2026-12-11)
+
+The headers are unchanged from 0.2.3.
 
 - The vcpkg overlay port, the Conan recipe and their Packaging workflow are gone: the library is fetched by its tag
   and goes to no package registry (#409).
+- The nightly canary reports how its dispatched runs ended, in one issue labelled `canary` kept open while any of them
+  fails (#410).
+- CI runs on rhalbersma/cpp-ci v0.18.0 (#410).
 
 ## 0.2.3 (2026-12-09)
 

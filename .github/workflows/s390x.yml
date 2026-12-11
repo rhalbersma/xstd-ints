@@ -22,7 +22,7 @@ jobs:
   # Big-endian: the one leg where an integer's first byte is its highest, so
   # a byte copy or a test that assumes otherwise fails here and nowhere else.
   s390x:
-    uses: rhalbersma/cpp-ci/.github/workflows/s390x.yml@4aeb9ef4047b071b4291c078a191dc5be2c29cf5 # v0.17.0
+    uses: rhalbersma/cpp-ci/.github/workflows/s390x.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
     with:
       # Boost.Test, which vcpkg.json keeps out of its default features so that
       # consuming this library resolves no Boost at all.
