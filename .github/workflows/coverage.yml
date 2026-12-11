@@ -21,9 +21,9 @@ on:
   pull_request:
     branches: [ main ]
   # The Codecov CLI only queues an upload, so a report dropped on their side
-  # greys the badge with every leg green; the daily re-upload self-heals that.
+  # greys the badge with every leg green; the weekly re-upload self-heals that.
   schedule:
-    - cron: '30 3 * * *'
+    - cron: '30 3 * * 3'
   workflow_dispatch:
 
 jobs:
