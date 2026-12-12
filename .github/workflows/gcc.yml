@@ -79,16 +79,15 @@ jobs:
       cxx_flags: -std=gnu++2d
       vcpkg_features: test
 
-  # The name branch protection requires: green when the ladder passed, or when
-  # the pull request changes nothing the ladder builds.
+  # The name branch protection requires: green when every leg passed, or when the pull request changes nothing they build.
   all:
     name: gcc / all
-    needs: [ changes, gcc_ladder ]
+    needs: [ changes, gcc_ladder, i686, gcc_bmi2, gcc_cxx29 ]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     steps:
       - name: Every leg succeeded, or none was needed
         env:
           BUILD: ${{ needs.changes.outputs.build }}
-          RESULT: ${{ needs.gcc_ladder.result }}
-        run: test "${BUILD}" = false || test "${RESULT}" = success
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: test "${BUILD}" = false || test -z "$(printf '%s\n' ${RESULTS} | grep -vx success)"
