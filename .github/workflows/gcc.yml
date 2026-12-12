@@ -79,10 +79,22 @@ jobs:
       cxx_flags: -std=gnu++2d
       vcpkg_features: test
 
+  # A release against libstdc++ with _GLIBCXX_ASSERTIONS, as several distributions build: the standard library checks
+  # the preconditions of every container, span and view this library hands it.
+  hardened:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+    with:
+      tiers: stable
+      build_types: Release
+      cxx_flags: -D_GLIBCXX_ASSERTIONS
+      vcpkg_features: test
+
   # The name branch protection requires: green when every leg passed, or when the pull request changes nothing they build.
   all:
     name: gcc / all
-    needs: [ changes, gcc_ladder, i686, gcc_bmi2, gcc_cxx29 ]
+    needs: [ changes, gcc_ladder, i686, gcc_bmi2, gcc_cxx29, hardened ]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     steps:
