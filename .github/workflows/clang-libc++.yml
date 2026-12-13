@@ -47,8 +47,8 @@ jobs:
       cxx_flags: -D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST
       vcpkg_features: test
 
-  # libc++'s own tests of the counterparts, at the stable rung's release. One rung in Debug, since what is under test is
-  # the mapping onto the subjects.
+  # The standard libraries' own tests of the entities with a counterpart, at the stable rung's releases, those the
+  # caller's mappings name. One rung in Debug, since what is under test is the mapping, not the compiler.
   std_test_suites:
     needs: changes
     if: needs.changes.outputs.build == 'true'

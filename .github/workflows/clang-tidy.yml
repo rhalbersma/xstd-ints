@@ -37,7 +37,7 @@ jobs:
       test_dir: test
       # config/ is generated per platform and not a public header.
       include_exclude: include/xstd/config/*
-      # The ext/ headers need the library each adapts: the two int128 libraries Configure fetches, and Boost.Hash2 from vcpkg.
+      # The ext/ headers need what each adapts: the two int128 libraries Configure fetches, and Boost.Hash2 from vcpkg.
       adapted_dirs: >-
         build/_deps/absl_int128-src
         build/_deps/boost_int128-src/include

@@ -71,8 +71,8 @@ jobs:
       cxx_flags: -march=x86-64-v3
       vcpkg_features: test
 
-  # libstdc++'s own tests of the counterparts, at the stable rung's release, and the MSVC STL's beside them. One rung in
-  # Debug, since what is under test is the mapping onto the subjects.
+  # The standard libraries' own tests of the entities with a counterpart, at the stable rung's releases, those the
+  # caller's mappings name. One rung in Debug, since what is under test is the mapping, not the compiler.
   std_test_suites:
     needs: changes
     if: needs.changes.outputs.build == 'true'

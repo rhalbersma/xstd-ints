@@ -13,14 +13,16 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# Weekly: the first schedule dispatches, and the second reads back six hours later, by when the longest leg has finished.
+# Weekly: the first schedule dispatches, and the second reads back six hours later, by when the longest leg has
+# finished.
 on:
   schedule:
     - cron: '14 1 * * 3'
     - cron: '14 7 * * 3'
   workflow_dispatch:
 
-# The workflows the dispatch job starts and the report job reads back; codeql.yml and coverage.yml run on schedules of their own.
+# The workflows the dispatch job starts and the report job reads back; codeql.yml and coverage.yml run on schedules of
+# their own.
 env:
   WORKFLOWS: >-
     gcc.yml clang.yml clang-libc++.yml mingw.yml apple-clang.yml msvc.yml clang-cl.yml emscripten.yml android.yml

@@ -47,8 +47,8 @@ jobs:
       build_types: Release,Debug
       vcpkg_features: test
 
-  # The MSVC STL's own tests of the counterparts, at the stable rung's release, on the compiler they are written for.
-  # One rung in Debug, since what is under test is the mapping onto the subjects.
+  # The standard libraries' own tests of the entities with a counterpart, at the stable rung's releases, those the
+  # caller's mappings name. One rung in Debug, since what is under test is the mapping, not the compiler.
   std_test_suites:
     needs: changes
     if: needs.changes.outputs.build == 'true'

@@ -45,11 +45,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-          MATRIX: ${{ needs.matrix.result }}
+          RESULTS: matrix=${{ needs.matrix.result }}
         run: |
           set -euo pipefail
           title="The weekly claims check failed"
-          body="$(printf '[This run](%s) failed:\n\n- matrix: %s\n' "${RUN}" "${MATRIX}")"
+          body="$(printf '[This run](%s) failed:\n\n' "${RUN}"; for result in ${RESULTS}; do printf -- '- %s: %s\n' "${result%%=*}" "${result#*=}"; done)"
           open="$(gh issue list --repo "${REPO}" --state open --search "in:title \"${title}\"" --json number --jq '.[0].number // empty')"
           if [ -n "${open}" ]; then
             gh issue comment "${open}" --repo "${REPO}" --body "${body}"
