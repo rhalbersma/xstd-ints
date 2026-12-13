@@ -105,10 +105,10 @@ CheckOptions:
 
 ## Requirements
 
-
 - A conforming [C++23](https://wg21.link/N4950) compiler
 - CMake 3.30 or later when using the supplied CMake project
-- No third-party runtime or library dependencies outside `<xstd/ints/ext/>`
+- No third-party runtime or library dependencies outside `<xstd/ints/ext/>`, each of whose headers needs the library
+  it adapts, a target the consumer links itself
 
 `<xstd/ints/format.hpp>` is the only header that depends on `<format>`. The front
 door `<xstd/ints.hpp>` exports it along with everything else, so a translation unit
@@ -117,28 +117,67 @@ reaches it. The `<xstd/ints/ext/>` headers are the only ones that include a thir
 library, and no other header includes them: an adapted library is reached by naming
 it.
 
+CI covers the toolchains in the table below, and no older ones. The test suite has dependencies of its own, which
+[CONTRIBUTING.md](CONTRIBUTING.md#test-suite-requirements) lists; none of them is needed to use the library.
+
 ## Installation
 
+The library is header-only and its CMake target carries everything a consumer needs: the include directories and
+`cxx_std_23`. Link `xstd::ints` and you are done: there is no `target_include_directories` or `CMAKE_CXX_STANDARD` to
+set on your side.
 
-The usual approach is CMake's `FetchContent`:
+All three methods below are built by the [Consumption workflow](.github/workflows/consumption.yml), on every pull
+request, so what is written here is what is tested.
+
+### `find_package`, against an installed copy
+
+```cmake
+find_package(xstd-ints 0.2.0 CONFIG REQUIRED)
+target_link_libraries(my_target PRIVATE xstd::ints)
+```
+
+Installing needs no test dependencies:
+
+```sh
+cmake --preset no-tests   # or: cmake -S . -B build/no-tests -DBUILD_TESTING=OFF
+cmake --install build/no-tests --prefix /where/you/want/it
+```
+
+The version file is written `SameMinorVersion`, so `find_package(xstd-ints 0.2.0)` accepts 0.2.x and rejects 0.3.0.
+
+### `add_subdirectory`, against a vendored copy
+
+```cmake
+add_subdirectory(external/xstd-ints)
+target_link_libraries(my_target PRIVATE xstd::ints)
+```
+
+`xstd::ints` is an alias of the real target, so it spells the same thing here as under `find_package`. The tests are
+guarded by `PROJECT_IS_TOP_LEVEL` and do not configure when the library is a subdirectory, whatever your
+`BUILD_TESTING` is set to.
+
+### `FetchContent`, against the repository
 
 ```cmake
 include(FetchContent)
 FetchContent_Declare(
     xstd-ints
     GIT_REPOSITORY https://github.com/rhalbersma/xstd-ints.git
-    GIT_TAG main # Prefer a release tag for reproducible builds.
+    GIT_TAG v0.2.4 # The newest release; main carries what has merged since.
 )
 FetchContent_MakeAvailable(xstd-ints)
 
 target_link_libraries(my_target PRIVATE xstd::ints)
 ```
 
-`find_package(xstd-ints CONFIG REQUIRED)` and `add_subdirectory(external/xstd-ints)` provide
-the same `xstd::ints` target.
+### The vcpkg manifest
+
+[`vcpkg.json`](vcpkg.json) is this repository's own manifest, not a published port: it is what the `VCPKG_ROOT`-based
+presets install from when you build **this** library. Its `test` feature, Boost.Align, Boost.Hash2 and Boost.Test, is
+not a default feature, so a manifest-mode install resolves no Boost at all; the `*-vcpkg` presets name it through
+`VCPKG_MANIFEST_FEATURES`. Consuming the library by any of the three methods above does not read this manifest at all.
 
 ## Continuous Integration
-
 
 We continuously test the stable, qualification, and development branches of the
 major [C++23](https://wg21.link/N4950) toolchains (compilers and standard
@@ -174,7 +213,6 @@ documentation site:
 [![Documentation](https://github.com/rhalbersma/xstd-ints/actions/workflows/pages.yml/badge.svg)](https://rhalbersma.github.io/xstd-ints/)
 
 ## License
-
 
 <pre>
          Copyright Rein Halbersma 2014-2026.
