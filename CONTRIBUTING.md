@@ -19,7 +19,7 @@ When adding or changing a public utility:
 
 This repository enforces its quality bar through CI rather than through review discretion. A PR is mergeable once every required check below is green; none of these are aspirational:
 
-- **Every compiler/platform leg passes.** See the table in [README.md](README.md) for the current matrix (GCC, Clang, Clang-CL, MSVC, MinGW, Apple Clang, Emscripten, s390x, Android, iOS). Every leg is required, including every `Development` leg (`17-SVN`, `24-SVN`, `2026-Preview`) and the `libc++` leg: xstd tracks the development channel deliberately and none of these are advisory. On a pull request each ladder builds only its floor and ceiling rungs, in Debug, while the single-purpose legs beside it run as they are; the weekly canary builds every rung and build type on `main`.
+- **Every compiler/platform leg passes.** See the table in [README.md](README.md) for the current matrix (GCC, MinGW, s390x, Clang, Clang libc++, Android, Emscripten, Apple Clang, iOS, Clang-CL, MSVC). Every leg is required, including every `Development` leg (`17-SVN`, `24-SVN`, `2026-Preview`) and the `libc++` leg: xstd tracks the development channel deliberately and none of these are advisory. On a pull request each ladder builds only its floor and ceiling rungs, in Debug, while the single-purpose legs beside it run as they are; the weekly canary builds every rung and build type on `main`.
 - **`clang-tidy` is clean.** The [Clang-Tidy workflow](.github/workflows/clang-tidy.yml) runs the checks in [`.clang-tidy`](.clang-tidy) with `WarningsAsErrors: '*'` over the public headers, so any finding fails the job outright - there is no "advisory, fix later" mode.
 - **Line and branch coverage stay at 100%, project-wide and for the PR's own diff.** [`codecov.yml`](.github/codecov.yml) sets both the `project` and `patch` Codecov status checks to a 100% target with zero tolerance, backed by the [Coverage workflow](.github/workflows/coverage.yml)'s own `gcovr --fail-under-line 100 --fail-under-branch 100` gate. New code needs a test that exercises every line and branch it adds; existing coverage may not regress. Excluded from this bar: `assert(...)` contract checks (their failure path is undefined behavior by design, not something a correct test can hit), compiler-synthesized `= default;` special members (gcov cannot attribute a hit counter to them regardless of how often they run), and the exception-unwinding branch gcc/gcov attaches to any call that could throw (`--exclude-throw-branches`/`--exclude-unreachable-branches`) - not a code path a test can meaningfully hit either.
 - **No new sanitizer failures.** The [sanitizers workflow](.github/workflows/sanitizers.yml) must stay green.
@@ -44,15 +44,6 @@ The matrix follows the channel model used by [apt.llvm.org](https://apt.llvm.org
 release, **qualification** the newest release still being qualified, and **development** the current development
 branch. The [README](README.md#continuous-integration) records the versions assigned to each channel.
 
-The `Web` row runs one Emscripten release on the stable rung, in Debug: wasm32 under node,
-where `size_t` is 32 bits but 64-bit integers keep their 8-byte alignment. The GCC workflow
-adds a second 32-bit leg, i686 with GCC `-m32`, where `size_t` is 32 bits and there is no
-`__int128`. The MSVC workflow adds a third, x86 with VS 2026 in Debug and Release, where
-`xstd::uint128` is the MSVC STL's portable 128-bit class and the bit permutations take their
-portable kernels. One more GCC leg runs the trunk snapshot in C++29 mode,
-`-std=gnu++2d`, the one mode in which libstdc++ declares `shl` and `shr`: it is where the
-overloads forwarding to `<bit>` compile and their agreement tests run.
-
 The `s390x` row is the one big-endian leg: GCC 15's s390x cross compiler, in Debug, with the
 tests run under QEMU's user-mode emulator. Emulation is several times slower than native, so
 the weekly canary dispatches it, and no pull request runs it.
@@ -63,6 +54,15 @@ user-mode emulator rather than on a device. The `iOS` row builds for the iOS Sim
 iOS 18, 26 and 27, which turn libc++'s availability markup on, each with the newest Xcode on the macOS image that
 carries that release's simulator, and runs the tests on that release's own runtime. Both run on every pull request,
 and the weekly canary dispatches them on `main`.
+
+The `Web` row runs one Emscripten release on the stable rung, in Debug: wasm32 under node,
+where `size_t` is 32 bits but 64-bit integers keep their 8-byte alignment. The GCC workflow
+adds a second 32-bit leg, i686 with GCC `-m32`, where `size_t` is 32 bits and there is no
+`__int128`. The MSVC workflow adds a third, x86 with VS 2026 in Debug and Release, where
+`xstd::uint128` is the MSVC STL's portable 128-bit class and the bit permutations take their
+portable kernels. One more GCC leg runs the trunk snapshot in C++29 mode,
+`-std=gnu++2d`, the one mode in which libstdc++ declares `shl` and `shr`: it is where the
+overloads forwarding to `<bit>` compile and their agreement tests run.
 
 The tests compile in the library's strictly conforming dialect wherever that
 dialect keeps the 128-bit column. `<bit>`'s functions take
@@ -233,7 +233,7 @@ tools/ci-local.sh gcc-17-svn clang-tidy-24-svn   # the legs named
 tools/ci-local.sh --list           # every leg, in the order a full run takes them
 ```
 
-MSVC, clang-cl, MinGW, Apple Clang, Android and iOS have no Linux equivalent, and Emscripten, CodeQL, s390x and the libc++ and sanitizer legs above the stable rung stay CI's; `--list` names the legs a full run takes.
+MinGW, Android, Apple Clang, iOS, clang-cl and MSVC have no Linux equivalent, and Emscripten, CodeQL, s390x and the libc++ and sanitizer legs above the stable rung stay CI's; `--list` names the legs a full run takes.
 
 ### Building the documentation
 
