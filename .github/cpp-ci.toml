@@ -96,3 +96,18 @@ canary = true
 [own.perft]
 [own.proofs]
 [own.upstream-watch]
+
+[setup]
+requirements = ["tools/clang-format-requirements.txt", "tools/filecheck-requirements.txt", "tools/cmake-requirements.txt"]
+boost = "align,hash2,test"
+
+# The Codegen workflow's FileCheck tests, on both stable compilers it runs.
+[local.codegen]
+what = "the FileCheck tests of the generated code, on g++-15 and clang++-22"
+after = "stable"
+run = '''
+for cxx in g++-15 clang++-22; do
+  cmake -S . -B "$OUT/$cxx" -G Ninja -DCMAKE_CXX_COMPILER="$cxx" -DBUILD_TESTING=OFF -DXSTD_INTS_BUILD_CODEGEN_TESTS=ON
+  ctest --test-dir "$OUT/$cxx" --output-on-failure
+done
+'''

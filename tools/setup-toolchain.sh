@@ -4,19 +4,13 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
-# Brings a fresh Ubuntu machine, such as a Claude Code cloud container, as close to the GitHub Actions ladders as it
-# gets, through cpp-ci's tools/setup-toolchain.sh at the commit this repository's workflows pin. That script installs
-# every rung of the README's matrix from cpp-ci's toolchain table, with clang-tidy for each clang, libc++, GCC's
-# 32-bit multilib, gcovr, actionlint and vcpkg; this one adds what is this repository's own:
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
 #
-#   the unversioned clang-format, FileCheck and the CMake the workflows pin, each from PyPI by hash;
-#   Boost 1.92's Align, Hash2 and Test, the ones vcpkg.json asks for, built from Boost's release tarball into
-#   /usr/local, which tools/ci-local.sh builds against.
-#
-#   tools/setup-toolchain.sh             every rung
-#   tools/setup-toolchain.sh --stable    the stable rung alone, without Boost, for a CI job that builds on that rung
-#
-# It is idempotent: a second run installs nothing and finishes in seconds.
+# Brings a fresh Ubuntu machine, such as a Claude Code cloud container, as close to the GitHub Actions runners as it
+# gets, through cpp-ci's tools/setup-toolchain.sh at the pinned commit: every rung of the toolchain table with
+# clang-tidy, libc++, GCC's 32-bit multilib, gcovr, actionlint and vcpkg, then this repository's hash-pinned
+# requirements and Boost's align, hash2, test from the release tarball into /usr/local, which tools/ci-local.sh builds
+# against. --stable installs the stable rung alone, without Boost, for a CI job that builds there. It is idempotent.
 
 set -euo pipefail
 
