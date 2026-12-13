@@ -1,0 +1,40 @@
+#          Copyright Rein Halbersma 2014-2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+name: Audit
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+on:
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  # Every name an include comment lists is used, every ranges:: names its namespace, and the headers are layered: the
+  # shared detail/ includes no public header, the folders form no cycle, every public header is a leaf that only
+  # umbrellas include, and each folder's own detail/ is private.
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the include comments against the names their files use
+        run: python3 tools/include_comments.py
+
+      - name: "Check that every ranges:: says whose ranges it means"
+        run: python3 tools/qualified_ranges.py
+
+      - name: Check that the headers are layered
+        uses: rhalbersma/cpp-ci/.github/actions/layering@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+        with:
+          config: tools/layering.toml

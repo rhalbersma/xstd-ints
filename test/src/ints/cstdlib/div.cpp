@@ -7,7 +7,7 @@
 #include <xstd/ints/limits.hpp>                // numeric_limits
 #include <test/bit/sweep.hpp>                  // next_pseudo_random
 #include <test/boost_test_print_log_value.hpp> // NOLINT(misc-include-cleaner): registers Boost.Test printers
-#include <test/constexpr_check.hpp>            // XSTD_CONSTEXPR_CHECK, XSTD_CONSTEXPR_CHECK_EQUAL
+#include <test/constexpr_check.hpp>            // XSTD_CONSTEXPR_CHECK_EQUAL_IF
 #include <test/exact_width_types.hpp>          // exact_width_signed_integer_types, exact_width_unsigned_integer_types
 #include <boost/test/unit_test.hpp>            // Boost.Test
 #include <array>                               // array

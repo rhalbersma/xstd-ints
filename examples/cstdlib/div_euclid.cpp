@@ -7,7 +7,7 @@
 #include <xstd/ints/cstdlib/div.hpp>        // div
 #include <xstd/ints/cstdlib/div_euclid.hpp> // div_euclid, div_result
 #include <cstdint>                          // int32_t, uint32_t
-#include <initializer_list>                 // initializer_list
+#include <initializer_list>                 // IWYU pragma: keep; initializer_list
 #include <iomanip>                          // setw
 #include <iostream>                         // cout
 
