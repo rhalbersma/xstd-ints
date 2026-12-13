@@ -60,15 +60,6 @@ main desktop platforms, with MinGW, Apple Clang and Clang-CL filling out the rem
 
 `Apple Clang` has no `Development` entry because Apple doesn't publish Apple Clang dev snapshots the way LLVM does; that row tests the latest stable Xcode release from each of the two supported series. `MinGW` has none either: WinLibs publishes no GCC trunk build between stable branches, and the shared workflow drops that rung with a notice rather than failing, so the row names the two that actually run.
 
-The `Web` row runs one Emscripten release on the stable rung, in Debug: wasm32 under node,
-where `size_t` is 32 bits but 64-bit integers keep their 8-byte alignment. The GCC workflow
-adds a second 32-bit leg, i686 with GCC `-m32`, where `size_t` is 32 bits and there is no
-`__int128`. The MSVC workflow adds a third, x86 with VS 2026 in Debug and Release, where
-`xstd::uint128` is the MSVC STL's portable 128-bit class and the bit permutations take their
-portable kernels. One more GCC leg runs the trunk snapshot in C++29 mode,
-`-std=gnu++2d`, the one mode in which libstdc++ declares `shl` and `shr`: it is where the
-overloads forwarding to `<bit>` compile and their agreement tests run.
-
 The `s390x` row is the one big-endian leg: GCC 15's s390x cross compiler, in Debug, with the
 tests run under QEMU's user-mode emulator. Emulation is several times slower than native, so
 the weekly canary dispatches it, and no pull request runs it.
@@ -79,6 +70,15 @@ user-mode emulator rather than on a device. The `iOS` row builds for the iOS Sim
 iOS 18, 26 and 27, which turn libc++'s availability markup on, each with the newest Xcode on the macOS image that
 carries that release's simulator, and runs the tests on that release's own runtime. Both run on every pull request,
 and the weekly canary dispatches them on `main`.
+
+The `Web` row runs one Emscripten release on the stable rung, in Debug: wasm32 under node,
+where `size_t` is 32 bits but 64-bit integers keep their 8-byte alignment. The GCC workflow
+adds a second 32-bit leg, i686 with GCC `-m32`, where `size_t` is 32 bits and there is no
+`__int128`. The MSVC workflow adds a third, x86 with VS 2026 in Debug and Release, where
+`xstd::uint128` is the MSVC STL's portable 128-bit class and the bit permutations take their
+portable kernels. One more GCC leg runs the trunk snapshot in C++29 mode,
+`-std=gnu++2d`, the one mode in which libstdc++ declares `shl` and `shr`: it is where the
+overloads forwarding to `<bit>` compile and their agreement tests run.
 
 The tests compile in the library's strictly conforming dialect wherever that
 dialect keeps the 128-bit column. `<bit>`'s functions take
@@ -235,7 +235,7 @@ tools/ci-local.sh gcc-17-svn clang-tidy-24-svn   # the legs named
 tools/ci-local.sh --list           # every leg, in the order a full run takes them
 ```
 
-MSVC, clang-cl, MinGW, Apple Clang, Android and iOS have no Linux equivalent, and Emscripten, CodeQL, s390x and the libc++ and sanitizer legs above the stable rung stay CI's; `--list` names the legs a full run takes. The
+MinGW, Android, Apple Clang, iOS, clang-cl and MSVC have no Linux equivalent, and Emscripten, CodeQL, s390x and the libc++ and sanitizer legs above the stable rung stay CI's; `--list` names the legs a full run takes. The
 coverage and clang-tidy gates are also given on their own below.
 
 ### Reproducing the coverage gate
