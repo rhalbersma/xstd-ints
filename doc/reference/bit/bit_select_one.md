@@ -4,7 +4,7 @@
 
 ```cpp
 template<unsigned_integer T>
-  constexpr auto bit_select_one(T x, size_t k) -> size_t;
+  constexpr auto bit_select_one(T x, int k) -> int;
 ```
 
 The position of the one of rank `k` in an unsigned integer. An xstd extension beside
@@ -21,7 +21,7 @@ counterpart to forward to.
 *Constraints:* `T` models `unsigned_integer`. `bool`, the character types, a signed type and a signed bit-precise type
 are turned away.
 
-*Preconditions:* `k < popcount(x)`.
+*Preconditions:* `0 <= k` and `k < popcount(x)`.
 
 ### Return value
 
@@ -36,7 +36,7 @@ rank `k`, counting from zero at the least significant end.
 ### Remarks
 
 - A call that violates the precondition is not a core constant expression, whether or not `NDEBUG` is defined.
-- The rank and the result are `size_t`, as the counting functions' results are, whatever the width of `T`.
+- The rank and the result are `int`, as the counting functions' results are, whatever the width of `T`.
 - A type no wider than a block calls the block kernel once. A wider type skips whole blocks by their population,
   subtracting it from `k`, until the one of rank `k` lies in the current block, and adds that block's offset to what the
   block kernel finds there.
@@ -71,6 +71,7 @@ Output:
 | Entity | Relation |
 | :----- | :------- |
 | [`bit_select_zero`](bit_select_zero.md) | the position of the zero of a given rank |
+| [`ranges::bit_select_one`](block_ranges.md) | the same selection with a `size_t` rank and position, over a word or a range of blocks |
 | [`bit_expand`](bit_expand.md) | deposits `2^k` on the position it finds |
 | [`countr_zero`, `popcount`](countl_zero.md) | its answer at rank zero, and the bound on `k` |
 | [`bit_width`](has_single_bit.md) | one past its answer at the top rank |

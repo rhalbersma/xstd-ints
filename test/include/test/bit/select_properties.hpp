@@ -24,6 +24,7 @@
 #include <cstddef>                                              // size_t
 #include <limits>                                               // numeric_limits
 #include <ranges>                                               // iota
+#include <utility>                                              // cmp_equal
 
 // What selection owes rank, expansion and its oracle, shared by the unit tests and the fuzzer.
 namespace test {
@@ -32,14 +33,14 @@ namespace test {
 [[nodiscard]] constexpr auto portable_select_holds(std::size_t x)
         -> bool
 {
-        constexpr auto digits = static_cast<std::size_t>(std::numeric_limits<std::size_t>::digits);
-        auto const ones       = static_cast<std::size_t>(std::popcount(x));
+        constexpr auto digits = std::numeric_limits<std::size_t>::digits;
+        auto const ones       = std::popcount(x);
         auto holds            = true;
-        for (auto const k : std::views::iota(0UZ, ones)) {
-                holds = holds and xstd::ints::detail::portable::block_select_one_by_broadword(x, static_cast<unsigned>(k)) == oracle_bit_select_one(x, k);
+        for (auto const k : std::views::iota(0, ones)) {
+                holds = holds and std::cmp_equal(xstd::ints::detail::portable::block_select_one_by_broadword(x, static_cast<unsigned>(k)), oracle_bit_select_one(x, k));
         }
-        for (auto const k : std::views::iota(0UZ, digits - ones)) {
-                holds = holds and xstd::ints::detail::portable::block_select_zero_by_broadword(x, static_cast<unsigned>(k)) == oracle_bit_select_zero(x, k);
+        for (auto const k : std::views::iota(0, digits - ones)) {
+                holds = holds and std::cmp_equal(xstd::ints::detail::portable::block_select_zero_by_broadword(x, static_cast<unsigned>(k)), oracle_bit_select_zero(x, k));
         }
         return holds;
 }
@@ -66,7 +67,7 @@ namespace test {
 
 // The k-th one of x has exactly k ones below it, by rank, and is where expanding a lone k-th bit through x deposits it.
 template<class T>
-[[nodiscard]] constexpr auto selection_inverts_rank(T x, std::size_t k)
+[[nodiscard]] constexpr auto selection_inverts_rank(T x, int k)
         -> bool
 {
         using shift_count = shift_count_t<T>;
@@ -81,7 +82,7 @@ template<class T>
 
 // The k-th zero of x is the k-th one of its complement.
 template<class T>
-[[nodiscard]] constexpr auto zero_selection_mirrors_one(T x, std::size_t k)
+[[nodiscard]] constexpr auto zero_selection_mirrors_one(T x, int k)
         -> bool
 {
         return xstd::bit_select_zero(x, k) == xstd::bit_select_one(static_cast<T>(~x), k);
@@ -89,7 +90,7 @@ template<class T>
 
 // At rank k the public function agrees with its oracle and inverts rank.
 template<class T>
-[[nodiscard]] constexpr auto selection_holds(T x, std::size_t k)
+[[nodiscard]] constexpr auto selection_holds(T x, int k)
         -> bool
 {
         return xstd::bit_select_one(x, k) == oracle_bit_select_one(x, k) and selection_inverts_rank(x, k);
@@ -97,7 +98,7 @@ template<class T>
 
 // At rank k the zero form agrees with its oracle and with the one form over the complement, and rank inverts it.
 template<class T>
-[[nodiscard]] constexpr auto zero_selection_holds(T x, std::size_t k)
+[[nodiscard]] constexpr auto zero_selection_holds(T x, int k)
         -> bool
 {
         return xstd::bit_select_zero(x, k) == oracle_bit_select_zero(x, k) and zero_selection_mirrors_one(x, k) and

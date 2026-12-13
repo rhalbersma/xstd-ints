@@ -54,10 +54,10 @@ BOOST_AUTO_TEST_SUITE(BitWidth)
 // Where <bit> answers, this IS <bit>: the overload forwards and must not drift from it.
 BOOST_AUTO_TEST_CASE(AgreesWithStdWhereStdAnswers)
 {
-        XSTD_CONSTEXPR_CHECK(std::cmp_equal(xstd::bit_width(std::uint64_t{0}), std::bit_width(std::uint64_t{0})));
-        XSTD_CONSTEXPR_CHECK(std::cmp_equal(xstd::bit_width(std::uint64_t{1}), std::bit_width(std::uint64_t{1})));
-        XSTD_CONSTEXPR_CHECK(std::cmp_equal(xstd::bit_width(~std::uint64_t{0}), std::bit_width(~std::uint64_t{0})));
-        XSTD_CONSTEXPR_CHECK(std::cmp_equal(xstd::bit_width(std::uint64_t{1} << 40U), std::bit_width(std::uint64_t{1} << 40U)));
+        XSTD_CONSTEXPR_CHECK(xstd::bit_width(std::uint64_t{0}) == std::bit_width(std::uint64_t{0}));
+        XSTD_CONSTEXPR_CHECK(xstd::bit_width(std::uint64_t{1}) == std::bit_width(std::uint64_t{1}));
+        XSTD_CONSTEXPR_CHECK(xstd::bit_width(~std::uint64_t{0}) == std::bit_width(~std::uint64_t{0}));
+        XSTD_CONSTEXPR_CHECK(xstd::bit_width(std::uint64_t{1} << 40U) == std::bit_width(std::uint64_t{1} << 40U));
 }
 
 // <bit>'s own answer wherever it gives one, widened to the unsigned integers it declines and to nothing else.
@@ -113,18 +113,23 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(ARangeOfBlocksAgreesWithTheWideValue, Split, test:
 {
         using wide_type  = Split::wide_type;
         using block_type = Split::block_type;
-        static_assert(xstd::bit_width(test::blocks_of<block_type>(xstd::numeric_limits<wide_type>::max())) == xstd::bit_width(xstd::numeric_limits<wide_type>::max()));
-        static_assert(xstd::bit_width(test::blocks_of<block_type>(wide_type{1})) == xstd::bit_width(wide_type{1}));
-        static_assert(std::same_as<decltype(xstd::bit_width(std::span<block_type const>())), std::size_t>);
+        static_assert(xstd::ranges::bit_width(test::blocks_of<block_type>(xstd::numeric_limits<wide_type>::max())) == xstd::ranges::bit_width(xstd::numeric_limits<wide_type>::max()));
+        static_assert(xstd::ranges::bit_width(test::blocks_of<block_type>(wide_type{1})) == xstd::ranges::bit_width(wide_type{1}));
+        static_assert(std::same_as<decltype(xstd::bit_width(wide_type{1})), int>);
+        static_assert(std::same_as<decltype(xstd::ranges::bit_width(wide_type{1})), std::size_t>);
+        static_assert(std::same_as<decltype(xstd::ranges::bit_width(std::span<block_type const>())), std::size_t>);
+        // The plain name takes one integer, as <bit>'s does, so a range of blocks reaches only the ranges overload.
+        static_assert(not requires (std::span<block_type const> blocks) { xstd::bit_width(blocks); });
         auto mismatches = 0UZ;
         test::for_each_sweep_value<wide_type>([&](wide_type x) -> void {
                 auto const blocks = test::blocks_of<block_type>(x);
-                mismatches += xstd::bit_width(blocks) == xstd::bit_width(x) ? 0UZ : 1UZ;
-                mismatches += xstd::bit_width(std::vector<block_type>(blocks.begin(), blocks.end())) == xstd::bit_width(x) ? 0UZ : 1UZ;
-                mismatches += xstd::bit_width(std::span<block_type const>(blocks)) == xstd::bit_width(x) ? 0UZ : 1UZ;
+                mismatches += std::cmp_equal(xstd::ranges::bit_width(x), xstd::bit_width(x)) ? 0UZ : 1UZ;
+                mismatches += xstd::ranges::bit_width(blocks) == xstd::ranges::bit_width(x) ? 0UZ : 1UZ;
+                mismatches += xstd::ranges::bit_width(std::vector<block_type>(blocks.begin(), blocks.end())) == xstd::ranges::bit_width(x) ? 0UZ : 1UZ;
+                mismatches += xstd::ranges::bit_width(std::span<block_type const>(blocks)) == xstd::ranges::bit_width(x) ? 0UZ : 1UZ;
         });
         BOOST_CHECK_EQUAL(mismatches, 0UZ);
-        BOOST_CHECK(xstd::bit_width(std::span<block_type const>()) == 0UZ);
+        BOOST_CHECK(xstd::ranges::bit_width(std::span<block_type const>()) == 0UZ);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

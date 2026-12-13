@@ -8,11 +8,11 @@
 
 #include <xstd/ints/bit/detail/block_expand.hpp>        // block_expand
 #include <xstd/ints/bit/detail/block_range.hpp>         // aliases_exactly_or_not_at_all, block_at_bit, block_digits, block_output_range, block_range, block_t, blocks_of
+#include <xstd/ints/bit/detail/popcount_blocks.hpp>     // ranges::popcount
 #include <xstd/ints/bit/detail/std_permutes_bits.hpp>   // XSTD_HAS_STD_BIT_COMPRESS, std_compresses_bits
 #include <xstd/ints/detail/block_width.hpp>             // block_width
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/numeric_limits.hpp>          // numeric_limits
-#include <xstd/ints/detail/popcount.hpp>                // popcount
 #include <xstd/ints/detail/shift_count.hpp>             // shift_count_t
 #include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
 #include <bit>                                          // bit_expand, popcount
@@ -75,11 +75,11 @@ constexpr auto bit_expand(R const& src, M const& mask, Out&& out)
                 // A block reads at or below its own place, so writing from the top overwrites no bit still to be read.
                 auto consumed = 0UZ;
                 for (auto const block : through) {
-                        consumed += xstd::popcount(block);
+                        consumed += xstd::ranges::popcount(block);
                 }
                 for (auto i = to.size() - 1UZ; i < to.size(); --i) {
                         auto const mask_block = through[i];
-                        consumed -= xstd::popcount(mask_block);
+                        consumed -= xstd::ranges::popcount(mask_block);
                         to[i] = xstd::bit_expand(ints::detail::block_at_bit(from, consumed), mask_block);
                 }
         } else {
@@ -87,7 +87,7 @@ constexpr auto bit_expand(R const& src, M const& mask, Out&& out)
                 for (auto const i : std::views::iota(0UZ, to.size())) {
                         auto const mask_block = through[i];
                         to[i]                 = xstd::bit_expand(ints::detail::block_at_bit(from, consumed), mask_block);
-                        consumed += xstd::popcount(mask_block);
+                        consumed += xstd::ranges::popcount(mask_block);
                 }
         }
 }

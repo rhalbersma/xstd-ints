@@ -9,7 +9,6 @@
 #include <xstd/ints/bit/bit_select_one.hpp>  // bit_select_one
 #include <xstd/ints/bit/bit_select_zero.hpp> // bit_select_zero
 #include <xstd/ints/cstdint.hpp>             // uint128
-#include <cstddef>                           // size_t
 #include <cstdint>                           // uint64_t
 
 // Each function is compiled once per target configuration, and its assembly read against the directives above it.
@@ -46,8 +45,8 @@ extern "C" {
 // TZCNT-NEXT: {{^\s+tzcnt\s}}
 // TZCNT-NOT: {{^\s+(j[a-z]+|call)\s}}
 // TZCNT: {{^\s+ret}}
-[[nodiscard]] auto codegen_bit_select_one(std::uint64_t x, std::size_t k)
-        -> std::size_t
+[[nodiscard]] auto codegen_bit_select_one(std::uint64_t x, int k)
+        -> int
 {
         return xstd::bit_select_one(x, k);
 }
@@ -61,8 +60,8 @@ extern "C" {
 // TZCNT-NEXT: {{^\s+tzcnt\s}}
 // TZCNT-NOT: {{^\s+(j[a-z]+|call)\s}}
 // TZCNT: {{^\s+ret}}
-[[nodiscard]] auto codegen_bit_select_zero(std::uint64_t x, std::size_t k)
-        -> std::size_t
+[[nodiscard]] auto codegen_bit_select_zero(std::uint64_t x, int k)
+        -> int
 {
         return xstd::bit_select_zero(x, k);
 }

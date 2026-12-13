@@ -4,7 +4,7 @@
 
 ```cpp
 template<unsigned_integer T>
-  constexpr auto bit_select_zero(T x, size_t k) -> size_t;
+  constexpr auto bit_select_zero(T x, int k) -> int;
 ```
 
 The position of the zero of rank `k` in an unsigned integer. An xstd extension beside
@@ -21,7 +21,7 @@ The position of the zero of rank `k` in an unsigned integer. An xstd extension b
 *Constraints:* `T` models `unsigned_integer`. `bool`, the character types, a signed type and a signed bit-precise type
 are turned away.
 
-*Preconditions:* `k < N - popcount(x)`.
+*Preconditions:* `0 <= k` and `k < N - popcount(x)`.
 
 ### Return value
 
@@ -36,7 +36,7 @@ of `x`'s zero of rank `k`, counting from zero at the least significant end.
 ### Remarks
 
 - A call that violates the precondition is not a core constant expression, whether or not `NDEBUG` is defined.
-- The rank and the result are `size_t`, as the counting functions' results are, whatever the width of `T`.
+- The rank and the result are `int`, as the counting functions' results are, whatever the width of `T`.
 - It answers for a `T` narrower than `int`, where `bit_select_one(~x, k)` does not compile: integral promotion makes
   `~x` an `int`, which `unsigned_integer` turns away.
 - A type no wider than a block calls the block kernel once. A wider type skips whole blocks by their zeros,
@@ -72,5 +72,6 @@ Output:
 | Entity | Relation |
 | :----- | :------- |
 | [`bit_select_one`](bit_select_one.md) | the position of the one of a given rank |
+| [`ranges::bit_select_zero`](block_ranges.md) | the same selection with a `size_t` rank and position, over a word or a range of blocks |
 | [`countr_one`, `popcount`](countl_zero.md) | its answer at rank zero, and what bounds `k` |
 | [Notation](shl.md#notation-for-the-bit-permutations) | what `N`, `x[n]` and a block mean here |

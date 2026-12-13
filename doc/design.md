@@ -217,8 +217,8 @@ overflowing, and the result converts back modulo the width, as C++20 defines the
 [P3104](https://github.com/cplusplus/papers/issues/1768), so it has no `<bit>` overload to forward to and is one template over `unsigned_integer`.
 It answers the position of the `k`-th one bit of `x`, counting from zero at the least
 significant end, which makes it the inverse of rank: `popcount(x & ((T{1} << bit_select_one(x, k)) - 1)) == k`
-for every `k` below `popcount(x)`. `x` is taken as the other functions take it, and `k` and the
-result are `std::size_t`, as the counts are. `bit_select_zero(x, k)` answers the same for the
+for every `k` from zero to below `popcount(x)`. `x` is taken as the other functions take it, and `k` and the
+result are `int`, as the counts are. `bit_select_zero(x, k)` answers the same for the
 `k`-th zero, and the pair is named as `countr_zero` and `countr_one` are, for the reason `<bit>`
 has both of those: `~x` of a type narrower than `int` is an `int`, which neither function takes.
 Its kernels are the one form's over the block's complement, and a wider type skips whole blocks
@@ -231,17 +231,32 @@ but `-mbmi2` alone does not enable: there `countr_zero` falls back to `BSF`, whi
 undefined, so a zero test joins it, though the precondition leaves the deposit nonzero. A type
 no wider than a block calls the block kernel directly. Its contract is narrow, as `bit_repeat`'s is, so it is not `noexcept`.
 
-### Counts are `std::size_t`
+### Counts are `int` in `xstd` and `std::size_t` in `xstd::ranges`
 
 `<bit>` returns its counts as `int`: [P0553R4](https://wg21.link/p0553r4) chose it so that arithmetic on a count
-would not wrap, and [LWG 3656](https://wg21.link/LWG3656) brought `bit_width` into line. xstd-ints returns
-`std::size_t` from `countl_zero`, `countl_one`, `countr_zero`, `countr_one`, `popcount` and `bit_width`, and takes
-and returns it in `bit_select_one` and `bit_select_zero`. A count of bits is an index into bits, and the code that
-consumes one, a walk over a range of blocks, already travels in `std::size_t`: with `int` every such use is a cast,
-and a range of blocks of 2^31 bits or more has no `int` to hold its count. Nothing in the library subtracts from a
-count where the result could be negative. The price is that these six are no drop-in for their `std::` namesakes
-where the result type is spelled: `int n = xstd::popcount(x)` narrows. `rotl` and `rotr` keep their `int` count,
-whose sign is the direction, and `bit_repeat` its `int` length, which it forwards to `std::bit_repeat`.
+would not wrap, and [LWG 3656](https://wg21.link/LWG3656) brought `bit_width` into line. The names in `xstd` follow
+it. `countl_zero`, `countl_one`, `countr_zero`, `countr_one`, `popcount` and `bit_width` take one unsigned integer,
+a built-in, an `unsigned _BitInt(N)` or an integer class alike, and return `int`; where they forward to `<bit>` they
+return its result unconverted. Each is a drop-in for its `std::` namesake, `int n = xstd::popcount(x)` included, and
+the count of a single integer always fits: Clang's widest `_BitInt` is 2^23 bits. `bit_select_one` and
+`bit_select_zero` take their rank `k` as an `int` and return the position as one, to match the counts that bound them,
+so a negative `k` violates their precondition as a `k` past the last one does. `bit_rank_one` and `bit_rank_zero`,
+their inverses, take the position `i` as an `int` and return the count as one, and a negative `i` violates their
+precondition as an `i` past the width does. Like `<bit>`'s, these take no range: `xstd::popcount(blocks)` does not
+compile.
+
+The same ten names in `xstd::ranges` count in `std::size_t`. Each takes a range of blocks, and also a single
+`unsigned_integer` read as a range of one block, so code that walks blocks by a `std::size_t` index sums and offsets
+their counts with no cast: a range of 2^31 bits or more has no `int` to hold its count, and these overloads have no
+`<bit>` counterpart to follow. `xstd::ranges::bit_select_one` and `bit_select_zero` take a `std::size_t` rank and
+answer a `std::size_t` position, for a word directly and for a range in a `bit_select_result`, and
+`xstd::ranges::bit_rank_one` and `bit_rank_zero` take a `std::size_t` position and answer a `std::size_t` count. The
+word overloads forward to the `int` forms and convert once at that boundary. The namespace mirrors `std::ranges`, where the same
+algorithm names take a range in place of an iterator pair.
+
+The other functions keep one namespace. The range overloads of the rest of `<bit>` stay in `xstd`, where their
+results are blocks written to an output range rather than counts. `rotl` and `rotr` keep their `int` count, whose
+sign is the direction, and `bit_repeat` its `int` length, which it forwards to `std::bit_repeat`.
 
 ### Ranges of blocks
 
@@ -884,8 +899,8 @@ fuzz tests, the proofs, and the rank/select comparison against sux and SDSL unde
 `benchmark/succinct/`.
 
 What it still has to settle: the result for `k >= popcount(x)`, a precondition or
-`numeric_limits<T>::digits`, surveyed against SDSL, folly and Rust's proposals; and `int` as the
-result type, as `std::countr_zero` returns, where this library's own are `std::size_t`. Its links to the benchmark and proof
+`numeric_limits<T>::digits`, surveyed against SDSL, folly and Rust's proposals. Its result type is `int`, as
+`std::countr_zero`'s is and this library's own is. Its links to the benchmark and proof
 directories predate their move under `benchmark/` and `test/`, and need updating
 before it is sent.
 

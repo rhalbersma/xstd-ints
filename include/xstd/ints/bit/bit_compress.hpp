@@ -8,11 +8,11 @@
 
 #include <xstd/ints/bit/detail/block_compress.hpp>      // block_compress
 #include <xstd/ints/bit/detail/block_range.hpp>         // aliases_exactly_or_not_at_all, block_at_bit, block_digits, block_output_range, block_range, block_t, blocks_of
+#include <xstd/ints/bit/detail/popcount_blocks.hpp>     // ranges::popcount
 #include <xstd/ints/bit/detail/std_permutes_bits.hpp>   // XSTD_HAS_STD_BIT_COMPRESS, std_compresses_bits
 #include <xstd/ints/detail/block_width.hpp>             // block_width
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/numeric_limits.hpp>          // numeric_limits
-#include <xstd/ints/detail/popcount.hpp>                // popcount
 #include <xstd/ints/detail/shift_count.hpp>             // shift_count_t
 #include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
 #include <bit>                                          // bit_compress, popcount
@@ -77,9 +77,9 @@ constexpr auto bit_compress(R const& src, M const& mask, Out&& out)
         auto filled  = 0UZ;
         auto written = 0UZ;
         for (auto const i : std::views::iota(0UZ, from.size())) {
-                // Read before the write below: the block written is never above this one, so the output may be an input.
+                // Read before the write: the block written is never above this one, so the output may be an input.
                 auto const packed = xstd::bit_compress(from[i], through[i]);
-                auto const count  = xstd::popcount(through[i]);
+                auto const count  = xstd::ranges::popcount(through[i]);
                 pending           = static_cast<block_type>(pending | static_cast<block_type>(packed << static_cast<shift_count>(filled)));
                 if (filled + count >= digits) {
                         to[written] = pending;

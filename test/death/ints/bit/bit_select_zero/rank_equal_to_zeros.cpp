@@ -9,6 +9,6 @@
 // Ranks count from zero, so the popcount names a one past the last, as counting from one would ask.
 auto main() -> int
 {
-        auto const volatile rank = 29UZ;
+        auto const volatile rank = 29;
         static_cast<void>(xstd::bit_select_zero(std::uint32_t{0b1011U}, rank));
 }

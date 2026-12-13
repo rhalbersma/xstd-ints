@@ -4,7 +4,7 @@
 
 ```cpp
 template<unsigned_integer T>
-  constexpr auto bit_rank_one(T x, size_t i) -> size_t;
+  constexpr auto bit_rank_one(T x, int i) -> int;
 ```
 
 The number of ones in an unsigned integer below a given position. An xstd extension beside
@@ -21,7 +21,7 @@ forward to.
 *Constraints:* `T` models `unsigned_integer`. `bool`, the character types, a signed type and a signed bit-precise type
 are turned away.
 
-*Preconditions:* `i <= N`.
+*Preconditions:* `0 <= i` and `i <= N`.
 
 ### Return value
 
@@ -35,7 +35,7 @@ are turned away.
 ### Remarks
 
 - A call that violates the precondition is not a core constant expression, whether or not `NDEBUG` is defined.
-- The position and the result are `size_t`, as the counting functions' results are, whatever the width of `T`.
+- The position and the result are `int`, as the counting functions' results are, whatever the width of `T`.
 - It is total at `i == N`, where it counts every one of `x`. The spelling it replaces,
   `popcount(x & ((T{1} << i) - 1))`, shifts by the width there, which is undefined.
 
@@ -65,3 +65,4 @@ Output:
 | [`bit_select_one`](bit_select_one.md) | the position of the one of a given rank, which it inverts |
 | [`countr_zero`, `popcount`](countl_zero.md) | its answer at the width |
 | [Notation](shl.md#notation-for-the-bit-permutations) | what `N` and `x[n]` mean here |
+| [`ranges::bit_rank_one`](block_ranges.md) | the same count with a `size_t` position and result, over a word or a range of blocks |

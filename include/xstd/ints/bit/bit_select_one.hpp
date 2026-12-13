@@ -9,6 +9,7 @@
 #include <xstd/ints/bit/detail/bit_select_result.hpp> // bit_select_result
 #include <xstd/ints/bit/detail/block_range.hpp>       // block_digits, block_range, blocks_of
 #include <xstd/ints/bit/detail/block_select_one.hpp>  // block_select_one
+#include <xstd/ints/bit/detail/popcount_blocks.hpp>   // ranges::popcount
 #include <xstd/ints/detail/block_width.hpp>           // block_width
 #include <xstd/ints/detail/numeric_limits.hpp>        // numeric_limits
 #include <xstd/ints/detail/popcount.hpp>              // popcount
@@ -22,18 +23,18 @@
 namespace xstd {
 
 template<unsigned_integer T>
-[[nodiscard]] constexpr auto bit_select_one(T x, std::size_t k)
-        -> std::size_t
+[[nodiscard]] constexpr auto bit_select_one(T x, int k)
+        -> int
 {
-        assert(k < xstd::popcount(x));
+        assert(0 <= k and k < xstd::popcount(x));
         // As P3104R6 has it for bit_repeat: a call violating the precondition is no constant expression, NDEBUG or not.
         if consteval {
-                if (k >= xstd::popcount(x)) {
+                if (k < 0 or k >= xstd::popcount(x)) {
                         std::unreachable();
                 }
         }
         if constexpr (numeric_limits<T>::digits <= ints::detail::block_width) {
-                return ints::detail::block_select_one(static_cast<std::size_t>(x), static_cast<unsigned>(k));
+                return static_cast<int>(ints::detail::block_select_one(static_cast<std::size_t>(x), static_cast<unsigned>(k)));
         } else {
                 // Whole blocks are skipped by their population until the k-th one lies in the current block.
                 using shift_count = ints::detail::shift_count_t<T>;
@@ -51,8 +52,20 @@ template<unsigned_integer T>
                         block = static_cast<std::size_t>(x >> offset);
                         ones  = static_cast<unsigned>(std::popcount(block));
                 }
-                return static_cast<std::size_t>(offset) + ints::detail::block_select_one(block, rank);
+                return static_cast<int>(offset) + static_cast<int>(ints::detail::block_select_one(block, rank));
         }
+}
+
+} // namespace xstd
+
+namespace xstd::ranges {
+
+// A word read as a range of one block, under the precondition of the int form.
+template<unsigned_integer T>
+[[nodiscard]] constexpr auto bit_select_one(T x, std::size_t k)
+        -> std::size_t
+{
+        return static_cast<std::size_t>(xstd::bit_select_one(x, static_cast<int>(k)));
 }
 
 // Whole blocks are skipped by their ones; a range holding too few answers its bit count and how many it was short.
@@ -63,9 +76,9 @@ template<block_range R>
         constexpr auto digits = ints::detail::block_digits<R>;
         auto offset           = 0UZ;
         for (auto const block : ints::detail::blocks_of(blocks)) {
-                auto const count = xstd::popcount(block);
+                auto const count = xstd::ranges::popcount(block);
                 if (k < count) {
-                        return {.position = offset + xstd::bit_select_one(block, k), .missing = 0UZ};
+                        return {.position = offset + xstd::ranges::bit_select_one(block, k), .missing = 0UZ};
                 }
                 k -= count;
                 offset += digits;
@@ -73,6 +86,6 @@ template<block_range R>
         return {.position = offset, .missing = k + 1UZ};
 }
 
-} // namespace xstd
+} // namespace xstd::ranges
 
 #endif // XSTD_INTS_BIT_BIT_SELECT_ONE_HPP

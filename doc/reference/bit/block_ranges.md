@@ -1,10 +1,12 @@
 # Ranges of blocks
 
 Every function of [`<xstd/ints/bit.hpp>`](index.md) has an overload over a range of blocks, declared in the header
-that declares its word form. An xstd extension: the standard's `<bit>` takes one integer.
+that declares its word form. An xstd extension: the standard's `<bit>` takes one integer. The counts, `bit_width`,
+the selects and the ranks live in `xstd::ranges`, beside an overload for one word, and count in `size_t`; the rest
+live in `xstd`.
 
 ```cpp
-namespace xstd {
+namespace xstd::ranges {
   // counting, and the width
   template<block_range R> constexpr auto popcount(R const& blocks) noexcept(see below) -> size_t;
   template<block_range R> constexpr auto countl_zero(R const& blocks) noexcept(see below) -> size_t;
@@ -12,13 +14,28 @@ namespace xstd {
   template<block_range R> constexpr auto countr_zero(R const& blocks) noexcept(see below) -> size_t;
   template<block_range R> constexpr auto countr_one(R const& blocks) noexcept(see below) -> size_t;
   template<block_range R> constexpr auto bit_width(R const& blocks) noexcept(see below) -> size_t;
-  template<block_range R> constexpr auto has_single_bit(R const& blocks) noexcept(see below) -> bool;
 
   // selecting and ranking
   template<block_range R> constexpr auto bit_select_one(R const& blocks, size_t k) -> bit_select_result;
   template<block_range R> constexpr auto bit_select_zero(R const& blocks, size_t k) -> bit_select_result;
   template<block_range R> constexpr auto bit_rank_one(R const& blocks, size_t i) -> size_t;
   template<block_range R> constexpr auto bit_rank_zero(R const& blocks, size_t i) -> size_t;
+
+  // one word, read as a range of one block
+  template<unsigned_integer T> constexpr auto popcount(T x) noexcept(see below) -> size_t;
+  template<unsigned_integer T> constexpr auto countl_zero(T x) noexcept(see below) -> size_t;
+  template<unsigned_integer T> constexpr auto countl_one(T x) noexcept(see below) -> size_t;
+  template<unsigned_integer T> constexpr auto countr_zero(T x) noexcept(see below) -> size_t;
+  template<unsigned_integer T> constexpr auto countr_one(T x) noexcept(see below) -> size_t;
+  template<unsigned_integer T> constexpr auto bit_width(T x) noexcept(see below) -> size_t;
+  template<unsigned_integer T> constexpr auto bit_select_one(T x, size_t k) -> size_t;
+  template<unsigned_integer T> constexpr auto bit_select_zero(T x, size_t k) -> size_t;
+  template<unsigned_integer T> constexpr auto bit_rank_one(T x, size_t i) -> size_t;
+  template<unsigned_integer T> constexpr auto bit_rank_zero(T x, size_t i) -> size_t;
+}
+
+namespace xstd {
+  template<block_range R> constexpr auto has_single_bit(R const& blocks) noexcept(see below) -> bool;
 
   // writing to an output range
   template<block_range R, block-output-range<R> Out> constexpr auto bit_floor(R const& blocks, Out&& out) -> void;
@@ -81,6 +98,8 @@ Let `B` be the number of bits of the range, its size times the width of a block,
 
 - The counts, `bit_width` and `has_single_bit` return what their word forms return for `x` at a width of `B`. An
   empty range has no bits: its counts and width are zero, and it has no single bit.
+- The word overloads in `xstd::ranges` return what the `int` forms in `xstd` return for `x`, as a `size_t`, and
+  the selects and the ranks on a word have the `int` forms' precondition on `k` and `i`.
 - `bit_select_one` and `bit_select_zero` return a [`bit_select_result`](bit_select_result.md). Where `x` has a one, or
   a zero, of rank `k`, `position` is its position and `missing` is zero. Otherwise `position` is `B` and `missing` is
   how many more the range would have needed, at least one.
@@ -95,13 +114,14 @@ Let `B` be the number of bits of the range, its size times the width of a block,
 ### Exceptions
 
 - The counts, `bit_width` and `has_single_bit` have the exception specification `nothrow_const_operators<T>`, for the
-  block type `T`.
+  block type `T`, and the word overloads of the counts and `bit_width` for the word's type `T`.
 - The selects, the ranks and every overload that writes are not `noexcept`: they have preconditions.
 - *Throws:* Nothing, for a block type whose operators throw nothing.
 
 ### Remarks
 
-- Counts and positions are `size_t`, as the word forms' are.
+- Counts and positions are `size_t`, where the `int` forms in `xstd` follow `<bit>`: a range can hold more bits than
+  an `int` counts. `xstd::popcount(blocks)` and `xstd::bit_rank_one(blocks, i)` do not compile, as `std::popcount(blocks)` does not.
 - `out` may be an input, so each overload is its own in-place form. `bit_compress` and `bit_expand` take `out` as
   either the source or the mask.
 - Left is towards the high bit of the last block, as a word's left is towards its high bit.
@@ -114,6 +134,8 @@ Let `B` be the number of bits of the range, its size times the width of a block,
 - A range is whole blocks. A caller with a window of bits masks its first and last block, calls the word form on
   each, and calls the range overload on the blocks between.
 - The word overloads are constrained on an integer type and these on a range, so a call is never ambiguous.
+- A caller walking blocks by a `size_t` index calls the word overloads in `xstd::ranges` on each block and sums
+  their counts with no cast.
 
 ### Example
 
