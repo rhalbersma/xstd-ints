@@ -1,0 +1,32 @@
+#          Copyright Rein Halbersma 2014-2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
+
+name: Test-suite trunk
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow_ref }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Weekly, libstdc++'s own tests at its trunk, read through mappings written for the stable rung's release: an early
+# warning of what the next release's tests change, and no gate. No pull request runs it and no ruleset requires it.
+# Configuration reports each mapping entry trunk has edited rather than failing.
+on:
+  schedule:
+    - cron: '23 5 * * 3'
+  workflow_dispatch:
+
+jobs:
+  libstdcxx:
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+    with:
+      tiers: development
+      build_types: Debug
+      cmake_args: -DXSTD_INTS_BUILD_STD_TEST_SUITES=ON -DXSTD_INTS_STD_TEST_SUITE_RUNG=development
+      vcpkg_features: test

@@ -7,11 +7,11 @@
 # Runs the GitHub Actions jobs' Linux legs on what setup-toolchain.sh installs, so a change fails here, fast, before
 # it waits on CI's runners. The legs this repository's workflow stubs take from cpp-ci run through cpp-ci's
 # tools/ci_local.py, at the commit the stubs pin, which reads them from the stubs themselves; the jobs this repository
-# defines itself, layering, site, codegen and std-test-suite, run here beside them. Legs run cheapest first and the
+# defines itself, audit, site and codegen, run here beside them. Legs run cheapest first and the
 # run stops at the first that fails. Each leg works under build/ci-local/<leg> and logs to build/ci-local/<leg>.log,
 # and the run ends in one line per leg.
 #
-#   tools/ci-local.sh --quick                before a commit: actionlint, format, layering, GCC 15, clang 22, clang-tidy 22
+#   tools/ci-local.sh --quick                before a commit: actionlint, format, audit, GCC 15, clang 22, clang-tidy 22
 #   tools/ci-local.sh                        before a push or a pull request: every leg
 #   tools/ci-local.sh gcc-17-svn clang-tidy-24-svn   the legs named, in the order given
 #   tools/ci-local.sh --keep-going ...       every leg asked for, whatever fails
@@ -40,13 +40,20 @@ readonly cpp_ci
 ci_local=(python3 -I "${cpp_ci}/tools/ci_local.py" --caller "${root}" --out "${out}" --deps "${deps}")
 
 # This repository's own legs: the cheap checks after format, the stable rung's builds after its suite legs.
-readonly own_checks=(layering site)
-readonly own_builds=(codegen std-test-suite)
-readonly quick_legs=(actionlint format layering gcc-15 clang-22 clang-tidy-22)
+readonly own_checks=(audit site)
+readonly own_builds=(codegen)
+readonly quick_legs=(actionlint format audit gcc-15 clang-22 clang-tidy-22)
 
-# cpp-ci's layering check, from the pinned checkout, over the folder kinds tools/layering.toml names.
-layering() {
-        (cd "${root}" && python3 -I "${cpp_ci}/.github/actions/layering/layering.py" tools/layering.toml)
+# The Audit workflow's checks, from the pinned checkout: the stubs render from .github/cpp-ci.toml, the include
+# comments name what their files use, every ranges:: is qualified, and the headers are layered as tools/layering.toml says.
+audit() {
+        local action="${cpp_ci}/.github/actions/audit" status=0
+        cd "${root}" || return 1
+        python3 -I "${action}/stubs.py" || status=1
+        python3 -I "${action}/include_comments.py" || status=1
+        python3 -I "${action}/qualified_ranges.py" || status=1
+        python3 -I "${cpp_ci}/.github/actions/layering/layering.py" tools/layering.toml || status=1
+        return "${status}"
 }
 
 # The Pages workflow's build: MkDocs Material, pinned by hash, into a virtual environment of its own, then the site in
@@ -72,23 +79,6 @@ codegen() {
         return "${status}"
 }
 
-# The std-test-suite job: libc++'s, libstdc++'s and GCC trunk's tests of what xstd mirrors, each on its own library.
-# The MSVC STL's run beside the first two.
-std_test_suite() {
-        local dir="${out}/std-test-suite"
-        "${cmake}" -S "${root}" -B "${dir}/libcxx" -G Ninja -DCMAKE_CXX_COMPILER=clang++-22 -DCMAKE_CXX_FLAGS=-stdlib=libc++ \
-                -DCMAKE_EXE_LINKER_FLAGS=-stdlib=libc++ -DBUILD_TESTING=OFF -DXSTD_INTS_STD_TEST_SUITES=ON \
-                && "${cmake}" --build "${dir}/libcxx" --parallel "${jobs}" \
-                && ctest --test-dir "${dir}/libcxx" --output-on-failure --parallel "${jobs}" \
-                && "${cmake}" -S "${root}" -B "${dir}/libstdcxx" -G Ninja -DCMAKE_CXX_COMPILER=g++-15 \
-                        -DBUILD_TESTING=OFF -DXSTD_INTS_STD_TEST_SUITES=ON \
-                && "${cmake}" --build "${dir}/libstdcxx" --parallel "${jobs}" \
-                && ctest --test-dir "${dir}/libstdcxx" --output-on-failure --parallel "${jobs}" \
-                && "${cmake}" -S "${root}" -B "${dir}/libstdcxx-trunk" -G Ninja -DCMAKE_CXX_COMPILER=g++-17 -DCMAKE_CXX_FLAGS=-std=gnu++2d \
-                        -DBUILD_TESTING=OFF -DXSTD_INTS_STD_TEST_SUITES=ON -DXSTD_INTS_STD_TEST_SUITE_RUNG=development \
-                && "${cmake}" --build "${dir}/libstdcxx-trunk" --parallel "${jobs}"
-}
-
 # cpp-ci's legs in its run order, with this repository's own woven in: the checks after format, the builds after the
 # last leg on a stable-rung compiler before any other rung's.
 all_legs() {
@@ -112,10 +102,9 @@ all_legs() {
 
 run_leg() {
         case "$1" in
-                layering) layering > "${out}/$1.log" 2>&1 ;;
+                audit) audit > "${out}/$1.log" 2>&1 ;;
                 site) site > "${out}/$1.log" 2>&1 ;;
                 codegen) codegen > "${out}/$1.log" 2>&1 ;;
-                std-test-suite) std_test_suite > "${out}/$1.log" 2>&1 ;;
                 *) "${ci_local[@]}" "$1" > "${out}/$1.run" 2>&1 ;;
         esac
 }

@@ -1,0 +1,98 @@
+#          Copyright Rein Halbersma 2014-2026.
+# Distributed under the Boost Software License, Version 1.0.
+#    (See accompanying file LICENSE_1_0.txt or copy at
+#          http://www.boost.org/LICENSE_1_0.txt)
+
+# What cpp-ci renders into .github/workflows: the stubs every xstd library shares, from this repository's own values.
+# Edit this, then run python3 -I "$(tools/cpp-ci.sh)/.github/actions/audit/stubs.py" --write; the Audit workflow
+# fails on a stub that differs from what renders, and on a workflow neither rendered nor listed under [own].
+
+prefix = "XSTD_INTS"
+copyright = "2014-2026"
+pin = "5ed8dcf8d578f90b858f245f5aedb9dece9cfa00"
+release = "v0.18.0"
+
+[schedule]
+canary = "14 1 * * 3"
+claims = "41 8 * * 3"
+codeql = "17 3 * * 1"
+coverage = "30 3 * * 3"
+scorecard = "30 4 * * 1"
+std_test_suite_trunk = "23 5 * * 3"
+
+# Boost.Test, which vcpkg.json keeps out of its default features so that consuming this library resolves no Boost.
+[inputs]
+vcpkg_features = "test"
+
+[changes]
+unbuilt = ["^benchmark/", "^examples/perft/", "^test/codegen/", "^test/constant_time/", "^test/exhaustive/", "^test/fuzz/", "^test/mutation/", "^test/proofs/"]
+readme_examples = true
+
+[ladders.gcc]
+legs = ["i686", "hardened", "bmi2", "std_test_suites"]
+
+[ladders.gcc.extra.gcc_cxx29]
+comment = "C++29 on the trunk snapshot, the one mode in which libstdc++ declares std::shl and std::shr, and P3104's permutations after them: the only leg where the overloads forwarding to <bit> compile and their agreement tests run. A flag rather than a CMake standard, since CMake knows no C++29 yet. One build type, since what is under test is the standard library's."
+with = """
+tiers: development
+build_types: Debug
+cxx_flags: -std=gnu++2d
+"""
+
+[ladders.clang]
+legs = ["bmi2"]
+
+[ladders."clang-libc++"]
+legs = ["hardened", "std_test_suites"]
+
+[ladders.msvc]
+legs = ["x86", "std_test_suites"]
+
+[jobs.clang-format]
+with = """
+# The reference pages' examples are code their readers copy, so they are held to the same layout.
+paths: include test examples
+"""
+
+[jobs.clang-tidy]
+with = """
+# The generated per-header units, as run-clang-tidy matches them against the compile database's absolute paths.
+self_sufficiency_regex: ${{ github.workspace }}/build/test/header_self_sufficiency/.*
+# The Boost.Test sources under src/ and the death tests under death/.
+test_dir: test
+# config/ is generated per platform and not a public header.
+include_exclude: include/xstd/config/*
+# The ext/ headers need what each adapts: the two int128 libraries Configure fetches, and Boost.Hash2 from vcpkg.
+adapted_dirs: >-
+  build/_deps/absl_int128-src
+  build/_deps/boost_int128-src/include
+  vcpkg_installed/x64-linux/include
+  build/vcpkg_installed/x64-linux/include
+"""
+
+[jobs.coverage]
+with = """
+fail_under_line: 100
+fail_under_branch: 100
+# The shared default, and the reference pages' examples, which run the library rather than test it.
+exclude: test/.* build/.* examples/.*
+"""
+
+[jobs.compile-budget]
+with = """
+glob: xstd/**/*.hpp
+# The headers users include: a detail header costs through its includers, an ext header needs its library.
+exclude: "*/detail/* */ext/*"
+"""
+
+[own.benchmark]
+[own.cflite_batch]
+[own.cflite_pr]
+[own.codegen]
+canary = true
+[own.constant-time]
+[own.exhaustive]
+[own.mutation]
+[own.perft]
+[own.proofs]
+[own.upstream-watch]

@@ -13,10 +13,10 @@ endif()
 # No suite test is a module, and a test of diagnostics builds under -verify, which fails a dependency scan given its flags.
 set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
 
-# cpp-ci at the commit the clang ladder pins, so libc++'s tag is the one its stable rung builds with.
-file(STRINGS "${PROJECT_SOURCE_DIR}/.github/workflows/clang.yml" cpp_ci_uses REGEX "uses: rhalbersma/cpp-ci/[^@]+@[0-9a-f]+" LIMIT_COUNT 1)
-if(NOT cpp_ci_uses MATCHES "@([0-9a-f]+)")
-    message(FATAL_ERROR "no cpp-ci pin in .github/workflows/clang.yml")
+# cpp-ci at the commit the workflows pin, so each suite's tag is the one its stable rung builds with.
+file(STRINGS "${PROJECT_SOURCE_DIR}/.github/cpp-ci.toml" cpp_ci_pin REGEX "^pin = \"[0-9a-f]+\"" LIMIT_COUNT 1)
+if(NOT cpp_ci_pin MATCHES "\"([0-9a-f]+)\"")
+    message(FATAL_ERROR "no cpp-ci pin in .github/cpp-ci.toml")
 endif()
 
 include(FetchContent)
@@ -45,7 +45,9 @@ check_cxx_symbol_exists(_LIBCPP_VERSION version ${project_id}_std_test_suite_lib
 # The development rung reads GCC trunk's tests of what only trunk has, which are C++29's: -std=gnu++2d in the flags.
 set(${project_option_prefix}_STD_TEST_SUITE_RUNG stable CACHE STRING "The cpp-ci rung whose pinned suite runs: stable, or development")
 set(rung ${${project_option_prefix}_STD_TEST_SUITE_RUNG})
-if(${project_id}_std_test_suite_libcpp)
+if(MSVC)
+    # The MSVC STL's tests alone, on the library they are written for; neither of the others builds against it.
+elseif(${project_id}_std_test_suite_libcpp)
     std_test_suite(libcxx MAPPING libcxx.toml LINK_LIBRARIES ${project_id}_std_test_suite_types RUNG ${rung})
 elseif(rung STREQUAL "development")
     std_test_suite(libstdcxx MAPPING libstdcxx-trunk.toml LINK_LIBRARIES ${project_id}_std_test_suite_types RUNG ${rung})

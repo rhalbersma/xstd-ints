@@ -3,6 +3,8 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
+
 name: Toolchain Canary
 
 permissions: {}
@@ -18,19 +20,16 @@ on:
     - cron: '14 7 * * 3'
   workflow_dispatch:
 
-# The workflows the dispatch job starts and the report job reads back.
-# codeql.yml and coverage.yml are absent: each runs on a schedule of its own.
+# The workflows the dispatch job starts and the report job reads back; codeql.yml and coverage.yml run on schedules of their own.
 env:
   WORKFLOWS: >-
-    gcc.yml clang.yml clang-libc++.yml mingw.yml apple-clang.yml msvc.yml clang-cl.yml
-    emscripten.yml android.yml ios.yml s390x.yml sanitizers.yml clang-tidy.yml msvc-analyze.yml consumption.yml
-    codegen.yml
+    gcc.yml clang.yml clang-libc++.yml mingw.yml apple-clang.yml msvc.yml clang-cl.yml emscripten.yml android.yml
+    ios.yml s390x.yml sanitizers.yml clang-tidy.yml msvc-analyze.yml consumption.yml codegen.yml
 
 jobs:
-  # Dispatched rather than called: a dispatched run is the workflow's own run on main, which its README badge shows,
-  # where a called one is filed under this workflow and leaves the badge on whatever main last ran. Weekly, as the
-  # one run of every rung and build type: a pull request builds each ladder's floor and ceiling in Debug alone, and
-  # dynamic development toolchains and mutable runner images are checked even without a pull request.
+  # Dispatched rather than called: a dispatched run is the workflow's own run on main, which its README badge shows.
+  # Weekly, as the one run of every rung and build type: a pull request builds each ladder's floor and ceiling in Debug
+  # alone.
   dispatch:
     if: github.event.schedule != '14 7 * * 3'
     runs-on: ubuntu-24.04
@@ -59,49 +58,3 @@ jobs:
       - uses: rhalbersma/cpp-ci/.github/actions/canary-report@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
         with:
           workflows: ${{ env.WORKFLOWS }}
-
-  # libstdc++'s std::bit_compress and std::bit_expand use PEXT and PDEP wherever
-  # BMI2 is on, microcoded or not, so xstd forwards to them except on the Zen 1
-  # and 2 targets that microcode both. This job turns red the week GCC trunk
-  # either drops the instructions from a fast-BMI2 target, when the exclusion
-  # in XSTD_HAS_STD_BIT_COMPRESS must widen again to every fast-BMI2 target, or
-  # stops emitting them for znver2, when its __BMI2__ clause can go.
-  libstdcxx_pext:
-    if: github.event.schedule != '14 7 * * 3'
-    name: libstdc++ bit_compress and bit_expand emit PEXT and PDEP wherever BMI2 is on
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Install the GCC trunk snapshot
-        uses: rhalbersma/cpp-ci/.github/actions/install-gcc@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
-        with:
-          version: "17"
-          trunk: "true"
-
-      - name: Compile both for a fast and a microcoded BMI2 and look for the instructions
-        run: |
-          set -euo pipefail
-          cat > probe.cpp <<'PROBE'
-          #include <bit>
-          #include <cstdint>
-          auto compress(std::uint64_t x, std::uint64_t m) -> std::uint64_t { return std::bit_compress(x, m); }
-          auto expand(std::uint64_t x, std::uint64_t m) -> std::uint64_t { return std::bit_expand(x, m); }
-          PROBE
-          g++-17 --version | head -1
-          bitops=$(echo '#include <bit>' | g++-17 -std=c++2d -dM -E -x c++ - | sed -n 's/^#define __cpp_lib_bitops \([0-9]*\)L$/\1/p')
-          if [ "${bitops:-0}" -lt 202607 ]; then
-            echo "::notice::this snapshot's libstdc++ declares no P3104 permutations (__cpp_lib_bitops ${bitops:-undefined}); nothing to compare yet"
-            exit 0
-          fi
-          emits_both() {
-            g++-17 -std=c++2d -O2 "-march=$1" -S -o "probe-$1.s" probe.cpp
-            grep -Eqw 'pext' "probe-$1.s" && grep -Eqw 'pdep' "probe-$1.s"
-          }
-          if ! emits_both x86-64-v3; then
-            echo "::error::GCC trunk's libstdc++ no longer emits PEXT and PDEP at x86-64-v3; restore the libstdc++ exclusion from XSTD_HAS_STD_BIT_COMPRESS in include/xstd/ints/bit/detail/std_permutes_bits.hpp on every fast-BMI2 target"
-            exit 1
-          fi
-          if ! emits_both znver2; then
-            echo "::error::GCC trunk's libstdc++ no longer emits PEXT or PDEP for znver2, which microcodes both; drop the __BMI2__ clause from XSTD_HAS_STD_BIT_COMPRESS in include/xstd/ints/bit/detail/std_permutes_bits.hpp"
-            exit 1
-          fi
-          echo "PEXT and PDEP for x86-64-v3 and znver2 alike: xstd forwards to libstdc++ except where BMI2 is microcoded."

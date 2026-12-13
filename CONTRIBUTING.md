@@ -36,13 +36,14 @@ This repository enforces its quality bar through CI rather than through review d
   Write a conditional across lines rather than packing it onto one. gcov counts per line, so a single-line `if`/`else` can only read as wholly covered or wholly uncovered, and a half-tested one reads as covered.
 - **No sanitizer failures.** The [Sanitizers workflow](.github/workflows/sanitizers.yml) runs ASan+LSan, UBSan and the implicit-conversion sanitizer, against both libstdc++ and libc++. Leak detection is on.
 - **The bit kernels compile to the instructions they exist for.** The [Codegen workflow](.github/workflows/codegen.yml) compiles [`test/codegen/`](test/codegen) to assembly with the stable rung's GCC and Clang, on an x86-64 and an AArch64 runner, and reads it with FileCheck - see [Codegen tests](#codegen-tests) below.
-- **The standard library's own tests pass.** The [Std test suite workflow](.github/workflows/std-test-suite.yml) runs libc++'s, libstdc++'s and the MSVC STL's tests of the functions, traits, concepts and `numeric_limits` xstd mirrors against xstd's, on clang 22 with libc++, on GCC 15 with libstdc++, and on GCC trunk for what only trunk tests - see [Standard library test suites](#standard-library-test-suites) below.
+- **The standard library's own tests pass.** A `std_test_suites` leg of the GCC, Clang libc++ and MSVC ladders runs libstdc++'s, libc++'s and the MSVC STL's tests of the functions, traits, concepts and `numeric_limits` xstd mirrors against xstd's, each on its own library at the stable rung; the weekly [Test-suite trunk workflow](.github/workflows/std-test-suite-trunk.yml) runs GCC trunk's on its snapshot - see [Standard library test suites](#standard-library-test-suites) below.
 - **The public headers stay self-sufficient.** Each header is compiled as its own translation unit (see `test/CMakeLists.txt`); don't rely on include order from another header.
 - **A public header's compile cost does not grow unremarked.** The [Compile budget workflow](.github/workflows/compile-budget.yml) compiles each public header on its own under Clang, on a pull request that changes `include/`, and compares it with the base: it fails when a header's preprocessed lines, class template instantiations or function template instantiations grow by more than 5%, and reports the frontend's time beside them without gating on it. It is not a required check: growth the change earns is said so in the pull request, and the table in the job's summary shows which header grew and by how much.
 - **The README's examples compile.** `test/CMakeLists.txt` writes each ```` ```cpp ```` block of [README.md](README.md) to a translation unit of its own, `readme.example<n>`, built with the tests' warnings on every leg. An example that includes an `<xstd/ints/ext/>` header is built where the library it adapts resolved, as that header's own test is, and one that names `xstd::int128` or `xstd::uint128` tests `XSTD_HAS_INT128` itself, as a test source does.
 - **The reference's examples print what their pages show.** [`examples/CMakeLists.txt`](examples/CMakeLists.txt) builds each `examples/<group>/<header>.cpp` with the tests' warnings on every leg, and CTest runs it through [`examples/check_output.cmake`](examples/check_output.cmake), which compares what it prints with the `.out` beside it, line endings aside. An example of an `ext/` header builds where its library resolved, as the README's do. The site build fails on a header page without an Example section and on an example no page shows.
 - **The documentation site builds.** The [Pages workflow](.github/workflows/pages.yml) runs `mkdocs build --strict` over the README and `doc/`, which fails on a link to a page or an anchor that does not exist, and deploys the site from `main`.
-- **The headers stay layered.** The [Layering workflow](.github/workflows/layering.yml) runs cpp-ci's layering check over the `#include` lines, against the folder kinds in [`tools/layering.toml`](tools/layering.toml). Every public header is a leaf that only the umbrellas and `ext/` include, a front over its definition in the shared `detail/`, so deleting one breaks nothing else. The shared `detail/` includes no public header, and a folder's own `detail/` serves that folder alone. A new folder is listed in `tools/layering.toml` before it lands. `tools/ci-local.sh layering` runs the same check.
+- **What no compiler checks holds.** The [Audit workflow](.github/workflows/audit.yml) runs cpp-ci's audit: every workflow stub is what [`.github/cpp-ci.toml`](.github/cpp-ci.toml) renders, and every other workflow is listed there as this repository's own; every name an include's trailing comment lists is one its file uses; and every `ranges::` says whose ranges it means. Edit the manifest, never a rendered stub, and render with `python3 -I "$(tools/cpp-ci.sh)/.github/actions/audit/stubs.py" --write`. `tools/ci-local.sh audit` runs the whole audit.
+- **The headers stay layered.** The audit runs cpp-ci's layering check over the `#include` lines, against the folder kinds in [`tools/layering.toml`](tools/layering.toml). Every public header is a leaf that only the umbrellas and `ext/` include, a front over its definition in the shared `detail/`, so deleting one breaks nothing else. The shared `detail/` includes no public header, and a folder's own `detail/` serves that folder alone. A new folder is listed in `tools/layering.toml` before it lands.
 - **`clang-format` is clean.** The [Clang-Format workflow](.github/workflows/clang-format.yml) runs `clang-format --dry-run --Werror` over every header, test source and example against [`.clang-format`](.clang-format), so any diff fails the job. Run `clang-format -i` on changed files before pushing, with **version 22 or newer**: before 22, clang-format reads `{ a * b }` in a requires-expression as a pointer declaration and rewrites the binary-operator rows of `integer_class.hpp` and `nothrow_const_operators.hpp`. The style file is the one xstd-ints, xstd-misc and xstd-bits share, byte for byte. The repository-wide reformats are listed in [`.git-blame-ignore-revs`](.git-blame-ignore-revs); `git config blame.ignoreRevsFile .git-blame-ignore-revs` makes a local `git blame` skip them, which GitHub's blame view does unasked. The remaining `// clang-format off` / `// clang-format on` guards are the hand-laid-out test-data tables, which clang-format cannot express; don't add new guards without a comparable reason.
 - **Workflow files pass `actionlint`.** The [Actionlint workflow](.github/workflows/actionlint.yml) validates GitHub Actions syntax and expressions.
 - **The documented consumption methods work.** The [Consumption workflow](.github/workflows/consumption.yml) builds a consumer using `find_package`, `add_subdirectory`, and `FetchContent`.
@@ -214,13 +215,13 @@ ctest --preset dev-vcpkg
 
 Those dependencies are the test suite's rather than the package's, and [`vcpkg.json`](vcpkg.json) says so: `test` is a feature and not a *default* feature, so an ordinary manifest-mode install of xstd-ints resolves no Boost at all. Whoever wants the tests names the feature. The `*-vcpkg` presets do it through `VCPKG_MANIFEST_FEATURES`; the CI stubs do it through `vcpkg_features`, which every shared workflow that installs dependencies hands to both the `vcpkg install` step and the configure line. Nothing in the manifest pins a `builtin-baseline`, so the version each dependency resolves to is whatever the vcpkg checkout at `VCPKG_ROOT` carries; pin that checkout if you need one build to reproduce another.
 
-Before a push, [`tools/ci-local.sh`](tools/ci-local.sh) runs the CI jobs' Linux legs on what `setup-toolchain.sh` installs, so a change fails here, fast, rather than after hours in CI's queue. The legs from cpp-ci's shared workflows run through cpp-ci's `tools/ci_local.py`, from the same pinned checkout, which reads them from this repository's workflow stubs, so a leg a stub adds or drops is added or dropped here too; the jobs this repository defines itself, layering, site, codegen and std-test-suite, run in `ci-local.sh` beside them:
+Before a push, [`tools/ci-local.sh`](tools/ci-local.sh) runs the CI jobs' Linux legs on what `setup-toolchain.sh` installs, so a change fails here, fast, rather than after hours in CI's queue. The legs from cpp-ci's shared workflows run through cpp-ci's `tools/ci_local.py`, from the same pinned checkout, which reads them from this repository's workflow stubs, so a leg a stub adds or drops is added or dropped here too; the jobs this repository defines itself, audit, site and codegen, run in `ci-local.sh` beside them:
 
-- the format gate, actionlint and the layering check, and the site, built as the Pages workflow builds it;
+- the format gate, actionlint and the audit, and the site, built as the Pages workflow builds it;
 - the suite on GCC 15, 16 and 17-SVN, and on clang 22, 23 and 24-SVN, each clang on its own rung's libstdc++;
 - the libc++ 22, i686 and BMI2 legs, and GCC 17-SVN in C++29 mode;
 - clang-tidy 22, 23 and 24-SVN, with the clang-tidy job's passes;
-- the codegen tests on GCC 15 and clang 22, libc++'s, libstdc++'s and GCC trunk's tests of what xstd mirrors on clang 22 with libc++, GCC 15 and GCC 17-SVN, and the three consumption models;
+- the codegen tests on GCC 15 and clang 22, libstdc++'s and libc++'s tests of what xstd mirrors on GCC 15 and clang 22 with libc++, with the MSVC STL's beside each, GCC trunk's on GCC 17-SVN, and the three consumption models;
 - the coverage gate, gcovr over GCC 15's instrumented suite at 100% of lines and branches;
 - the sanitizer ladder's legs on the stable rung: ASan and LSan, and UBSan, on GCC 15; ASan on clang 22 with libc++; UBSan and implicit conversions on clang 22.
 
@@ -342,7 +343,7 @@ Each test leaves its assembly beside it as `build-codegen/test/codegen/<source>.
 
 ## Standard library test suites
 
-libc++, libstdc++ and the MSVC STL each test their standard library against the standard's paragraphs, written by people with no stake in xstd. [`test/std-test-suite/`](test/std-test-suite) runs all three suites' tests against xstd's functions through cpp-ci's [`std_test_suite`](https://github.com/rhalbersma/cpp-ci#standard-library-test-suites) adapter, which fetches each suite at the tag its stable rung pins, `llvmorg-22.1.8` for clang, `releases/gcc-15.2.0` for gcc and `vs-2022-17.14` for msvc, sparse and shallow, and rewrites a copy of each test in the build tree. The cpp-ci commit is the one [`clang.yml`](.github/workflows/clang.yml) pins, read from that file, so moving the pin moves the suites. Each suite checks its own library's choices as well as the standard's, so each runs on the library it is written for: libc++'s where the build's standard library is libc++, libstdc++'s otherwise. The MSVC STL's tests reach none of its internals, and no Linux leg has the MSVC STL, so they run beside either of the other two, on the stable rung, the only one cpp-ci pins them on.
+libc++, libstdc++ and the MSVC STL each test their standard library against the standard's paragraphs, written by people with no stake in xstd. [`test/std-test-suite/`](test/std-test-suite) runs all three suites' tests against xstd's functions through cpp-ci's [`std_test_suite`](https://github.com/rhalbersma/cpp-ci#standard-library-test-suites) adapter, which fetches each suite at the tag its stable rung pins, `llvmorg-22.1.8` for clang, `releases/gcc-15.2.0` for gcc and `vs-2022-17.14` for msvc, sparse and shallow, and rewrites a copy of each test in the build tree. The cpp-ci commit is the one [`.github/cpp-ci.toml`](.github/cpp-ci.toml) pins, read from that file, so moving the pin moves the suites. Each suite checks its own library's choices as well as the standard's, so each runs on the library it is written for: the MSVC STL's alone under MSVC, libc++'s where the build's standard library is libc++, libstdc++'s otherwise. The MSVC STL's tests reach none of its internals, so on Linux they run beside either of the other two too, on the stable rung, the only one cpp-ci pins them on.
 
 A mapping per suite, [`libcxx.toml`](test/std-test-suite/libcxx.toml), [`libstdcxx.toml`](test/std-test-suite/libstdcxx.toml) and [`msvc-stl.toml`](test/std-test-suite/msvc-stl.toml), takes the directories that test what xstd mirrors, keeps the files that name it, and rewrites each `std::` spelling of it to `xstd::`. Where xstd departs from what a test asserts, the mapping replaces or drops that one line, or expects the whole file to fail, and names the departure. An upstream edit to a mapped file fails configuration, so it is reviewed rather than carried.
 
@@ -420,19 +421,19 @@ GCC trunk tests what no release has yet: P3104's `bit_compress`, `bit_expand`, `
 They need git, Python 3.11 or later, and Boost.Int128 and Abseil, which CMake finds or fetches as for the unit tests:
 
 ```sh
-cmake -S . -B build-libcxx -DCMAKE_CXX_COMPILER=clang++-22 -DCMAKE_CXX_FLAGS=-stdlib=libc++ -DCMAKE_EXE_LINKER_FLAGS=-stdlib=libc++ -DBUILD_TESTING=OFF -DXSTD_INTS_STD_TEST_SUITES=ON
+cmake -S . -B build-libcxx -DCMAKE_CXX_COMPILER=clang++-22 -DCMAKE_CXX_FLAGS=-stdlib=libc++ -DCMAKE_EXE_LINKER_FLAGS=-stdlib=libc++ -DBUILD_TESTING=OFF -DXSTD_INTS_BUILD_STD_TEST_SUITES=ON
 cmake --build build-libcxx --parallel
 ctest --test-dir build-libcxx --output-on-failure
 
-cmake -S . -B build-libstdcxx -DCMAKE_CXX_COMPILER=g++-15 -DBUILD_TESTING=OFF -DXSTD_INTS_STD_TEST_SUITES=ON
+cmake -S . -B build-libstdcxx -DCMAKE_CXX_COMPILER=g++-15 -DBUILD_TESTING=OFF -DXSTD_INTS_BUILD_STD_TEST_SUITES=ON
 cmake --build build-libstdcxx --parallel
 ctest --test-dir build-libstdcxx --output-on-failure
 
-cmake -S . -B build-trunk -DCMAKE_CXX_COMPILER=g++-17 -DCMAKE_CXX_FLAGS=-std=gnu++2d -DBUILD_TESTING=OFF -DXSTD_INTS_STD_TEST_SUITES=ON -DXSTD_INTS_STD_TEST_SUITE_RUNG=development
+cmake -S . -B build-trunk -DCMAKE_CXX_COMPILER=g++-17 -DCMAKE_CXX_FLAGS=-std=gnu++2d -DBUILD_TESTING=OFF -DXSTD_INTS_BUILD_STD_TEST_SUITES=ON -DXSTD_INTS_STD_TEST_SUITE_RUNG=development
 cmake --build build-trunk --parallel
 ```
 
-`test/std-test-suite/std-test-suite/<suite>/manifest.json` under each build tree lists every file under the taken directories with what became of it. The [Std test suite workflow](.github/workflows/std-test-suite.yml) runs all three on every pull request and push to `main`, and `tools/ci-local.sh std-test-suite` runs them locally.
+`test/std-test-suite/std-test-suite/<suite>/manifest.json` under each build tree lists every file under the taken directories with what became of it. The ladders' `std_test_suites` legs run the release suites on every pull request, the Test-suite trunk workflow runs GCC trunk's weekly and requires nothing, and `tools/ci-local.sh std-test-suites-15 std-test-suites-22 libstdcxx-17-svn` runs all of them locally.
 
 ## Exhaustive sweeps
 
@@ -575,6 +576,7 @@ The names to tick under branch protection, exactly as GitHub reports them:
 | Check | Covers |
 | :--- | :--- |
 | `actionlint / actionlint` | workflow syntax |
+| `audit` | the stubs render from [`.github/cpp-ci.toml`](.github/cpp-ci.toml), include comments name what is used, `ranges::` is qualified, and the headers are layered against [`tools/layering.toml`](tools/layering.toml) |
 | `android / all` | NDK r30 at API 35, 36 and 37 |
 | `apple_clang / all` | Xcode 16.4 and 26.6, Debug and Release |
 | `clang / all` | Clang 22, 23, 24-SVN with libstdc++ |
@@ -588,14 +590,12 @@ The names to tick under branch protection, exactly as GitHub reports them:
 | `coverage / gcovr` | 100% of lines and branches |
 | `gcc / all` | GCC 15, 16, 17-SVN |
 | `ios / all` | the iOS Simulator at iOS 18, 26 and 27 |
-| `layering` | the headers' layering against [`tools/layering.toml`](tools/layering.toml): every public header a leaf over the shared `detail/` |
 | `mingw / all` | MinGW 15 and 16 |
 | `msvc / all` | cl on VS 2022, 2026 and 2026-Preview |
 | `msvc_analyze / all` | `/analyze` on the same three rungs |
 | `s390x / all` | GCC 15's s390x cross compiler under QEMU |
 | `sanitizers / all` | all fifteen sanitizer legs |
 | `site` | `mkdocs build --strict`: every page and anchor a link names exists |
-| `std_test_suite / all` | libc++'s, libstdc++'s and the MSVC STL's tests of what xstd mirrors, on clang 22 with libc++, on GCC 15 with libstdc++, and GCC trunk's on its snapshot |
 | `wasm32 / all` | Emscripten 6.0.12 under node |
 
 Each ladder ends in an `all` job that is red unless every one of its legs succeeded, and that gate is what
@@ -610,7 +610,7 @@ on a schedule, never on a pull request.
 The gate is this repository's own job, carrying the required name, beside the shared ladder it waits for. On a
 pull request, [`changes.yml`](.github/workflows/changes.yml) first compares the diff with the paths no ladder
 builds: prose, `doc/`, the suites with workflows of their own (`benchmark/`,
-`test/codegen/`, `test/constant_time/`, `test/exhaustive/`, `test/fuzz/`, `test/mutation/`, `test/proofs/`, `test/std-test-suite/`), `tools/`, `mkdocs.yml`, and the workflows that are not
+`test/codegen/`, `test/constant_time/`, `test/exhaustive/`, `test/fuzz/`, `test/mutation/`, `test/proofs/`), `tools/`, `mkdocs.yml`, the manifest, and the workflows that are not
 ladders. The README counts as prose unless one of its ```` ```cpp ```` blocks, each compiled as a test, is added,
 removed or changed. When every changed file is one of those, the ladder is skipped and its gate passes; any other
 file, a new directory included, runs the ladder, reduced for a compiler ladder as above, and the gate passes only if

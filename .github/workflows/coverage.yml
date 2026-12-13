@@ -3,10 +3,11 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
+
 name: Coverage
 
-# id-token for Codecov's tokenless upload; the shared workflow cannot exceed
-# what is granted here.
+# id-token for Codecov's tokenless upload; the shared workflow cannot exceed what is granted here.
 permissions:
   contents: read
   id-token: write
@@ -16,21 +17,14 @@ concurrency:
   cancel-in-progress: true
 
 on:
-  push:
-    branches: [ main ]
   pull_request:
     branches: [ main ]
-  # The Codecov CLI only queues an upload, so a report dropped on their side
-  # greys the badge with every leg green; the daily re-upload self-heals that.
+  # The Codecov CLI only queues an upload, so the weekly re-upload self-heals a report dropped on their side.
   schedule:
-    - cron: '30 3 * * *'
+    - cron: '30 3 * * 3'
   workflow_dispatch:
 
 jobs:
-  # One hundred percent of include/. This restates the shared default rather
-  # than inheriting it, so the bar is readable here and a change to the default
-  # cannot lower it without a commit in this repository. xstd-bits and tabula
-  # state theirs for the same reason; tabula's is a ratchet below 100.
   coverage:
     uses: rhalbersma/cpp-ci/.github/workflows/coverage.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
     with:
@@ -38,6 +32,4 @@ jobs:
       fail_under_branch: 100
       # The shared default, and the reference pages' examples, which run the library rather than test it.
       exclude: test/.* build/.* examples/.*
-      # Boost.Test, which vcpkg.json keeps out of its default features so that
-      # consuming this library resolves no Boost at all.
       vcpkg_features: test

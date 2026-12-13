@@ -3,8 +3,11 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
+
 name: Scorecard
 
+# Read-only at workflow level: scorecard-action refuses to publish from a workflow whose top level grants write.
 permissions:
   contents: read
 
@@ -21,11 +24,6 @@ on:
   workflow_dispatch:
 
 jobs:
-  # scorecard-action refuses to publish results from a workflow whose top-level
-  # permissions grant write: the token that signs them must be scoped to the job
-  # that needs it. A workflow-level grant fails the upload with HTTP 400 while
-  # the job still reports success, so the badge silently stops moving. See
-  # https://github.com/ossf/scorecard-action#workflow-restrictions
   scorecard:
     permissions:
       contents: read
