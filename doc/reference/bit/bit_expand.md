@@ -45,8 +45,9 @@ for `absl::uint128`.
 
 - Where `__cpp_lib_bitops` is at least `202607L` and `std::bit_compress`, `std::bit_expand`, `std::bit_repeat` and
   `std::bit_reverse` all take `T`, the call is `std::bit_expand(src, mask)`, unconditionally `noexcept`, and the
-  template does not take `T`. On libstdc++ where `XSTD_INTS_HAS_FAST_BMI2` is defined it is not, since that `<bit>`
-  emits no `PEXT` or `PDEP`, and the template takes every `unsigned_integer`.
+  template does not take `T`. On libstdc++ where BMI2 is enabled but `XSTD_INTS_HAS_FAST_BMI2` is not defined, as on
+  Zen 1 and 2, it is not, since that `<bit>` emits the microcoded `PEXT` and `PDEP` there, and the template takes
+  every `unsigned_integer`.
 - The template expands each block of `mask` on its own, drawing on the bits of `src` the lower blocks left unconsumed,
   so the bits of a mask on either side of bit 64 receive adjacent bits of `src`.
 - Outside a constant expression, where `XSTD_INTS_HAS_FAST_BMI2` is defined, as for `bit_compress`, a block is one

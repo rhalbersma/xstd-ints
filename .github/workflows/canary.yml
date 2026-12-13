@@ -60,13 +60,15 @@ jobs:
         with:
           workflows: ${{ env.WORKFLOWS }}
 
-  # libstdc++'s std::bit_compress and std::bit_expand emit no PEXT or PDEP, so
-  # on a fast-BMI2 target xstd keeps its own kernels rather than forward to
-  # them. This job turns red the week GCC trunk starts emitting either: the
-  # libstdc++ exclusion in XSTD_HAS_STD_BIT_COMPRESS can then go.
+  # libstdc++'s std::bit_compress and std::bit_expand use PEXT and PDEP wherever
+  # BMI2 is on, microcoded or not, so xstd forwards to them except on the Zen 1
+  # and 2 targets that microcode both. This job turns red the week GCC trunk
+  # either drops the instructions from a fast-BMI2 target, when the exclusion
+  # in XSTD_HAS_STD_BIT_COMPRESS must widen again to every fast-BMI2 target, or
+  # stops emitting them for znver2, when its __BMI2__ clause can go.
   libstdcxx_pext:
     if: github.event.schedule != '14 7 * * 3'
-    name: libstdc++ bit_compress and bit_expand emit no PEXT or PDEP
+    name: libstdc++ bit_compress and bit_expand emit PEXT and PDEP wherever BMI2 is on
     runs-on: ubuntu-24.04
     steps:
       - name: Install the GCC trunk snapshot
@@ -75,7 +77,7 @@ jobs:
           version: "17"
           trunk: "true"
 
-      - name: Compile both at x86-64-v3 and look for the instructions
+      - name: Compile both for a fast and a microcoded BMI2 and look for the instructions
         run: |
           set -euo pipefail
           cat > probe.cpp <<'PROBE'
@@ -90,9 +92,16 @@ jobs:
             echo "::notice::this snapshot's libstdc++ declares no P3104 permutations (__cpp_lib_bitops ${bitops:-undefined}); nothing to compare yet"
             exit 0
           fi
-          g++-17 -std=c++2d -O2 -march=x86-64-v3 -S -o probe.s probe.cpp
-          if grep -Ew 'pext|pdep' probe.s; then
-            echo "::error::GCC trunk's libstdc++ now emits PEXT or PDEP for std::bit_compress or std::bit_expand; drop the libstdc++ exclusion from XSTD_HAS_STD_BIT_COMPRESS in include/xstd/ints/bit/detail/std_permutes_bits.hpp"
+          emits_both() {
+            g++-17 -std=c++2d -O2 "-march=$1" -S -o "probe-$1.s" probe.cpp
+            grep -Eqw 'pext' "probe-$1.s" && grep -Eqw 'pdep' "probe-$1.s"
+          }
+          if ! emits_both x86-64-v3; then
+            echo "::error::GCC trunk's libstdc++ no longer emits PEXT and PDEP at x86-64-v3; restore the libstdc++ exclusion from XSTD_HAS_STD_BIT_COMPRESS in include/xstd/ints/bit/detail/std_permutes_bits.hpp on every fast-BMI2 target"
             exit 1
           fi
-          echo "No pext or pdep: libstdc++ still answers with its portable method, so xstd keeps its own kernels."
+          if ! emits_both znver2; then
+            echo "::error::GCC trunk's libstdc++ no longer emits PEXT or PDEP for znver2, which microcodes both; drop the __BMI2__ clause from XSTD_HAS_STD_BIT_COMPRESS in include/xstd/ints/bit/detail/std_permutes_bits.hpp"
+            exit 1
+          fi
+          echo "PEXT and PDEP for x86-64-v3 and znver2 alike: xstd forwards to libstdc++ except where BMI2 is microcoded."

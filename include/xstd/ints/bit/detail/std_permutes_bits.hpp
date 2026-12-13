@@ -15,8 +15,8 @@
 #define XSTD_HAS_STD_BIT_PERMUTATIONS 1
 #endif
 
-// libstdc++'s bit_compress and bit_expand emit no PEXT or PDEP, so where those are fast xstd keeps its own kernels.
-#if defined(XSTD_HAS_STD_BIT_PERMUTATIONS) and (not defined(__GLIBCXX__) or not defined(XSTD_INTS_HAS_FAST_BMI2))
+// libstdc++'s bit_compress and bit_expand use PEXT and PDEP wherever BMI2 is on, microcoded or not.
+#if defined(XSTD_HAS_STD_BIT_PERMUTATIONS) and (not defined(__GLIBCXX__) or not defined(__BMI2__) or defined(XSTD_INTS_HAS_FAST_BMI2))
 #define XSTD_HAS_STD_BIT_COMPRESS 1
 #endif
 
