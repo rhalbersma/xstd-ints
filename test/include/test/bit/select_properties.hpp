@@ -77,7 +77,7 @@ template<class T>
         auto const& below = static_cast<T>(found - T{1});
         auto const& lone  = static_cast<T>(T{1} << static_cast<shift_count>(k));
         return static_cast<T>(x & found) != T{0} and xstd::popcount(static_cast<T>(x & below)) == k and
-               std::cmp_equal(xstd::bit_rank_one(x, static_cast<std::size_t>(at)), k) and xstd::countr_zero(xstd::bit_expand(lone, x)) == at;
+               xstd::bit_rank_one(x, at) == k and xstd::countr_zero(xstd::bit_expand(lone, x)) == at;
 }
 
 // The k-th zero of x is the k-th one of its complement.
@@ -102,7 +102,7 @@ template<class T>
         -> bool
 {
         return xstd::bit_select_zero(x, k) == oracle_bit_select_zero(x, k) and zero_selection_mirrors_one(x, k) and
-               std::cmp_equal(xstd::bit_rank_zero(x, static_cast<std::size_t>(xstd::bit_select_zero(x, k))), k);
+               xstd::bit_rank_zero(x, xstd::bit_select_zero(x, k)) == k;
 }
 
 } // namespace test

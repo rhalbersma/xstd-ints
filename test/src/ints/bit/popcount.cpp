@@ -159,7 +159,7 @@ BOOST_AUTO_TEST_CASE(TheRangeConstraintIsContiguousUnsignedBlocks)
         static_assert(range_answers<std::array<std::uint64_t, 16>>);
         static_assert(range_answers<std::vector<std::uint8_t>>);
         static_assert(range_answers<std::span<std::uint32_t const>>);
-        // Bits already packed by the container, storage in pieces, signed words, and characters: none is a range of blocks.
+        // Bits packed by the container, storage in pieces, signed words, and characters: none is a range of blocks.
         static_assert(not range_answers<std::vector<bool>>);
         static_assert(not range_answers<std::deque<std::uint64_t>>);
         static_assert(not range_answers<std::array<std::int64_t, 4>>);

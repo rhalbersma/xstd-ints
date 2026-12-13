@@ -9,6 +9,6 @@
 // The width is a position a rank may ask about, as the end of a range is; one past it names no bit at all.
 auto main() -> int
 {
-        auto const volatile position = 33UZ;
+        auto const volatile position = 33;
         static_cast<void>(xstd::bit_rank_zero(std::uint32_t{0b1011U}, position));
 }

@@ -57,14 +57,14 @@ BOOST_AUTO_TEST_SUITE(Bit)
 // The front door opens on every room behind it: each function in the directory, declared through the umbrella.
 BOOST_AUTO_TEST_CASE(ReExportsTheWholeDirectory)
 {
-        static_assert(requires (std::uint32_t x, int s, std::size_t k) {
+        static_assert(requires (std::uint32_t x, int s) {
                 xstd::bit_ceil(x);
                 xstd::bit_compress(x, x);
                 xstd::bit_expand(x, x);
                 xstd::bit_floor(x);
                 xstd::bit_isolate_lowest_one(x);
-                xstd::bit_rank_one(x, k);
-                xstd::bit_rank_zero(x, k);
+                xstd::bit_rank_one(x, s);
+                xstd::bit_rank_zero(x, s);
                 xstd::bit_repeat(x, s);
                 xstd::bit_reset_lowest_one(x);
                 xstd::bit_reverse(x);
@@ -84,6 +84,8 @@ BOOST_AUTO_TEST_CASE(ReExportsTheWholeDirectory)
                 xstd::shr(x, s);
         });
         static_assert(requires (std::uint32_t x, std::size_t k) {
+                xstd::ranges::bit_rank_one(x, k);
+                xstd::ranges::bit_rank_zero(x, k);
                 xstd::ranges::bit_select_one(x, k);
                 xstd::ranges::bit_select_zero(x, k);
                 xstd::ranges::bit_width(x);

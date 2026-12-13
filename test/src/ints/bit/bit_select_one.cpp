@@ -163,7 +163,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(AgreesWithTheOracle, T, selectable_types)
         BOOST_CHECK_EQUAL(mismatches, 0UZ);
 }
 
-// A range of blocks finds every rank where the one wide value does, and past the last answers its bit count and shortfall.
+// A range of blocks finds every rank the wide value does, and past the last answers its bit count and shortfall.
 BOOST_AUTO_TEST_CASE_TEMPLATE(ARangeOfBlocksAgreesWithTheWideValue, Split, test::block_splits)
 {
         using wide_type  = Split::wide_type;

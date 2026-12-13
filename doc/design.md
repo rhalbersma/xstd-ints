@@ -240,19 +240,21 @@ a built-in, an `unsigned _BitInt(N)` or an integer class alike, and return `int`
 return its result unconverted. Each is a drop-in for its `std::` namesake, `int n = xstd::popcount(x)` included, and
 the count of a single integer always fits: Clang's widest `_BitInt` is 2^23 bits. `bit_select_one` and
 `bit_select_zero` take their rank `k` as an `int` and return the position as one, to match the counts that bound them,
-so a negative `k` violates their precondition as a `k` past the last one does. Like `<bit>`'s, these take no range:
-`xstd::popcount(blocks)` does not compile.
+so a negative `k` violates their precondition as a `k` past the last one does. `bit_rank_one` and `bit_rank_zero`,
+their inverses, take the position `i` as an `int` and return the count as one, and a negative `i` violates their
+precondition as an `i` past the width does. Like `<bit>`'s, these take no range: `xstd::popcount(blocks)` does not
+compile.
 
-The same eight names in `xstd::ranges` count in `std::size_t`. Each takes a range of blocks, and also a single
+The same ten names in `xstd::ranges` count in `std::size_t`. Each takes a range of blocks, and also a single
 `unsigned_integer` read as a range of one block, so code that walks blocks by a `std::size_t` index sums and offsets
 their counts with no cast: a range of 2^31 bits or more has no `int` to hold its count, and these overloads have no
 `<bit>` counterpart to follow. `xstd::ranges::bit_select_one` and `bit_select_zero` take a `std::size_t` rank and
-answer a `std::size_t` position, for a word directly and for a range in a `bit_select_result`. The word overloads
-forward to the `int` forms and convert once at that boundary. The namespace mirrors `std::ranges`, where the same
+answer a `std::size_t` position, for a word directly and for a range in a `bit_select_result`, and
+`xstd::ranges::bit_rank_one` and `bit_rank_zero` take a `std::size_t` position and answer a `std::size_t` count. The
+word overloads forward to the `int` forms and convert once at that boundary. The namespace mirrors `std::ranges`, where the same
 algorithm names take a range in place of an iterator pair.
 
-The other functions keep one namespace. `bit_rank_one` and `bit_rank_zero` take a `std::size_t` position and return
-a `std::size_t` count in both forms, and the range overloads of the rest of `<bit>` stay in `xstd`, where their
+The other functions keep one namespace. The range overloads of the rest of `<bit>` stay in `xstd`, where their
 results are blocks written to an output range rather than counts. `rotl` and `rotr` keep their `int` count, whose
 sign is the direction, and `bit_repeat` its `int` length, which it forwards to `std::bit_repeat`.
 

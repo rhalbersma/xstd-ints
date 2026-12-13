@@ -280,14 +280,14 @@ template<class T>
 
 // The ones of x below position i, counted off one bit at a time.
 template<class T>
-[[nodiscard]] constexpr auto oracle_bit_rank_one(T value, std::size_t i) noexcept
-        -> std::size_t
+[[nodiscard]] constexpr auto oracle_bit_rank_one(T value, int i) noexcept
+        -> int
 {
         // A local, not the parameter: x86 MSVC's optimizer lets an inlined callee's writes to it reach the caller.
         auto x     = value;
-        auto count = 0UZ;
-        for ([[maybe_unused]] auto const n : std::views::iota(0UZ, i)) {
-                count += static_cast<T>(x & T{1}) != T{0} ? 1UZ : 0UZ;
+        auto count = 0;
+        for ([[maybe_unused]] auto const n : std::views::iota(0, i)) {
+                count += static_cast<T>(x & T{1}) != T{0} ? 1 : 0;
                 x = static_cast<T>(x >> 1U);
         }
         return count;
@@ -295,14 +295,14 @@ template<class T>
 
 // The zeros of x below position i, counted off one bit at a time.
 template<class T>
-[[nodiscard]] constexpr auto oracle_bit_rank_zero(T value, std::size_t i) noexcept
-        -> std::size_t
+[[nodiscard]] constexpr auto oracle_bit_rank_zero(T value, int i) noexcept
+        -> int
 {
         // A local, not the parameter: x86 MSVC's optimizer lets an inlined callee's writes to it reach the caller.
         auto x     = value;
-        auto count = 0UZ;
-        for ([[maybe_unused]] auto const n : std::views::iota(0UZ, i)) {
-                count += static_cast<T>(x & T{1}) == T{0} ? 1UZ : 0UZ;
+        auto count = 0;
+        for ([[maybe_unused]] auto const n : std::views::iota(0, i)) {
+                count += static_cast<T>(x & T{1}) == T{0} ? 1 : 0;
                 x = static_cast<T>(x >> 1U);
         }
         return count;

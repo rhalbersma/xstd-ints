@@ -3,7 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <xstd/ints/bit/bit_rank_one.hpp>    // bit_rank_one
+#include <xstd/ints/bit/bit_rank_one.hpp>    // ranges::bit_rank_one
 #include <xstd/ints/bit/bit_select_one.hpp>  // ranges::bit_select_one
 #include <xstd/ints/bit/bit_select_zero.hpp> // ranges::bit_select_zero
 #include <xstd/ints/bit/popcount.hpp>        // ranges::popcount
@@ -25,7 +25,7 @@ auto main() -> int
         std::cout << "one of rank 5 at bit " << past.position << ", missing " << past.missing << '\n';
 
         std::cout << "zero of rank 1 at bit " << xstd::ranges::bit_select_zero(bits, 1UZ).position << '\n';
-        std::cout << "ones below bit 64: " << xstd::bit_rank_one(bits, 64UZ) << '\n';
+        std::cout << "ones below bit 64: " << xstd::ranges::bit_rank_one(bits, 64UZ) << '\n';
 
         // In place: the output is the input, and the bit at 63 carries into the next block.
         xstd::shl(bits, 1, bits);

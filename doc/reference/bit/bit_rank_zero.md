@@ -4,7 +4,7 @@
 
 ```cpp
 template<unsigned_integer T>
-  constexpr auto bit_rank_zero(T x, size_t i) -> size_t;
+  constexpr auto bit_rank_zero(T x, int i) -> int;
 ```
 
 The number of zeros in an unsigned integer below a given position. An xstd extension beside
@@ -21,7 +21,7 @@ forward to.
 *Constraints:* `T` models `unsigned_integer`. `bool`, the character types, a signed type and a signed bit-precise type
 are turned away.
 
-*Preconditions:* `i <= N`.
+*Preconditions:* `0 <= i` and `i <= N`.
 
 ### Return value
 
@@ -35,7 +35,7 @@ are turned away.
 ### Remarks
 
 - A call that violates the precondition is not a core constant expression, whether or not `NDEBUG` is defined.
-- The position and the result are `size_t`, whatever the width of `T`.
+- The position and the result are `int`, as the counting functions' results are, whatever the width of `T`.
 - It is total at `i == N`, where it counts every zero of `x`. The spelling it replaces,
   `popcount(x & ((T{1} << i) - 1))`, shifts by the width there, which is undefined.
 - It is `i` less the ones below `i`, which takes no complement: the complement of a type narrower than `int` would
@@ -67,3 +67,4 @@ Output:
 | [`bit_select_zero`](bit_select_zero.md) | the position of the zero of a given rank, which it inverts |
 | [`countr_zero`, `popcount`](countl_zero.md) | its answer at the width |
 | [Notation](shl.md#notation-for-the-bit-permutations) | what `N` and `x[n]` mean here |
+| [`ranges::bit_rank_zero`](block_ranges.md) | the same count with a `size_t` position and result, over a word or a range of blocks |

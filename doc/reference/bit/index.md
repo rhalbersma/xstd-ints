@@ -62,24 +62,24 @@ namespace xstd {
   template<unsigned_integer T>
     constexpr auto bit_select_zero(T x, int k) -> int;
   template<unsigned_integer T>
-    constexpr auto bit_rank_one(T x, size_t i) -> size_t;
+    constexpr auto bit_rank_one(T x, int i) -> int;
   template<unsigned_integer T>
-    constexpr auto bit_rank_zero(T x, size_t i) -> size_t;
+    constexpr auto bit_rank_zero(T x, int i) -> int;
 
   // what a selection over a range of blocks returns
   struct bit_select_result;
 
-  // every function above but the counts, bit_width and the selects, over a range of blocks: see Ranges of blocks
+  // every other function above, over a range of blocks: see Ranges of blocks
 }
 
 namespace xstd::ranges {
-  // the counts, bit_width and the selects as size_t, over one word or a range of blocks: see Ranges of blocks
+  // the counts, bit_width, the selects and the ranks in size_t, over one word or a range of blocks: see Ranges of blocks
 }
 ```
 
 Each function also answers for a [range of blocks](block_ranges.md), a contiguous range of unsigned integers read as
-one wide integer, through an overload its own header declares. The counts, `bit_width`, `bit_select_one` and
-`bit_select_zero` take one in `xstd::ranges`, beside an overload for one word, and count in `size_t`; their names in
+one wide integer, through an overload its own header declares. The counts, `bit_width`, the selects and the ranks
+take one in `xstd::ranges`, beside an overload for one word, and count in `size_t`; their names in
 `xstd` take one integer and count in `int`, as `<bit>`'s do.
 
 | Header | Declares |
