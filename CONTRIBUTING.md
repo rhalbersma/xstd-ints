@@ -61,8 +61,8 @@ main desktop platforms, with MinGW, Apple Clang and Clang-CL filling out the rem
 `Apple Clang` has no `Development` entry because Apple doesn't publish Apple Clang dev snapshots the way LLVM does; that row tests the latest stable Xcode release from each of the two supported series. `MinGW` has none either: WinLibs publishes no GCC trunk build between stable branches, and the shared workflow drops that rung with a notice rather than failing, so the row names the two that actually run.
 
 The `s390x` row is the one big-endian leg: GCC 15's s390x cross compiler, in Debug, with the
-tests run under QEMU's user-mode emulator. Emulation is several times slower than native, so
-the weekly canary dispatches it, and no pull request runs it.
+tests run under QEMU's user-mode emulator. Emulation is several times slower than native, yet
+it runs on every pull request, and the weekly canary dispatches it on `main`.
 
 The `Android` row builds with NDK r30 for arm64-v8a at API 35, 36 and 37, Android 15, 16 and 17, in Debug at
 `-O1`: each level's bionic declarations and the NDK's libc++, with the tests statically linked and run under QEMU's
@@ -575,6 +575,7 @@ The names to tick under branch protection, exactly as GitHub reports them:
 | Check | Covers |
 | :--- | :--- |
 | `actionlint / actionlint` | workflow syntax |
+| `android / all` | NDK r30 at API 35, 36 and 37 |
 | `apple_clang / all` | Xcode 16.4 and 26.6, Debug and Release |
 | `clang / all` | Clang 22, 23, 24-SVN with libstdc++ |
 | `clang_cl / all` | clang-cl on VS 2022, 2026, 2026-Preview |
@@ -586,13 +587,16 @@ The names to tick under branch protection, exactly as GitHub reports them:
 | `consumption / Consume` | the three CMake consumption models |
 | `coverage / gcovr` | 100% of lines and branches |
 | `gcc / all` | GCC 15, 16, 17-SVN |
+| `ios / all` | the iOS Simulator at iOS 18, 26 and 27 |
 | `layering` | the headers' layering against [`tools/layering.toml`](tools/layering.toml): every public header a leaf over the shared `detail/` |
 | `mingw / all` | MinGW 15 and 16 |
 | `msvc / all` | cl on VS 2022, 2026 and 2026-Preview |
 | `msvc_analyze / all` | `/analyze` on the same three rungs |
+| `s390x / all` | GCC 15's s390x cross compiler under QEMU |
 | `sanitizers / all` | all fifteen sanitizer legs |
 | `site` | `mkdocs build --strict`: every page and anchor a link names exists |
 | `std_test_suite / all` | libc++'s, libstdc++'s and the MSVC STL's tests of what xstd mirrors, on clang 22 with libc++, on GCC 15 with libstdc++, and GCC trunk's on its snapshot |
+| `wasm32 / all` | Emscripten 6.0.12 under node |
 
 Each ladder ends in an `all` job that is red unless every one of its legs succeeded, and that gate is what
 branch protection requires: a leg name changes whenever a rung moves, the gate name does not.
