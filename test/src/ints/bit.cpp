@@ -17,7 +17,7 @@
 #include <cstdint>                             // uint32_t
 #include <ranges>                              // iota
 #include <tuple>                               // tuple_cat
-#include <utility>                             // cmp_equal, declval
+#include <utility>                             // declval
 
 namespace {
 
@@ -68,8 +68,8 @@ BOOST_AUTO_TEST_CASE(ReExportsTheWholeDirectory)
                 xstd::bit_repeat(x, s);
                 xstd::bit_reset_lowest_one(x);
                 xstd::bit_reverse(x);
-                xstd::bit_select_one(x, k);
-                xstd::bit_select_zero(x, k);
+                xstd::bit_select_one(x, s);
+                xstd::bit_select_zero(x, s);
                 xstd::bit_width(x);
                 xstd::byteswap(x);
                 xstd::countl_one(x);
@@ -82,6 +82,16 @@ BOOST_AUTO_TEST_CASE(ReExportsTheWholeDirectory)
                 xstd::rotr(x, s);
                 xstd::shl(x, s);
                 xstd::shr(x, s);
+        });
+        static_assert(requires (std::uint32_t x, std::size_t k) {
+                xstd::ranges::bit_select_one(x, k);
+                xstd::ranges::bit_select_zero(x, k);
+                xstd::ranges::bit_width(x);
+                xstd::ranges::countl_one(x);
+                xstd::ranges::countl_zero(x);
+                xstd::ranges::countr_one(x);
+                xstd::ranges::countr_zero(x);
+                xstd::ranges::popcount(x);
         });
         BOOST_CHECK(true);
 }
@@ -163,7 +173,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(ReversalMirrorsCompression, T, basis_unsigned_type
         auto mismatches = 0UZ;
         test::for_each_sweep_pair<T>([&](T x, T m) -> void {
                 // Bound by reference: Clang 19 crashes emitting a const local _BitInt over 128 bits.
-                auto const digits     = static_cast<std::size_t>(xstd::numeric_limits<T>::digits);
+                auto const digits     = xstd::numeric_limits<T>::digits;
                 auto const unselected = digits - xstd::popcount(m);
                 auto const& from_top  = xstd::bit_reverse(xstd::bit_compress(xstd::bit_reverse(x), xstd::bit_reverse(m)));
                 auto const& expected  = unselected < digits ? static_cast<T>(xstd::bit_compress(x, m) << static_cast<test::shift_count_t<T>>(unselected)) : T{0};
@@ -178,12 +188,12 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(SelectionInvertsRank, T, basis_unsigned_types)
         auto mismatches = 0UZ;
         test::for_each_sweep_value<T>([&](T x) -> void {
                 auto const population = xstd::popcount(x);
-                for (auto const k : std::views::iota(0UZ, population)) {
+                for (auto const k : std::views::iota(0, population)) {
                         mismatches += test::selection_inverts_rank(x, k) ? 0UZ : 1UZ;
                 }
-                if (population != 0UZ) {
-                        mismatches += xstd::bit_select_one(x, 0UZ) == xstd::countr_zero(x) ? 0UZ : 1UZ;
-                        mismatches += xstd::bit_select_one(x, population - 1UZ) == xstd::bit_width(x) - 1UZ ? 0UZ : 1UZ;
+                if (population != 0) {
+                        mismatches += xstd::bit_select_one(x, 0) == xstd::countr_zero(x) ? 0UZ : 1UZ;
+                        mismatches += xstd::bit_select_one(x, population - 1) == xstd::bit_width(x) - 1 ? 0UZ : 1UZ;
                 }
         });
         BOOST_CHECK_EQUAL(mismatches, 0UZ);
@@ -221,8 +231,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(InterleavingRoundTrips, T, basis_unsigned_types)
                 test::for_each_sweep_pair<T>([&](T x, T y) -> void {
                         // Bound by reference: Clang 19 crashes emitting a const local _BitInt over 128 bits.
                         auto const& z = static_cast<T>(xstd::bit_expand(x, odd) | xstd::bit_expand(y, even));
-                        mismatches += xstd::bit_compress(z, odd) == static_cast<T>(x & test::low_ones<T>(static_cast<std::size_t>(xstd::numeric_limits<T>::digits) / 2UZ)) ? 0UZ : 1UZ;
-                        mismatches += xstd::bit_compress(z, even) == static_cast<T>(y & test::low_ones<T>((static_cast<std::size_t>(xstd::numeric_limits<T>::digits) + 1UZ) / 2UZ)) ? 0UZ : 1UZ;
+                        mismatches += xstd::bit_compress(z, odd) == static_cast<T>(x & test::low_ones<T>(xstd::numeric_limits<T>::digits / 2)) ? 0UZ : 1UZ;
+                        mismatches += xstd::bit_compress(z, even) == static_cast<T>(y & test::low_ones<T>((xstd::numeric_limits<T>::digits + 1) / 2)) ? 0UZ : 1UZ;
                 });
                 BOOST_CHECK_EQUAL(mismatches, 0UZ);
         } else {
@@ -234,7 +244,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(InterleavingRoundTrips, T, basis_unsigned_types)
 BOOST_AUTO_TEST_CASE(CountingTrailingZerosByRepetition)
 {
         auto mismatches = 0UZ;
-        test::for_each_edge_value<std::uint32_t>([&](std::uint32_t v) -> void { mismatches += std::cmp_equal(countr_zero_by_repeat(v), xstd::countr_zero(v)) ? 0UZ : 1UZ; });
+        test::for_each_edge_value<std::uint32_t>([&](std::uint32_t v) -> void { mismatches += countr_zero_by_repeat(v) == xstd::countr_zero(v) ? 0UZ : 1UZ; });
         BOOST_CHECK_EQUAL(mismatches, 0UZ);
         static_assert(countr_zero_by_repeat(0U) == 32);
         static_assert(countr_zero_by_repeat(0x8000'0000U) == 31);

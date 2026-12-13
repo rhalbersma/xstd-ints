@@ -19,5 +19,5 @@ auto main() -> int
         }
 
         // Rank undoes select for the zeros as for the ones.
-        static_assert(xstd::bit_rank_zero(x, xstd::bit_select_zero(x, 3UZ)) == 3UZ);
+        static_assert(xstd::bit_rank_zero(x, xstd::ranges::bit_select_zero(x, 3UZ)) == 3UZ);
 }

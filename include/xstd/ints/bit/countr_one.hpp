@@ -7,7 +7,7 @@
 #define XSTD_INTS_BIT_COUNTR_ONE_HPP
 
 #include <xstd/ints/bit/detail/block_range.hpp>         // block_digits, block_range, blocks_of, nothrow_blocks
-#include <xstd/ints/detail/countr_zero.hpp>             // countr_zero
+#include <xstd/ints/bit/detail/countr_zero_blocks.hpp>  // ranges::countr_zero, countr_zero
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
 #include <bit>                                          // countr_one
@@ -20,18 +20,30 @@ namespace xstd {
 template<class T>
         requires requires (T x) { std::countr_one(x); }
 [[nodiscard]] constexpr auto countr_one(T x) noexcept
-        -> std::size_t
+        -> int
 {
-        return static_cast<std::size_t>(std::countr_one(x));
+        return std::countr_one(x);
 }
 
 // The trailing ones of x are the trailing zeros of its complement.
 template<unsigned_integer T>
         requires (not requires (T x) { std::countr_one(x); })
 [[nodiscard]] constexpr auto countr_one(T x) noexcept(nothrow_const_operators<T>)
-        -> std::size_t
+        -> int
 {
         return xstd::countr_zero(static_cast<T>(~x));
+}
+
+} // namespace xstd
+
+namespace xstd::ranges {
+
+// A word read as a range of one block.
+template<unsigned_integer T>
+[[nodiscard]] constexpr auto countr_one(T x) noexcept(nothrow_const_operators<T>)
+        -> std::size_t
+{
+        return static_cast<std::size_t>(xstd::countr_one(x));
 }
 
 // The lowest block holding a zero decides, its trailing ones counted up from its offset.
@@ -45,13 +57,13 @@ template<block_range R>
         for (auto const block : ints::detail::blocks_of(blocks)) {
                 auto const zeros = static_cast<block_type>(~block);
                 if (zeros != block_type{0}) {
-                        return count + xstd::countr_zero(zeros);
+                        return count + xstd::ranges::countr_zero(zeros);
                 }
                 count += digits;
         }
         return count;
 }
 
-} // namespace xstd
+} // namespace xstd::ranges
 
 #endif // XSTD_INTS_BIT_COUNTR_ONE_HPP

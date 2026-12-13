@@ -5,7 +5,7 @@
 
 #include <xstd/ints/bit/bit_rank_zero.hpp>   // bit_rank_zero
 #include <xstd/ints/bit/bit_select_zero.hpp> // bit_select_zero
-#include <xstd/ints/bit/popcount.hpp>        // popcount
+#include <xstd/ints/bit/popcount.hpp>        // ranges::popcount
 #include <xstd/ints/cstdint.hpp>             // XSTD_HAS_BIT_INT, XSTD_HAS_INT128, bit_int, bit_uint, uint128
 #include <xstd/ints/limits.hpp>              // numeric_limits
 #include <test/bit/block_ranges.hpp>         // block_splits, blocks_of
@@ -150,8 +150,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(InvertsSelect, T, rankable_types)
 {
         auto mismatches = 0UZ;
         test::for_each_sweep_value<T>([&](T x) -> void {
-                for (auto const k : std::views::iota(0UZ, test::width<T> - xstd::popcount(x))) {
-                        mismatches += xstd::bit_rank_zero(x, xstd::bit_select_zero(x, k)) == k ? 0UZ : 1UZ;
+                for (auto const k : std::views::iota(0UZ, test::width<T> - xstd::ranges::popcount(x))) {
+                        mismatches += xstd::bit_rank_zero(x, xstd::ranges::bit_select_zero(x, k)) == k ? 0UZ : 1UZ;
                 }
         });
         BOOST_CHECK_EQUAL(mismatches, 0UZ);

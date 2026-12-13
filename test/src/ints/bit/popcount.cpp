@@ -15,7 +15,7 @@
 #include <boost/test/unit_test.hpp>                       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <array>                                          // array
 #include <bit>                                            // popcount
-#include <concepts>                                       // unsigned_integral
+#include <concepts>                                       // same_as, unsigned_integral
 #include <cstddef>                                        // size_t
 #include <cstdint>                                        // uint64_t
 #include <deque>                                          // deque
@@ -35,7 +35,7 @@ using basis_unsigned_types = decltype(std::tuple_cat(
 ));
 
 template<class R>
-concept range_answers = requires (R const& blocks) { xstd::popcount(blocks); };
+concept range_answers = requires (R const& blocks) { xstd::ranges::popcount(blocks); };
 
 } // namespace
 
@@ -46,10 +46,10 @@ BOOST_AUTO_TEST_SUITE(Popcount)
 // Where <bit> answers, this IS <bit>: the overload forwards and must not drift from it.
 BOOST_AUTO_TEST_CASE(AgreesWithStdWhereStdAnswers)
 {
-        XSTD_CONSTEXPR_CHECK(std::cmp_equal(xstd::popcount(std::uint64_t{0}), std::popcount(std::uint64_t{0})));
-        XSTD_CONSTEXPR_CHECK(std::cmp_equal(xstd::popcount(std::uint64_t{1}), std::popcount(std::uint64_t{1})));
-        XSTD_CONSTEXPR_CHECK(std::cmp_equal(xstd::popcount(~std::uint64_t{0}), std::popcount(~std::uint64_t{0})));
-        XSTD_CONSTEXPR_CHECK(std::cmp_equal(xstd::popcount(std::uint64_t{1} << 63U), std::popcount(std::uint64_t{1} << 63U)));
+        XSTD_CONSTEXPR_CHECK(xstd::popcount(std::uint64_t{0}) == std::popcount(std::uint64_t{0}));
+        XSTD_CONSTEXPR_CHECK(xstd::popcount(std::uint64_t{1}) == std::popcount(std::uint64_t{1}));
+        XSTD_CONSTEXPR_CHECK(xstd::popcount(~std::uint64_t{0}) == std::popcount(~std::uint64_t{0}));
+        XSTD_CONSTEXPR_CHECK(xstd::popcount(std::uint64_t{1} << 63U) == std::popcount(std::uint64_t{1} << 63U));
 }
 
 // Total across every width the library carries, the 128-bit classes included, which is where this reaches past <bit>.
@@ -174,18 +174,23 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(ARangeOfBlocksAgreesWithTheWideValue, Split, test:
 {
         using wide_type  = Split::wide_type;
         using block_type = Split::block_type;
-        static_assert(xstd::popcount(test::blocks_of<block_type>(xstd::numeric_limits<wide_type>::max())) == xstd::popcount(xstd::numeric_limits<wide_type>::max()));
-        static_assert(xstd::popcount(test::blocks_of<block_type>(wide_type{1})) == xstd::popcount(wide_type{1}));
-        static_assert(std::same_as<decltype(xstd::popcount(std::span<block_type const>())), std::size_t>);
+        static_assert(xstd::ranges::popcount(test::blocks_of<block_type>(xstd::numeric_limits<wide_type>::max())) == xstd::ranges::popcount(xstd::numeric_limits<wide_type>::max()));
+        static_assert(xstd::ranges::popcount(test::blocks_of<block_type>(wide_type{1})) == xstd::ranges::popcount(wide_type{1}));
+        static_assert(std::same_as<decltype(xstd::popcount(wide_type{1})), int>);
+        static_assert(std::same_as<decltype(xstd::ranges::popcount(wide_type{1})), std::size_t>);
+        static_assert(std::same_as<decltype(xstd::ranges::popcount(std::span<block_type const>())), std::size_t>);
+        // The plain name takes one integer, as <bit>'s does, so a range of blocks reaches only the ranges overload.
+        static_assert(not requires (std::span<block_type const> blocks) { xstd::popcount(blocks); });
         auto mismatches = 0UZ;
         test::for_each_sweep_value<wide_type>([&](wide_type x) -> void {
                 auto const blocks = test::blocks_of<block_type>(x);
-                mismatches += xstd::popcount(blocks) == xstd::popcount(x) ? 0UZ : 1UZ;
-                mismatches += xstd::popcount(std::vector<block_type>(blocks.begin(), blocks.end())) == xstd::popcount(x) ? 0UZ : 1UZ;
-                mismatches += xstd::popcount(std::span<block_type const>(blocks)) == xstd::popcount(x) ? 0UZ : 1UZ;
+                mismatches += std::cmp_equal(xstd::ranges::popcount(x), xstd::popcount(x)) ? 0UZ : 1UZ;
+                mismatches += xstd::ranges::popcount(blocks) == xstd::ranges::popcount(x) ? 0UZ : 1UZ;
+                mismatches += xstd::ranges::popcount(std::vector<block_type>(blocks.begin(), blocks.end())) == xstd::ranges::popcount(x) ? 0UZ : 1UZ;
+                mismatches += xstd::ranges::popcount(std::span<block_type const>(blocks)) == xstd::ranges::popcount(x) ? 0UZ : 1UZ;
         });
         BOOST_CHECK_EQUAL(mismatches, 0UZ);
-        BOOST_CHECK(xstd::popcount(std::span<block_type const>()) == 0UZ);
+        BOOST_CHECK(xstd::ranges::popcount(std::span<block_type const>()) == 0UZ);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

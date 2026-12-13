@@ -76,6 +76,7 @@ target_sources(
         include/xstd/ints/bit/detail/block_select_one.hpp
         include/xstd/ints/bit/detail/block_select_zero.hpp
         include/xstd/ints/bit/detail/countl_zero_blocks.hpp
+        include/xstd/ints/bit/detail/countr_zero_blocks.hpp
         include/xstd/ints/bit/detail/intrinsic/block_compress.hpp
         include/xstd/ints/bit/detail/intrinsic/block_expand.hpp
         include/xstd/ints/bit/detail/intrinsic/block_reverse.hpp
@@ -86,6 +87,7 @@ target_sources(
         include/xstd/ints/bit/detail/intrinsic/rbit.hpp
         include/xstd/ints/bit/detail/low_bits.hpp
         include/xstd/ints/bit/detail/mirror_blocks.hpp
+        include/xstd/ints/bit/detail/popcount_blocks.hpp
         include/xstd/ints/bit/detail/portable/block_compress.hpp
         include/xstd/ints/bit/detail/portable/block_expand.hpp
         include/xstd/ints/bit/detail/portable/block_reverse.hpp

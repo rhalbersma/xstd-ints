@@ -5,6 +5,18 @@ Each release of xstd-ints, newest first. A version is a tag `vX.Y.Z` matching `p
 by what a user of the library meets. The numbers are this repository's pull requests; what predates the first, #239, which split the repository out of
 earlier work, carries none.
 
+## Unreleased
+
+### `<bit>`
+
+- **Breaking:** `countl_zero`, `countl_one`, `countr_zero`, `countr_one`, `popcount` and `bit_width` return `int`, as
+  `<bit>`'s do, for every unsigned integer, and return the standard function's result unconverted where they forward
+  to it. `bit_select_one` and `bit_select_zero` take their rank and return their position as `int`, and a negative
+  rank violates their precondition.
+- **Breaking:** the overloads of those eight over a range of blocks are in `xstd::ranges`, where they keep their
+  `std::size_t` counts, ranks and positions; `xstd::popcount(blocks)` does not compile. `xstd::ranges` also takes a
+  single unsigned integer, read as a range of one block, and answers it in `std::size_t`.
+
 ## 0.2.4 (2026-12-11)
 
 The headers are unchanged from 0.2.3.

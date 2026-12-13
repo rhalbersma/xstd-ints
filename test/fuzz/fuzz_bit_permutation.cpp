@@ -25,7 +25,7 @@ template<class T>
         -> bool
 {
         auto const ones = xstd::popcount(src);
-        return ones == 0UZ or (test::selection_holds(src, 0UZ) and test::selection_holds(src, xstd::popcount(mask) % ones) and test::selection_holds(src, ones - 1UZ));
+        return ones == 0 or (test::selection_holds(src, 0) and test::selection_holds(src, xstd::popcount(mask) % ones) and test::selection_holds(src, ones - 1));
 }
 
 // The source's lowest and highest zeros, and the one whose rank is the mask's population reduced modulo their number.
@@ -33,8 +33,8 @@ template<class T>
 [[nodiscard]] auto zero_selections_hold(T src, T mask)
         -> bool
 {
-        auto const zeros = static_cast<std::size_t>(xstd::numeric_limits<T>::digits) - xstd::popcount(src);
-        return zeros == 0UZ or (test::zero_selection_holds(src, 0UZ) and test::zero_selection_holds(src, xstd::popcount(mask) % zeros) and test::zero_selection_holds(src, zeros - 1UZ));
+        auto const zeros = xstd::numeric_limits<T>::digits - xstd::popcount(src);
+        return zeros == 0 or (test::zero_selection_holds(src, 0) and test::zero_selection_holds(src, xstd::popcount(mask) % zeros) and test::zero_selection_holds(src, zeros - 1));
 }
 
 // The source reversed, and repeated with the period one more than the mask's population, past the width included.
@@ -42,7 +42,7 @@ template<class T>
 [[nodiscard]] auto reversal_and_repetition_hold(T src, T mask)
         -> bool
 {
-        auto const period = static_cast<int>(xstd::popcount(mask)) + 1;
+        auto const period = xstd::popcount(mask) + 1;
         return xstd::bit_reverse(src) == test::oracle_bit_reverse(src) and xstd::bit_repeat(src, period) == test::oracle_bit_repeat(src, period);
 }
 

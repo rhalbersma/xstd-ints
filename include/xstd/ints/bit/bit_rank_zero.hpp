@@ -6,14 +6,14 @@
 #ifndef XSTD_INTS_BIT_BIT_RANK_ZERO_HPP
 #define XSTD_INTS_BIT_BIT_RANK_ZERO_HPP
 
-#include <xstd/ints/bit/detail/block_range.hpp>  // block_digits, block_range, blocks_of
-#include <xstd/ints/bit/detail/low_bits.hpp>     // low_bits
-#include <xstd/ints/detail/numeric_limits.hpp>   // numeric_limits
-#include <xstd/ints/detail/popcount.hpp>         // popcount
-#include <xstd/ints/detail/unsigned_integer.hpp> // unsigned_integer
-#include <cassert>                               // assert
-#include <cstddef>                               // size_t
-#include <utility>                               // unreachable
+#include <xstd/ints/bit/detail/block_range.hpp>     // block_digits, block_range, blocks_of
+#include <xstd/ints/bit/detail/low_bits.hpp>        // low_bits
+#include <xstd/ints/bit/detail/popcount_blocks.hpp> // ranges::popcount
+#include <xstd/ints/detail/numeric_limits.hpp>      // numeric_limits
+#include <xstd/ints/detail/unsigned_integer.hpp>    // unsigned_integer
+#include <cassert>                                  // assert
+#include <cstddef>                                  // size_t
+#include <utility>                                  // unreachable
 
 namespace xstd {
 
@@ -29,7 +29,7 @@ template<unsigned_integer T>
                         std::unreachable();
                 }
         }
-        return i - xstd::popcount(ints::detail::low_bits(x, i));
+        return i - xstd::ranges::popcount(ints::detail::low_bits(x, i));
 }
 
 // Whole blocks count by their zeros and the block holding position i by its zeros below it.
@@ -44,9 +44,9 @@ template<block_range R>
         auto const rest  = i % digits;
         auto count       = 0UZ;
         for (auto const block : in.first(whole)) {
-                count += digits - xstd::popcount(block);
+                count += digits - xstd::ranges::popcount(block);
         }
-        return rest == 0UZ ? count : count + rest - xstd::popcount(ints::detail::low_bits(in[whole], rest));
+        return rest == 0UZ ? count : count + rest - xstd::ranges::popcount(ints::detail::low_bits(in[whole], rest));
 }
 
 } // namespace xstd

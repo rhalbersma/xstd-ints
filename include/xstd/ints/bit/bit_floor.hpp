@@ -7,7 +7,7 @@
 #define XSTD_INTS_BIT_BIT_FLOOR_HPP
 
 #include <xstd/ints/bit/detail/block_range.hpp>         // aliases_exactly_or_not_at_all, block_digits, block_output_range, block_range, block_t, blocks_of
-#include <xstd/ints/bit/detail/countl_zero_blocks.hpp>  // countl_zero
+#include <xstd/ints/bit/detail/countl_zero_blocks.hpp>  // ranges::countl_zero
 #include <xstd/ints/detail/bit_width.hpp>               // bit_width
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/shift_count.hpp>             // shift_count_t
@@ -54,7 +54,7 @@ constexpr auto bit_floor(R const& blocks, Out&& out)
         auto const to         = std::span<block_type>(std::ranges::data(out), std::ranges::size(out));
         assert(in.size() == to.size() and ints::detail::aliases_exactly_or_not_at_all(in, to));
         // Read before the output is cleared, which may be the input.
-        auto const width = (in.size() * digits) - xstd::countl_zero(blocks);
+        auto const width = (in.size() * digits) - xstd::ranges::countl_zero(blocks);
         std::ranges::fill(to, block_type{0});
         if (width != 0UZ) {
                 to[(width - 1UZ) / digits] = static_cast<block_type>(block_type{1} << static_cast<shift_count>((width - 1UZ) % digits));

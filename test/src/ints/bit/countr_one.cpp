@@ -54,10 +54,10 @@ BOOST_AUTO_TEST_SUITE(CountrOne)
 // Where <bit> answers, this IS <bit>: the overload forwards and must not drift from it.
 BOOST_AUTO_TEST_CASE(AgreesWithStdWhereStdAnswers)
 {
-        XSTD_CONSTEXPR_CHECK(std::cmp_equal(xstd::countr_one(std::uint64_t{0}), std::countr_one(std::uint64_t{0})));
-        XSTD_CONSTEXPR_CHECK(std::cmp_equal(xstd::countr_one(std::uint64_t{1}), std::countr_one(std::uint64_t{1})));
-        XSTD_CONSTEXPR_CHECK(std::cmp_equal(xstd::countr_one(~std::uint64_t{0}), std::countr_one(~std::uint64_t{0})));
-        XSTD_CONSTEXPR_CHECK(std::cmp_equal(xstd::countr_one(std::uint64_t{0xff}), std::countr_one(std::uint64_t{0xff})));
+        XSTD_CONSTEXPR_CHECK(xstd::countr_one(std::uint64_t{0}) == std::countr_one(std::uint64_t{0}));
+        XSTD_CONSTEXPR_CHECK(xstd::countr_one(std::uint64_t{1}) == std::countr_one(std::uint64_t{1}));
+        XSTD_CONSTEXPR_CHECK(xstd::countr_one(~std::uint64_t{0}) == std::countr_one(~std::uint64_t{0}));
+        XSTD_CONSTEXPR_CHECK(xstd::countr_one(std::uint64_t{0xff}) == std::countr_one(std::uint64_t{0xff}));
 }
 
 // <bit>'s own answer wherever it gives one, widened to the unsigned integers it declines and to nothing else.
@@ -113,18 +113,23 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(ARangeOfBlocksAgreesWithTheWideValue, Split, test:
 {
         using wide_type  = Split::wide_type;
         using block_type = Split::block_type;
-        static_assert(xstd::countr_one(test::blocks_of<block_type>(xstd::numeric_limits<wide_type>::max())) == xstd::countr_one(xstd::numeric_limits<wide_type>::max()));
-        static_assert(xstd::countr_one(test::blocks_of<block_type>(wide_type{1})) == xstd::countr_one(wide_type{1}));
-        static_assert(std::same_as<decltype(xstd::countr_one(std::span<block_type const>())), std::size_t>);
+        static_assert(xstd::ranges::countr_one(test::blocks_of<block_type>(xstd::numeric_limits<wide_type>::max())) == xstd::ranges::countr_one(xstd::numeric_limits<wide_type>::max()));
+        static_assert(xstd::ranges::countr_one(test::blocks_of<block_type>(wide_type{1})) == xstd::ranges::countr_one(wide_type{1}));
+        static_assert(std::same_as<decltype(xstd::countr_one(wide_type{1})), int>);
+        static_assert(std::same_as<decltype(xstd::ranges::countr_one(wide_type{1})), std::size_t>);
+        static_assert(std::same_as<decltype(xstd::ranges::countr_one(std::span<block_type const>())), std::size_t>);
+        // The plain name takes one integer, as <bit>'s does, so a range of blocks reaches only the ranges overload.
+        static_assert(not requires (std::span<block_type const> blocks) { xstd::countr_one(blocks); });
         auto mismatches = 0UZ;
         test::for_each_sweep_value<wide_type>([&](wide_type x) -> void {
                 auto const blocks = test::blocks_of<block_type>(x);
-                mismatches += xstd::countr_one(blocks) == xstd::countr_one(x) ? 0UZ : 1UZ;
-                mismatches += xstd::countr_one(std::vector<block_type>(blocks.begin(), blocks.end())) == xstd::countr_one(x) ? 0UZ : 1UZ;
-                mismatches += xstd::countr_one(std::span<block_type const>(blocks)) == xstd::countr_one(x) ? 0UZ : 1UZ;
+                mismatches += std::cmp_equal(xstd::ranges::countr_one(x), xstd::countr_one(x)) ? 0UZ : 1UZ;
+                mismatches += xstd::ranges::countr_one(blocks) == xstd::ranges::countr_one(x) ? 0UZ : 1UZ;
+                mismatches += xstd::ranges::countr_one(std::vector<block_type>(blocks.begin(), blocks.end())) == xstd::ranges::countr_one(x) ? 0UZ : 1UZ;
+                mismatches += xstd::ranges::countr_one(std::span<block_type const>(blocks)) == xstd::ranges::countr_one(x) ? 0UZ : 1UZ;
         });
         BOOST_CHECK_EQUAL(mismatches, 0UZ);
-        BOOST_CHECK(xstd::countr_one(std::span<block_type const>()) == 0UZ);
+        BOOST_CHECK(xstd::ranges::countr_one(std::span<block_type const>()) == 0UZ);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

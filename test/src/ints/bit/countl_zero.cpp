@@ -14,7 +14,7 @@
 #include <test/exact_width_types.hpp>                     // absl_unsigned_types, boost_unsigned_types, std_unsigned_types, xstd_unsigned_types
 #include <boost/test/unit_test.hpp>                       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <bit>                                            // countl_zero
-#include <concepts>                                       // unsigned_integral
+#include <concepts>                                       // same_as, unsigned_integral
 #include <cstddef>                                        // size_t
 #include <cstdint>                                        // uint64_t
 #include <span>                                           // span
@@ -40,10 +40,10 @@ BOOST_AUTO_TEST_SUITE(CountlZero)
 // Where <bit> answers, this IS <bit>: the overload forwards and must not drift from it.
 BOOST_AUTO_TEST_CASE(AgreesWithStdWhereStdAnswers)
 {
-        XSTD_CONSTEXPR_CHECK(std::cmp_equal(xstd::countl_zero(std::uint64_t{0}), std::countl_zero(std::uint64_t{0})));
-        XSTD_CONSTEXPR_CHECK(std::cmp_equal(xstd::countl_zero(std::uint64_t{1}), std::countl_zero(std::uint64_t{1})));
-        XSTD_CONSTEXPR_CHECK(std::cmp_equal(xstd::countl_zero(~std::uint64_t{0}), std::countl_zero(~std::uint64_t{0})));
-        XSTD_CONSTEXPR_CHECK(std::cmp_equal(xstd::countl_zero(std::uint64_t{1} << 63U), std::countl_zero(std::uint64_t{1} << 63U)));
+        XSTD_CONSTEXPR_CHECK(xstd::countl_zero(std::uint64_t{0}) == std::countl_zero(std::uint64_t{0}));
+        XSTD_CONSTEXPR_CHECK(xstd::countl_zero(std::uint64_t{1}) == std::countl_zero(std::uint64_t{1}));
+        XSTD_CONSTEXPR_CHECK(xstd::countl_zero(~std::uint64_t{0}) == std::countl_zero(~std::uint64_t{0}));
+        XSTD_CONSTEXPR_CHECK(xstd::countl_zero(std::uint64_t{1} << 63U) == std::countl_zero(std::uint64_t{1} << 63U));
 }
 
 // Total across every width the library carries, the 128-bit classes included, which is where this reaches past <bit>.
@@ -151,18 +151,23 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(ARangeOfBlocksAgreesWithTheWideValue, Split, test:
 {
         using wide_type  = Split::wide_type;
         using block_type = Split::block_type;
-        static_assert(xstd::countl_zero(test::blocks_of<block_type>(xstd::numeric_limits<wide_type>::max())) == xstd::countl_zero(xstd::numeric_limits<wide_type>::max()));
-        static_assert(xstd::countl_zero(test::blocks_of<block_type>(wide_type{1})) == xstd::countl_zero(wide_type{1}));
-        static_assert(std::same_as<decltype(xstd::countl_zero(std::span<block_type const>())), std::size_t>);
+        static_assert(xstd::ranges::countl_zero(test::blocks_of<block_type>(xstd::numeric_limits<wide_type>::max())) == xstd::ranges::countl_zero(xstd::numeric_limits<wide_type>::max()));
+        static_assert(xstd::ranges::countl_zero(test::blocks_of<block_type>(wide_type{1})) == xstd::ranges::countl_zero(wide_type{1}));
+        static_assert(std::same_as<decltype(xstd::countl_zero(wide_type{1})), int>);
+        static_assert(std::same_as<decltype(xstd::ranges::countl_zero(wide_type{1})), std::size_t>);
+        static_assert(std::same_as<decltype(xstd::ranges::countl_zero(std::span<block_type const>())), std::size_t>);
+        // The plain name takes one integer, as <bit>'s does, so a range of blocks reaches only the ranges overload.
+        static_assert(not requires (std::span<block_type const> blocks) { xstd::countl_zero(blocks); });
         auto mismatches = 0UZ;
         test::for_each_sweep_value<wide_type>([&](wide_type x) -> void {
                 auto const blocks = test::blocks_of<block_type>(x);
-                mismatches += xstd::countl_zero(blocks) == xstd::countl_zero(x) ? 0UZ : 1UZ;
-                mismatches += xstd::countl_zero(std::vector<block_type>(blocks.begin(), blocks.end())) == xstd::countl_zero(x) ? 0UZ : 1UZ;
-                mismatches += xstd::countl_zero(std::span<block_type const>(blocks)) == xstd::countl_zero(x) ? 0UZ : 1UZ;
+                mismatches += std::cmp_equal(xstd::ranges::countl_zero(x), xstd::countl_zero(x)) ? 0UZ : 1UZ;
+                mismatches += xstd::ranges::countl_zero(blocks) == xstd::ranges::countl_zero(x) ? 0UZ : 1UZ;
+                mismatches += xstd::ranges::countl_zero(std::vector<block_type>(blocks.begin(), blocks.end())) == xstd::ranges::countl_zero(x) ? 0UZ : 1UZ;
+                mismatches += xstd::ranges::countl_zero(std::span<block_type const>(blocks)) == xstd::ranges::countl_zero(x) ? 0UZ : 1UZ;
         });
         BOOST_CHECK_EQUAL(mismatches, 0UZ);
-        BOOST_CHECK(xstd::countl_zero(std::span<block_type const>()) == 0UZ);
+        BOOST_CHECK(xstd::ranges::countl_zero(std::span<block_type const>()) == 0UZ);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

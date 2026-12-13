@@ -236,7 +236,7 @@ template<std::size_t N>
                 for (auto i = 0, seen = 0; i < n; ++i) {
                         if (bit_test(r, static_cast<unsigned>(i))) {
                                 if (seen == 0 or seen == pop / 2 or seen == pop - 1) {
-                                        ok = ok and std::cmp_equal(xstd::bit_select_one(x, static_cast<std::size_t>(seen)), i);
+                                        ok = ok and std::cmp_equal(xstd::bit_select_one(x, seen), i);
                                 }
                                 ++seen;
                         }

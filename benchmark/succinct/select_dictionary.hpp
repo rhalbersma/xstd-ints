@@ -6,7 +6,7 @@
 #ifndef XSTD_INTS_BENCH_SUCCINCT_SELECT_DICTIONARY_HPP
 #define XSTD_INTS_BENCH_SUCCINCT_SELECT_DICTIONARY_HPP
 
-#include <xstd/ints/bit/bit_select_one.hpp> // bit_select_one
+#include <xstd/ints/bit/bit_select_one.hpp> // ranges::bit_select_one
 #include <xstd/ints/bit/popcount.hpp>       // popcount
 #include <algorithm>                        // upper_bound
 #include <cstddef>                          // size_t
@@ -80,7 +80,7 @@ public:
         [[nodiscard]] auto select(std::uint64_t k) const noexcept
                 -> std::uint64_t
         {
-                return select(k, [](std::uint64_t w, std::uint64_t r) noexcept -> std::uint64_t { return static_cast<std::uint64_t>(xstd::bit_select_one(w, static_cast<std::size_t>(r))); });
+                return select(k, [](std::uint64_t w, std::uint64_t r) noexcept -> std::uint64_t { return static_cast<std::uint64_t>(xstd::ranges::bit_select_one(w, static_cast<std::size_t>(r))); });
         }
 
 private:

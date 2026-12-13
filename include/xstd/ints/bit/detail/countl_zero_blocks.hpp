@@ -6,11 +6,21 @@
 #ifndef XSTD_INTS_BIT_DETAIL_COUNTL_ZERO_BLOCKS_HPP
 #define XSTD_INTS_BIT_DETAIL_COUNTL_ZERO_BLOCKS_HPP
 
-#include <xstd/ints/bit/detail/block_range.hpp> // block_digits, block_range, block_t, blocks_of, nothrow_blocks
-#include <xstd/ints/detail/countl_zero.hpp>     // countl_zero
-#include <cstddef>                              // size_t
+#include <xstd/ints/bit/detail/block_range.hpp>         // block_digits, block_range, block_t, blocks_of, nothrow_blocks
+#include <xstd/ints/detail/countl_zero.hpp>             // countl_zero
+#include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
+#include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
+#include <cstddef>                                      // size_t
 
-namespace xstd {
+namespace xstd::ranges {
+
+// A word read as a range of one block.
+template<unsigned_integer T>
+[[nodiscard]] constexpr auto countl_zero(T x) noexcept(nothrow_const_operators<T>)
+        -> std::size_t
+{
+        return static_cast<std::size_t>(xstd::countl_zero(x));
+}
 
 // The highest block holding a one decides, its leading zeros counted down from the top of the range.
 template<block_range R>
@@ -23,13 +33,13 @@ template<block_range R>
         auto count            = 0UZ;
         for (auto i = span.size() - 1UZ; i < span.size(); --i) {
                 if (span[i] != block_type{0}) {
-                        return count + xstd::countl_zero(span[i]);
+                        return count + xstd::ranges::countl_zero(span[i]);
                 }
                 count += digits;
         }
         return count;
 }
 
-} // namespace xstd
+} // namespace xstd::ranges
 
 #endif // XSTD_INTS_BIT_DETAIL_COUNTL_ZERO_BLOCKS_HPP

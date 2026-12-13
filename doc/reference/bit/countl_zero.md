@@ -7,23 +7,23 @@ This page also specifies `<xstd/ints/bit/countl_one.hpp>`, `<xstd/ints/bit/count
 ```cpp
 // (1)
 template<class T>
-  constexpr auto countl_zero(T x) noexcept(see below) -> size_t;
+  constexpr auto countl_zero(T x) noexcept(see below) -> int;
 
 // (2)
 template<class T>
-  constexpr auto countl_one(T x) noexcept(see below) -> size_t;
+  constexpr auto countl_one(T x) noexcept(see below) -> int;
 
 // (3)
 template<class T>
-  constexpr auto countr_zero(T x) noexcept(see below) -> size_t;
+  constexpr auto countr_zero(T x) noexcept(see below) -> int;
 
 // (4)
 template<class T>
-  constexpr auto countr_one(T x) noexcept(see below) -> size_t;
+  constexpr auto countr_one(T x) noexcept(see below) -> int;
 
 // (5)
 template<class T>
-  constexpr auto popcount(T x) noexcept(see below) -> size_t;
+  constexpr auto popcount(T x) noexcept(see below) -> int;
 ```
 
 Count the bits of an unsigned integer's value, for every type the standard functions take and every
@@ -45,7 +45,7 @@ Count the bits of an unsigned integer's value, for every type the standard funct
 
 ### Return value
 
-Where `std::f(x)` is well-formed, each returns `std::f(x)`, as a `size_t`.
+Where `std::f(x)` is well-formed, each returns `std::f(x)`. Every overload returns an `int`, as the standard functions do.
 
 1. *Returns:* The number of consecutive `0` bits in the value of `x`, starting from the most significant bit, so `N`
    for `0`.
@@ -94,6 +94,7 @@ Output:
 | Entity | Relation |
 | :----- | :------- |
 | [`bit_width`](has_single_bit.md) | the position past the highest `1` bit |
+| [`ranges::countl_zero`, `ranges::countl_one`, `ranges::countr_zero`, `ranges::countr_one`, `ranges::popcount`](block_ranges.md) | the same counts as a `size_t`, over a word or a range of blocks |
 | [`bit_select_one`, `bit_select_zero`](bit_select_one.md) | the position of the `1` or the `0` bit of a given rank |
 | [`unsigned_integer`](../concepts/unsigned_integer.md) | what the block template takes |
 | [`std::countl_zero`](https://en.cppreference.com/w/cpp/numeric/countl_zero) | the standard function (1) forwards to |

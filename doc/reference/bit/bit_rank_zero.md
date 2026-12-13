@@ -35,7 +35,7 @@ are turned away.
 ### Remarks
 
 - A call that violates the precondition is not a core constant expression, whether or not `NDEBUG` is defined.
-- The position and the result are `size_t`, as the counting functions' results are, whatever the width of `T`.
+- The position and the result are `size_t`, whatever the width of `T`.
 - It is total at `i == N`, where it counts every zero of `x`. The spelling it replaces,
   `popcount(x & ((T{1} << i) - 1))`, shifts by the width there, which is undefined.
 - It is `i` less the ones below `i`, which takes no complement: the complement of a type narrower than `int` would
