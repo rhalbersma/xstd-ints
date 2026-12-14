@@ -7,7 +7,7 @@
 #include <xstd/ints/cstdlib/abs.hpp>           // abs
 #include <xstd/ints/limits/numeric_limits.hpp> // numeric_limits
 #include <cstdint>                             // int8_t, int32_t, int64_t, uint8_t
-#include <iostream>                            // cout
+#include <print>                               // println
 #include <type_traits>                         // is_same_v
 
 // As with std::abs, a type narrower than int is promoted, so the minimum of int8_t has a magnitude.
@@ -28,8 +28,8 @@ static_assert(xstd::abs(-int128_max) == int128_max);
 auto main() -> int
 {
         constexpr auto int32_max = xstd::numeric_limits<std::int32_t>::max();
-        std::cout << "abs(-7)           = " << xstd::abs(std::int32_t{-7}) << '\n';
-        std::cout << "abs(0)            = " << xstd::abs(std::int32_t{0}) << '\n';
-        std::cout << "abs(-int32_max)   = " << xstd::abs(-int32_max) << '\n';
-        std::cout << "abs(int8_t{-128}) = " << xstd::abs(std::int8_t{-128}) << '\n';
+        std::println("abs(-7)           = {}", xstd::abs(std::int32_t{-7}));
+        std::println("abs(0)            = {}", xstd::abs(std::int32_t{0}));
+        std::println("abs(-int32_max)   = {}", xstd::abs(-int32_max));
+        std::println("abs(int8_t{{-128}}) = {}", xstd::abs(std::int8_t{-128}));
 }

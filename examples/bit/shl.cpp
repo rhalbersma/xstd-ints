@@ -9,18 +9,15 @@
 #include <array>                        // array
 #include <concepts>                     // same_as
 #include <cstdint>                      // int8_t, uint8_t, uint32_t, uint64_t
-#include <iomanip>                      // setw
-#include <iostream>                     // cout
+#include <print>                        // println
 
 auto main() -> int
 {
         constexpr auto u = std::uint8_t{12};
         constexpr auto i = std::int8_t{-12};
-        std::cout << "  s  shl(u,s)  shr(u,s)  shl(i,s)  shr(i,s)\n";
+        std::println("  s  shl(u,s)  shr(u,s)  shl(i,s)  shr(i,s)");
         for (auto const s : std::array{-8, -3, -1, 0, 1, 3, 8}) {
-                std::cout << std::setw(3) << s;
-                std::cout << std::setw(10) << static_cast<int>(xstd::shl(u, s)) << std::setw(10) << static_cast<int>(xstd::shr(u, s));
-                std::cout << std::setw(10) << static_cast<int>(xstd::shl(i, s)) << std::setw(10) << static_cast<int>(xstd::shr(i, s)) << '\n';
+                std::println("{:3}{:10}{:10}{:10}{:10}", s, xstd::shl(u, s), xstd::shr(u, s), xstd::shl(i, s), xstd::shr(i, s));
         }
 
         // The result keeps the type of the value shifted, and the count may be any integer type.

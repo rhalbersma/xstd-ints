@@ -9,7 +9,7 @@
 #include <array>                           // array
 #include <cstddef>                         // byte
 #include <cstdint>                         // uint8_t, uint32_t
-#include <iostream>                        // boolalpha, cout
+#include <print>                           // println
 
 static_assert(xstd::is_aligned(64UZ, 16));
 static_assert(not xstd::is_aligned(24UZ, 16));
@@ -21,13 +21,12 @@ static_assert(xstd::is_aligned(xstd::align_down(std::uint32_t{1000}, 64), 64));
 
 auto main() -> int
 {
-        std::cout << std::boolalpha;
         for (auto const offset : std::array<std::uint32_t, 4>{0, 12, 24, 40}) {
-                std::cout << offset << " is 8-aligned: " << xstd::is_aligned(offset, 8) << '\n';
+                std::println("{} is 8-aligned: {}", offset, xstd::is_aligned(offset, 8));
         }
 
         alignas(64) auto buffer = std::array<std::byte, 128>{};
         auto* const first       = buffer.data();
-        std::cout << "first is 64-aligned: " << xstd::is_aligned(first, 64) << '\n';
-        std::cout << "first + 8 is 16-aligned: " << xstd::is_aligned(first + 8, 16) << '\n';
+        std::println("first is 64-aligned: {}", xstd::is_aligned(first, 64));
+        std::println("first + 8 is 16-aligned: {}", xstd::is_aligned(first + 8, 16));
 }

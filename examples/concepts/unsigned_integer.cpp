@@ -9,7 +9,7 @@
 #include <xstd/ints/type_traits/make_unsigned.hpp> // make_unsigned_t
 #include <bit>                                     // popcount
 #include <cstdint>                                 // int8_t, int32_t, int64_t, uint8_t, uint32_t, uint64_t
-#include <iostream>                                // cout
+#include <print>                                   // println
 
 static_assert(xstd::unsigned_integer<std::uint8_t>);
 static_assert(xstd::unsigned_integer<std::uint64_t const>);
@@ -39,7 +39,7 @@ template<xstd::integer T>
 
 auto main() -> int
 {
-        std::cout << ones(std::uint32_t{0xF0}) << '\n';
-        std::cout << ones(std::int8_t{-1}) << '\n';
-        std::cout << ones(std::int64_t{-2}) << '\n';
+        std::println("{}", ones(std::uint32_t{0xF0}));
+        std::println("{}", ones(std::int8_t{-1}));
+        std::println("{}", ones(std::int64_t{-2}));
 }

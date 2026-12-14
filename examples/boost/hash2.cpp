@@ -9,8 +9,7 @@
 #include <xstd/ints/ext/boost/int128.hpp> // int128, uint128
 #include <boost/hash2/fnv1a.hpp>          // fnv1a_64
 #include <cstdint>                        // int32_t, int64_t, uint64_t
-#include <iomanip>                        // hex, setfill, setw
-#include <iostream>                       // cout
+#include <print>                          // println
 
 namespace {
 
@@ -35,7 +34,7 @@ template<class T>
 auto print_digest(char const* name, std::uint64_t value)
         -> void
 {
-        std::cout << name << std::hex << std::setfill('0') << std::setw(16) << value << '\n';
+        std::println("{}{:016x}", name, value);
 }
 
 } // namespace

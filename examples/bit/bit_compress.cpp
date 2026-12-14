@@ -5,10 +5,9 @@
 
 #include <xstd/ints/bit/bit_compress.hpp> // bit_compress
 #include <xstd/ints/cstdint/int128.hpp>   // XSTD_HAS_INT128, uint128
-#include <bitset>                         // bitset
 #include <concepts>                       // same_as
 #include <cstdint>                        // uint16_t
-#include <iostream>                       // cout
+#include <print>                          // println
 
 auto main() -> int
 {
@@ -18,14 +17,14 @@ auto main() -> int
         constexpr auto green_mask = std::uint16_t{0b00000'111111'00000};
         constexpr auto blue_mask  = std::uint16_t{0b00000'000000'11111};
 
-        std::cout << "pixel " << std::bitset<16>(pixel) << '\n';
-        std::cout << "red   " << std::bitset<16>(xstd::bit_compress(pixel, red_mask)) << '\n';
-        std::cout << "green " << std::bitset<16>(xstd::bit_compress(pixel, green_mask)) << '\n';
-        std::cout << "blue  " << std::bitset<16>(xstd::bit_compress(pixel, blue_mask)) << '\n';
+        std::println("pixel {:016b}", pixel);
+        std::println("red   {:016b}", xstd::bit_compress(pixel, red_mask));
+        std::println("green {:016b}", xstd::bit_compress(pixel, green_mask));
+        std::println("blue  {:016b}", xstd::bit_compress(pixel, blue_mask));
 
         // A scattered mask packs the bits it selects side by side, in their order.
         constexpr auto even_bits = std::uint16_t{0b0101'0101'0101'0101};
-        std::cout << "even  " << std::bitset<16>(xstd::bit_compress(pixel, even_bits)) << '\n';
+        std::println("even  {:016b}", xstd::bit_compress(pixel, even_bits));
 
         static_assert(xstd::bit_compress(std::uint16_t{0b1011}, std::uint16_t{0b0101}) == 0b01);
         static_assert(std::same_as<decltype(xstd::bit_compress(pixel, red_mask)), std::uint16_t>);

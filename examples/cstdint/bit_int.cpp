@@ -10,8 +10,7 @@
 #include <xstd/ints/type_traits/make_signed.hpp>   // make_signed_t
 #include <concepts>                                // same_as
 #include <cstdint>                                 // uint32_t
-#include <iomanip>                                 // hex, setfill, setw
-#include <iostream>                                // cout
+#include <print>                                   // println
 
 #ifdef XSTD_HAS_BIT_INT
 static_assert(xstd::bit_int_max_width >= 128);
@@ -38,7 +37,7 @@ namespace {
 auto print_sum(std::uint32_t a, std::uint32_t b)
         -> void
 {
-        std::cout << std::hex << std::setfill('0') << "0x" << std::setw(6) << a << " + 0x" << std::setw(6) << b << " = 0x" << std::setw(6) << add_wrapping_24(a, b) << '\n';
+        std::println("0x{:06x} + 0x{:06x} = 0x{:06x}", a, b, add_wrapping_24(a, b));
 }
 
 } // namespace

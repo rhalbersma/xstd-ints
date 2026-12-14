@@ -6,16 +6,14 @@
 #include <xstd/ints/bit/bit_repeat.hpp> // bit_repeat
 #include <xstd/ints/cstdint/int128.hpp> // XSTD_HAS_INT128, uint128
 #include <cstdint>                      // uint8_t, uint32_t, uint64_t
-#include <iomanip>                      // hex, setfill, setw
-#include <iostream>                     // cout
+#include <print>                        // println
 
 auto main() -> int
 {
         // The masks of a parallel bit count: runs of i ones and i zeros, repeated across all 64 bits.
         for (auto i = 1; i < 64; i *= 2) {
                 auto const mask = xstd::bit_repeat(static_cast<std::uint64_t>((std::uint64_t{1} << i) - 1), 2 * i);
-                std::cout << "period " << std::setw(2) << std::setfill(' ') << 2 * i << ": ";
-                std::cout << std::hex << std::setw(16) << std::setfill('0') << mask << std::dec << '\n';
+                std::println("period {:2}: {:016x}", 2 * i, mask);
         }
 
         static_assert(xstd::bit_repeat(std::uint32_t{0xc}, 4) == 0xcccc'cccc);

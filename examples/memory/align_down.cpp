@@ -7,8 +7,8 @@
 #include <array>                           // array
 #include <cstddef>                         // byte, size_t
 #include <cstdint>                         // uint8_t, uint64_t
-#include <iostream>                        // cout, hex, showbase
 #include <limits>                          // numeric_limits
+#include <print>                           // println
 
 static_assert(xstd::align_down(4095UZ, 4096) == 0);
 static_assert(xstd::align_down(4096UZ, 4096) == 4096);
@@ -23,12 +23,10 @@ auto main() -> int
         // The 4 KiB page an address falls in, and the offset into it.
         auto const address = std::uint64_t{0x7f3a'1234'5678};
         auto const page    = xstd::align_down(address, 4096);
-        std::cout << std::hex << std::showbase;
-        std::cout << "page   " << page << '\n';
-        std::cout << "offset " << address - page << '\n';
-        std::cout << std::dec << std::noshowbase;
+        std::println("page   {:#x}", page);
+        std::println("offset {:#x}", address - page);
 
         alignas(64) auto buffer = std::array<std::byte, 128>{};
         auto* const first       = buffer.data();
-        std::cout << "first + 23 rounds down to first + " << xstd::align_down(first + 23, 16) - first << '\n';
+        std::println("first + 23 rounds down to first + {}", xstd::align_down(first + 23, 16) - first);
 }

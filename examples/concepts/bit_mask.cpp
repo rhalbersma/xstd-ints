@@ -9,7 +9,7 @@
 #include <cstddef>                         // byte
 #include <cstdint>                         // int32_t, uint8_t, uint16_t
 #include <filesystem>                      // file_type, perms
-#include <iostream>                        // boolalpha, cout
+#include <print>                           // println
 
 static_assert(xstd::bit_mask<std::uint16_t>);
 static_assert(xstd::bit_mask<std::bitset<8> const>);
@@ -34,9 +34,8 @@ template<xstd::bit_mask T>
 auto main() -> int
 {
         using std::filesystem::perms;
-        std::cout << std::boolalpha;
-        std::cout << all_set(perms::owner_all, perms::owner_read | perms::owner_write) << '\n';
-        std::cout << all_set(perms::owner_read, perms::owner_read | perms::owner_exec) << '\n';
-        std::cout << all_set(std::uint8_t{0b1110}, std::uint8_t{0b0110}) << '\n';
-        std::cout << all_set(std::bitset<8>{"1010"}, std::bitset<8>{"0011"}) << '\n';
+        std::println("{}", all_set(perms::owner_all, perms::owner_read | perms::owner_write));
+        std::println("{}", all_set(perms::owner_read, perms::owner_read | perms::owner_exec));
+        std::println("{}", all_set(std::uint8_t{0b1110}, std::uint8_t{0b0110}));
+        std::println("{}", all_set(std::bitset<8>{"1010"}, std::bitset<8>{"0011"}));
 }

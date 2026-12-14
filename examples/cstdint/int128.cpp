@@ -11,8 +11,7 @@
 #include <xstd/ints/type_traits/make_unsigned.hpp> // make_unsigned_t
 #include <concepts>                                // same_as
 #include <cstdint>                                 // uint64_t
-#include <iomanip>                                 // hex, setfill, setw
-#include <iostream>                                // cout
+#include <print>                                   // println
 
 #ifdef XSTD_HAS_INT128
 static_assert(std::same_as<xstd::make_unsigned_t<xstd::int128>, xstd::uint128>);
@@ -51,7 +50,7 @@ auto print_product(std::uint64_t a, std::uint64_t b)
         -> void
 {
         auto const [high, low] = multiply(a, b);
-        std::cout << std::hex << std::setfill('0') << "0x" << std::setw(16) << a << " * 0x" << std::setw(16) << b << " = 0x" << std::setw(16) << high << std::setw(16) << low << '\n';
+        std::println("0x{:016x} * 0x{:016x} = 0x{:016x}{:016x}", a, b, high, low);
 }
 
 } // namespace

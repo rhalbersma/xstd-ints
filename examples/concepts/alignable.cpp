@@ -7,7 +7,7 @@
 #include <xstd/ints/cstdint/int128.hpp>     // int128, uint128, XSTD_HAS_INT128
 #include <cstddef>                          // ptrdiff_t, size_t
 #include <cstdint>                          // int32_t, uint8_t, uint32_t, uint64_t
-#include <iostream>                         // cout
+#include <print>                            // println
 
 static_assert(xstd::alignable<std::size_t>);
 static_assert(xstd::alignable<std::uint8_t const>);
@@ -37,7 +37,7 @@ static_assert(noexcept(padding(std::uint32_t{13}, 8)));
 
 auto main() -> int
 {
-        std::cout << "padding(13, 8)    = " << padding(std::uint32_t{13}, 8) << '\n';
-        std::cout << "padding(250, 16)  = " << static_cast<unsigned>(padding(std::uint8_t{250}, 16)) << '\n';
-        std::cout << "padding(4096, 64) = " << padding(std::uint64_t{4096}, 64) << '\n';
+        std::println("padding(13, 8)    = {}", padding(std::uint32_t{13}, 8));
+        std::println("padding(250, 16)  = {}", padding(std::uint8_t{250}, 16));
+        std::println("padding(4096, 64) = {}", padding(std::uint64_t{4096}, 64));
 }

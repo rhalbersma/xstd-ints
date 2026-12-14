@@ -31,7 +31,7 @@ Addition to `<bitset>`
 I am aware of the `bitset` iterator proposals, but there would still be room for an even more efficient processing of all 1-bits
 
         std::bitset<N> b; /* init */
-        b.for_each([](auto i){ std::cout << i; }); // prints all 1-bit indices        
+        b.for_each([](auto i){ std::print("{}", i); }); // prints all 1-bit indices        
         
 Experience: I have implemented this, using bitscan intrinsics to efficiently iterate over all 1-bits. (I also have implemented bit-references and iterators, but this plain for-loop covers all my use cases and is more efficient to boot). Code available on bitbucket. 
        
