@@ -9,8 +9,8 @@
 
 prefix = "XSTD_INTS"
 copyright = "2014-2026"
-pin = "1ff250f85bb4b7815bc4b6d2e9839137d41f51f9"
-release = "v0.20.0"
+pin = "07152eea1b20a297d954008a850f1d221769c9e1"
+release = "v0.21.0"
 
 [schedule]
 canary = "14 1 * * 3"
@@ -110,3 +110,7 @@ for cxx in g++-15 clang++-22; do
   ctest --test-dir "$OUT/$cxx" --output-on-failure
 done
 '''
+
+[readme]
+repository = "rhalbersma/xstd-ints"
+msvc_floor = "17.11"
