@@ -9,8 +9,8 @@
 
 prefix = "XSTD_INTS"
 copyright = "2014-2026"
-pin = "395543f0dfee838275772515c86e3e022bd48ec8"
-release = "v0.19.2"
+pin = "1ff250f85bb4b7815bc4b6d2e9839137d41f51f9"
+release = "v0.20.0"
 
 [schedule]
 canary = "14 1 * * 3"
@@ -98,7 +98,6 @@ canary = true
 [own.upstream-watch]
 
 [setup]
-requirements = ["tools/clang-format-requirements.txt", "tools/filecheck-requirements.txt", "tools/cmake-requirements.txt"]
 boost = "align,hash2,test"
 
 # The Codegen workflow's FileCheck tests, on both stable compilers it runs.

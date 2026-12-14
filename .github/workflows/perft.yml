@@ -62,11 +62,9 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Install the stable rung and CMake
+      - name: Install the stable rung
         run: |
           tools/setup-toolchain.sh --stable
-          pip install --quiet --user --break-system-packages --require-hashes -r tools/cmake-requirements.txt
-          echo "${HOME}/.local/bin" >> "${GITHUB_PATH}"
 
       - name: Configure
         env:

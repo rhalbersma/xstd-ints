@@ -8,11 +8,10 @@ if(NOT CMAKE_CXX_COMPILER_ID MATCHES "^(GNU|Clang)$" OR CMAKE_CXX_COMPILER_FRONT
     message(FATAL_ERROR "${project_option_prefix}_BUILD_CODEGEN_TESTS needs GCC or clang with its GNU-style driver; this is ${CMAKE_CXX_COMPILER_ID} ${CMAKE_CXX_COMPILER_VERSION}.")
 endif()
 
-# The Python port that tools/filecheck-requirements.txt pins, or LLVM's own, which reads the same directives.
+# LLVM's own, as apt.llvm.org's llvm-22-tools installs it, or unversioned where LLVM's bin directory is on the path.
 find_program(
     ${project_option_prefix}_FILECHECK
-    NAMES filecheck FileCheck
-    HINTS $ENV{HOME}/.local/bin
+    NAMES FileCheck-22 FileCheck
     REQUIRED
 )
 
