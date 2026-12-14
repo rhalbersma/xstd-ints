@@ -14,6 +14,22 @@ file(
 )
 list(FILTER examples EXCLUDE REGEX "^perft/")
 
+# What links std::print: nothing more on most targets, and -lstdc++exp on MinGW, which keeps its console support there.
+include(CheckCXXSourceCompiles)
+block(SCOPE_FOR VARIABLES PROPAGATE example_print_libraries)
+    set(CMAKE_CXX_STANDARD 23)
+    set(print_program "#include <print>\nint main() { std::print(\"{}\", 0); }")
+    set(example_print_libraries)
+    check_cxx_source_compiles("${print_program}" XSTD_INTS_EXAMPLES_PRINT_LINKS)
+    if(NOT XSTD_INTS_EXAMPLES_PRINT_LINKS)
+        set(CMAKE_REQUIRED_LIBRARIES stdc++exp)
+        check_cxx_source_compiles("${print_program}" XSTD_INTS_EXAMPLES_PRINT_LINKS_WITH_EXP)
+        if(XSTD_INTS_EXAMPLES_PRINT_LINKS_WITH_EXP)
+            set(example_print_libraries stdc++exp)
+        endif()
+    endif()
+endblock()
+
 foreach(e ${examples})
     string(REGEX REPLACE "[.]cpp$" "" stem ${e})
     string(REPLACE "/" "." example_id ${stem})
@@ -50,6 +66,7 @@ foreach(e ${examples})
         example.${example_id} PRIVATE
         xstd::ints
         ${example_libraries}
+        ${example_print_libraries}
         ${project_id}_test_options
     )
     add_test(
