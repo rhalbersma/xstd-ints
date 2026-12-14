@@ -57,3 +57,45 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: tools/upstream_watch.py --issue | tee -a "${GITHUB_STEP_SUMMARY}"
+
+  # GCC trunk's libstdc++ against what std_permutes_bits.hpp assumes of it: P3104's bit_compress and bit_expand emit
+  # PEXT and PDEP at x86-64-v3, and for znver2, which microcodes both. Red the week either changes, naming the clause
+  # of XSTD_HAS_STD_BIT_COMPRESS to revisit.
+  libstdcxx_pext:
+    name: libstdc++ bit_compress and bit_expand emit PEXT and PDEP wherever BMI2 is on
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Install the GCC trunk snapshot
+        uses: rhalbersma/cpp-ci/.github/actions/install-gcc@b99c14a995564a4261cf9b200309c3bbb67a17e6 # v0.19.1
+        with:
+          version: "17"
+          trunk: "true"
+
+      - name: Compile both for a fast and a microcoded BMI2 and look for the instructions
+        run: |
+          set -euo pipefail
+          cat > probe.cpp <<'PROBE'
+          #include <bit>
+          #include <cstdint>
+          auto compress(std::uint64_t x, std::uint64_t m) -> std::uint64_t { return std::bit_compress(x, m); }
+          auto expand(std::uint64_t x, std::uint64_t m) -> std::uint64_t { return std::bit_expand(x, m); }
+          PROBE
+          g++-17 --version | head -1
+          bitops=$(echo '#include <bit>' | g++-17 -std=c++2d -dM -E -x c++ - | sed -n 's/^#define __cpp_lib_bitops \([0-9]*\)L$/\1/p')
+          if [ "${bitops:-0}" -lt 202607 ]; then
+            echo "::notice::this snapshot's libstdc++ declares no P3104 permutations (__cpp_lib_bitops ${bitops:-undefined}); nothing to compare yet"
+            exit 0
+          fi
+          emits_both() {
+            g++-17 -std=c++2d -O2 "-march=$1" -S -o "probe-$1.s" probe.cpp
+            grep -Eqw 'pext' "probe-$1.s" && grep -Eqw 'pdep' "probe-$1.s"
+          }
+          if ! emits_both x86-64-v3; then
+            echo "::error::GCC trunk's libstdc++ no longer emits PEXT and PDEP at x86-64-v3; restore the libstdc++ exclusion from XSTD_HAS_STD_BIT_COMPRESS in include/xstd/ints/bit/detail/std_permutes_bits.hpp on every fast-BMI2 target"
+            exit 1
+          fi
+          if ! emits_both znver2; then
+            echo "::error::GCC trunk's libstdc++ no longer emits PEXT or PDEP for znver2, which microcodes both; drop the __BMI2__ clause from XSTD_HAS_STD_BIT_COMPRESS in include/xstd/ints/bit/detail/std_permutes_bits.hpp"
+            exit 1
+          fi
+          echo "PEXT and PDEP for x86-64-v3 and znver2 alike: xstd forwards to libstdc++ except where BMI2 is microcoded."

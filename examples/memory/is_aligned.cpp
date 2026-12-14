@@ -7,7 +7,7 @@
 #include <xstd/ints/memory/align_up.hpp>   // align_up
 #include <xstd/ints/memory/is_aligned.hpp> // is_aligned
 #include <array>                           // array
-#include <cstddef>                         // byte, size_t
+#include <cstddef>                         // byte
 #include <cstdint>                         // uint8_t, uint32_t
 #include <iostream>                        // boolalpha, cout
 

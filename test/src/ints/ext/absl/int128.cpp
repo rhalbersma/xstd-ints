@@ -9,8 +9,8 @@
 #include <xstd/ints/cstdlib/div.hpp>               // div
 #include <xstd/ints/limits.hpp>                    // numeric_limits
 #include <xstd/ints/memory/align_up.hpp>           // align_up
-#include <xstd/ints/type_traits/make_signed.hpp>   // make_signed
-#include <xstd/ints/type_traits/make_unsigned.hpp> // make_unsigned
+#include <xstd/ints/type_traits/make_signed.hpp>   // make_signed_t
+#include <xstd/ints/type_traits/make_unsigned.hpp> // make_unsigned_t
 #include <test/constexpr_check.hpp>                // XSTD_CONSTEXPR_CHECK
 #include <boost/test/unit_test.hpp>                // BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_AUTO_TEST_CASE, BOOST_CHECK
 #include <concepts>                                // same_as

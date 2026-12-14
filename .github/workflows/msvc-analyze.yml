@@ -3,6 +3,8 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
+
 name: MSVC-Analyze
 
 permissions:
@@ -13,33 +15,25 @@ concurrency:
   cancel-in-progress: true
 
 on:
-  push:
-    branches: [ main ]
   pull_request:
     branches: [ main ]
+  # The canary dispatches this weekly on main, the run its README badge shows.
   workflow_dispatch:
 
 jobs:
-  # Whether this pull request can reach what the ladders build; see changes.yml.
+  # Whether this pull request changes anything a ladder builds.
   changes:
     uses: ./.github/workflows/changes.yml
 
-  # MSVC's /analyze, in the role Clang-Tidy fills on the other side. Its one
-  # input is not about the ladder, and the default underneath moved: v0.7.0 runs all three MSVC rungs
-  # rather than the qualification one alone, which is what Clang-Tidy has done
-  # since v0.6.0. The C++ Core Guidelines checkers stay off until there is a
-  # reason to turn them on.
+  # Every rung the shared workflow resolves.
   msvc_analyze_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/msvc-analyze.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+    uses: rhalbersma/cpp-ci/.github/workflows/msvc-analyze.yml@b99c14a995564a4261cf9b200309c3bbb67a17e6 # v0.19.1
     with:
-      # Boost.Test, which vcpkg.json keeps out of its default features so that
-      # consuming this library resolves no Boost at all.
       vcpkg_features: test
 
-  # The name branch protection requires: green when the ladder passed, or when
-  # the pull request changes nothing the ladder builds.
+  # The check branch protection requires: green when every leg passed, or when no leg was needed.
   all:
     name: msvc_analyze / all
     needs: [ changes, msvc_analyze_ladder ]
@@ -49,5 +43,5 @@ jobs:
       - name: Every leg succeeded, or none was needed
         env:
           BUILD: ${{ needs.changes.outputs.build }}
-          RESULT: ${{ needs.msvc_analyze_ladder.result }}
-        run: test "${BUILD}" = false || test "${RESULT}" = success
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: test "${BUILD}" = false || test -z "$(printf '%s\n' ${RESULTS} | grep -vx success)"

@@ -15,7 +15,7 @@
 #endif
 
 #ifdef XSTD_INTS_HAS_FAST_BMI2
-#include <immintrin.h> // _pdep_u64, _pext_u64
+#include <immintrin.h> // IWYU pragma: export; _pdep_u64, _pext_u64
 #endif
 
 #endif // XSTD_INTS_BIT_DETAIL_INTRINSIC_BMI2_HPP

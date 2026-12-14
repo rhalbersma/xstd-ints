@@ -211,7 +211,7 @@ Two rules make every header deletable on its own, and every folder too:
   only its neighbours do, as `bit/shl.hpp` builds on `bit/detail/shift.hpp`.
 - **A folder's own `detail/` is private to it.** What a second folder needs moves to the shared `detail/`.
 
-cpp-ci's layering action, in the Layering workflow and `tools/ci-local.sh layering`, checks all of it from the
+cpp-ci's layering check, in the Audit workflow and `tools/ci-local.sh audit`, checks all of it from the
 `#include` lines against [`tools/layering.toml`](tools/layering.toml), and fails on a folder that file does not
 classify, so a new folder says which kind it is before it lands. A public header keeps its path when its definition
 moves down: users include the front, and the front stays where it was.
@@ -281,7 +281,7 @@ Each step toward GitHub runs more:
 | Step | Run | Takes |
 | :-- | :-- | :-- |
 | While editing | the tests the change touches, on one compiler | seconds |
-| Before a commit | `tools/ci-local.sh --quick`: format, actionlint, layering, GCC 15, clang 22, clang-tidy 22 | about 10 min |
+| Before a commit | `tools/ci-local.sh --quick`: format, actionlint, audit, GCC 15, clang 22, clang-tidy 22 | about 10 min |
 | Before a push or a pull request | `tools/ci-local.sh`: every leg | an hour or more |
 | On the pull request | CI: all of it, on every platform | CI's queue |
 
@@ -306,9 +306,9 @@ change is meant to be comment-only, and that every marker still sits on the line
 ## Pull requests and CI
 
 A push to a pull request runs dozens of jobs, though each compiler ladder builds only its floor and ceiling rungs,
-in Debug; a merge into `main` runs the other workflows again but no compiler ladder, as the weekly canary runs the
-full matrix there. Pull requests whose CI runs side by side finish no sooner for it: each waits longer for its first
-result, and every merge makes the others' runs stale. CI is therefore a queue, one pull request long, across
+in Debug; a merge into `main` runs only Pages and Scorecard, as the weekly canary runs the full matrix there. Pull
+requests whose CI runs side by side finish no sooner for it: each waits longer for its first result, and every merge
+makes the others' runs stale. CI is therefore a queue, one pull request long, across
 xstd-ints, xstd-bits, xstd-misc and cpp-ci, which draw on one account's runners.
 
 - **One run in flight across the four repositories.** Before opening a pull request, or pushing to one, check that

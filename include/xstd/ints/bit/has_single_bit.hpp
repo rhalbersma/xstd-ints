@@ -6,7 +6,7 @@
 #ifndef XSTD_INTS_BIT_HAS_SINGLE_BIT_HPP
 #define XSTD_INTS_BIT_HAS_SINGLE_BIT_HPP
 
-#include <xstd/ints/bit/detail/block_range.hpp>         // block_digits, block_range, blocks_of, nothrow_blocks
+#include <xstd/ints/bit/detail/block_range.hpp>         // block_range, blocks_of, nothrow_blocks
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
 #include <bit>                                          // has_single_bit

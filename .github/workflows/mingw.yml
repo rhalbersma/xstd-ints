@@ -3,6 +3,8 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
+
 name: MinGW
 
 permissions:
@@ -15,32 +17,25 @@ concurrency:
 on:
   pull_request:
     branches: [ main ]
-  # canary.yml dispatches this weekly on main, the run its README badge shows.
+  # The canary dispatches this weekly on main, the run its README badge shows.
   workflow_dispatch:
 
 jobs:
-  # Whether this pull request can reach what the ladders build; see changes.yml.
+  # Whether this pull request changes anything a ladder builds.
   changes:
     uses: ./.github/workflows/changes.yml
 
-  # This library builds on every rung the shared workflow offers, which for
-  # MinGW is two -- it drops the development rung with a notice rather than
-  # failing, as it does for Apple Clang.
+  # Every rung the shared workflow resolves. A pull request builds only the floor and ceiling rungs, in Debug; the
+  # weekly canary builds every rung and build type on main.
   mingw_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/mingw.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+    uses: rhalbersma/cpp-ci/.github/workflows/mingw.yml@b99c14a995564a4261cf9b200309c3bbb67a17e6 # v0.19.1
     with:
-      # Boost.Test, which vcpkg.json keeps out of its default features so that
-      # consuming this library resolves no Boost at all.
-      vcpkg_features: test
-      # A pull request builds only the floor and ceiling rungs, in Debug. The
-      # all gate cannot see what was skipped, so the weekly canary covers it,
-      # building every rung and build type on main.
       reduce_on_pr: true
+      vcpkg_features: test
 
-  # The name branch protection requires: green when the ladder passed, or when
-  # the pull request changes nothing the ladder builds.
+  # The check branch protection requires: green when every leg passed, or when no leg was needed.
   all:
     name: mingw / all
     needs: [ changes, mingw_ladder ]
@@ -50,5 +45,5 @@ jobs:
       - name: Every leg succeeded, or none was needed
         env:
           BUILD: ${{ needs.changes.outputs.build }}
-          RESULT: ${{ needs.mingw_ladder.result }}
-        run: test "${BUILD}" = false || test "${RESULT}" = success
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: test "${BUILD}" = false || test -z "$(printf '%s\n' ${RESULTS} | grep -vx success)"

@@ -18,69 +18,69 @@ rewrite = [
     { regex = '(?<![\w:.])(bit_ceil|bit_floor|bit_width|byteswap|countl_one|countl_zero|countr_one|countr_zero|has_single_bit|make_signed|make_signed_t|make_unsigned|make_unsigned_t|numeric_limits|popcount|rotl|rotr)\b', to = 'xstd::\1' },
 ]
 
-# The tests assume Windows' LLP64 model and its 16-bit wchar_t; the legs run on Linux, whose LP64 model gives these.
+# The tests assume Windows' LLP64 model and its 16-bit wchar_t; under LP64, or a 32-bit wchar_t, these answers replace theirs.
 [[msvc-stl.assertion]]
 file = "tests/std/tests/Dev11_0272959_make_signed/test.compile.pass.cpp"
 sha256 = "683818b0f6be4e8e710d1c0e4ee7df5baa4edc6918d35097148273aaec61d5ba"
 line = "test<wchar_t, short, unsigned short>();"
-to = "test<wchar_t, int, unsigned int>();"
-departure = "the test assumes MSVC's 16-bit wchar_t; on Linux wchar_t has 32 bits, so int and unsigned int are its counterparts"
+to = "#if defined(__WCHAR_MAX__) && __WCHAR_MAX__ > 0xFFFF\n    test<wchar_t, int, unsigned int>();\n#else\n    test<wchar_t, short, unsigned short>();\n#endif"
+departure = "the test assumes MSVC's 16-bit wchar_t; where wchar_t has 32 bits, int and unsigned int are its counterparts, and the test's own expectation holds elsewhere"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/Dev11_0272959_make_signed/test.compile.pass.cpp"
 sha256 = "683818b0f6be4e8e710d1c0e4ee7df5baa4edc6918d35097148273aaec61d5ba"
 line = "test<e4, int, unsigned int>();"
-to = "test<e4, long, unsigned long>();"
-departure = "the test assumes Windows' 32-bit long; under LP64 an enum over long keeps long, the lowest-ranked type of its 64 bits"
+to = "#if defined(__LP64__)\n    test<e4, long, unsigned long>();\n#else\n    test<e4, int, unsigned int>();\n#endif"
+departure = "the test assumes Windows' 32-bit long; under LP64 an enum over long keeps long, the lowest-ranked type of its 64 bits, and the test's own expectation holds elsewhere"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/Dev11_0272959_make_signed/test.compile.pass.cpp"
 sha256 = "683818b0f6be4e8e710d1c0e4ee7df5baa4edc6918d35097148273aaec61d5ba"
 line = "test<e5, long long, unsigned long long>();"
-to = "test<e5, long, unsigned long>();"
-departure = "[meta.trans.sign] picks the lowest-ranked type of an enumeration's size, which under LP64 is long rather than long long"
+to = "#if defined(__LP64__)\n    test<e5, long, unsigned long>();\n#else\n    test<e5, long long, unsigned long long>();\n#endif"
+departure = "[meta.trans.sign] picks the lowest-ranked type of an enumeration's size, which under LP64 is long rather than long long, and the test's own expectation holds elsewhere"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/Dev11_0272959_make_signed/test.compile.pass.cpp"
 sha256 = "683818b0f6be4e8e710d1c0e4ee7df5baa4edc6918d35097148273aaec61d5ba"
 line = "test<e9, int, unsigned int>();"
-to = "test<e9, long, unsigned long>();"
-departure = "the test assumes Windows' 32-bit long; under LP64 an enum over unsigned long takes long and unsigned long"
+to = "#if defined(__LP64__)\n    test<e9, long, unsigned long>();\n#else\n    test<e9, int, unsigned int>();\n#endif"
+departure = "the test assumes Windows' 32-bit long; under LP64 an enum over unsigned long takes long and unsigned long, and the test's own expectation holds elsewhere"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/Dev11_0272959_make_signed/test.compile.pass.cpp"
 sha256 = "683818b0f6be4e8e710d1c0e4ee7df5baa4edc6918d35097148273aaec61d5ba"
 line = "test<e10, long long, unsigned long long>();"
-to = "test<e10, long, unsigned long>();"
-departure = "[meta.trans.sign] picks the lowest-ranked type of an enumeration's size, which under LP64 is long rather than long long"
+to = "#if defined(__LP64__)\n    test<e10, long, unsigned long>();\n#else\n    test<e10, long long, unsigned long long>();\n#endif"
+departure = "[meta.trans.sign] picks the lowest-ranked type of an enumeration's size, which under LP64 is long rather than long long, and the test's own expectation holds elsewhere"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/Dev11_0272959_make_signed/test.compile.pass.cpp"
 sha256 = "683818b0f6be4e8e710d1c0e4ee7df5baa4edc6918d35097148273aaec61d5ba"
 line = "test<e12, short, unsigned short>();"
-to = "test<e12, int, unsigned int>();"
-departure = "the test assumes MSVC's 16-bit wchar_t; on Linux an enum over wchar_t has 32 bits, so int and unsigned int are its counterparts"
+to = "#if defined(__WCHAR_MAX__) && __WCHAR_MAX__ > 0xFFFF\n    test<e12, int, unsigned int>();\n#else\n    test<e12, short, unsigned short>();\n#endif"
+departure = "the test assumes MSVC's 16-bit wchar_t; where wchar_t has 32 bits, an enum over it does too, so int and unsigned int are its counterparts, and the test's own expectation holds elsewhere"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/P1272R4_byteswap/test.cpp"
 sha256 = "4838289a14d7d52ae2667abab55f265e9fe7da8834a82f1d6aed795d204d6823"
 line = "assert(test_byteswap<wchar_t>(0xAC34, 0x34AC));"
-to = "assert(test_byteswap<wchar_t>(0x1234ABCD, 0xCDAB3412));"
-departure = "the test assumes MSVC's 16-bit wchar_t; on Linux wchar_t has 32 bits, so it swaps as int does"
+to = "#if defined(__WCHAR_MAX__) && __WCHAR_MAX__ > 0xFFFF\n    assert(test_byteswap<wchar_t>(0x1234ABCD, 0xCDAB3412));\n#else\n    assert(test_byteswap<wchar_t>(0xAC34, 0x34AC));\n#endif"
+departure = "the test assumes MSVC's 16-bit wchar_t; where wchar_t has 32 bits, it swaps as int does, and the test's own expectation holds elsewhere"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/P1272R4_byteswap/test.cpp"
 sha256 = "4838289a14d7d52ae2667abab55f265e9fe7da8834a82f1d6aed795d204d6823"
 line = "assert(test_byteswap<long>(0x1234ABCD, 0xCDAB3412));"
-to = "assert(test_byteswap<long>(0x1234567890ABCDEF, 0xEFCDAB9078563412));"
-departure = "the test assumes Windows' 32-bit long; under LP64 long has 64 bits, so it swaps as long long does"
+to = "#if defined(__LP64__)\n    assert(test_byteswap<long>(0x1234567890ABCDEF, 0xEFCDAB9078563412));\n#else\n    assert(test_byteswap<long>(0x1234ABCD, 0xCDAB3412));\n#endif"
+departure = "the test assumes Windows' 32-bit long; under LP64 long has 64 bits, so it swaps as long long does, and the test's own expectation holds elsewhere"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/P1272R4_byteswap/test.cpp"
 sha256 = "4838289a14d7d52ae2667abab55f265e9fe7da8834a82f1d6aed795d204d6823"
 line = "assert(test_byteswap<unsigned long>(0x1234ABCD, 0xCDAB3412));"
-to = "assert(test_byteswap<unsigned long>(0x1234567890ABCDEF, 0xEFCDAB9078563412));"
-departure = "the test assumes Windows' 32-bit long; under LP64 unsigned long has 64 bits, so it swaps as unsigned long long does"
+to = "#if defined(__LP64__)\n    assert(test_byteswap<unsigned long>(0x1234567890ABCDEF, 0xEFCDAB9078563412));\n#else\n    assert(test_byteswap<unsigned long>(0x1234ABCD, 0xCDAB3412));\n#endif"
+departure = "the test assumes Windows' 32-bit long; under LP64 unsigned long has 64 bits, so it swaps as unsigned long long does, and the test's own expectation holds elsewhere"
 
 [[msvc-stl.assertion]]
 file = "tests/std/tests/Dev11_0272959_make_signed/test.compile.pass.cpp"

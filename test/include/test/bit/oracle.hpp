@@ -10,7 +10,6 @@
 #include <xstd/ints/type_traits/is_signed.hpp>     // is_signed_v
 #include <xstd/ints/type_traits/make_unsigned.hpp> // make_unsigned_t
 #include <test/bit/shift_count.hpp>                // shift_count_t
-#include <cstddef>                                 // size_t
 #include <ranges>                                  // iota
 
 namespace test {

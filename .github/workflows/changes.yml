@@ -3,29 +3,27 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
-name: Changes
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
 
-permissions:
-  contents: read
+name: Changes
 
 on:
   workflow_call:
     outputs:
       build:
         description: >
-          'true' unless the event is a pull request whose every changed file is
-          one no compiler ladder builds, the README counting as one unless its
-          C++ examples changed; 'false' only then.
+          'true' unless the event is a pull request Dependabot opened, or one whose every changed file is one no
+          compiler ladder builds, the README counting as one unless its C++ examples changed; 'false' only then.
         value: ${{ jobs.changes.outputs.build }}
 
+permissions:
+  contents: read
+
 jobs:
-  # Whether a pull request can reach the library or its unit tests. Every other
-  # event builds: a push to main, the schedule, a manual run and the canary
-  # check the whole tree whatever changed.
   changes:
     runs-on: ubuntu-24.04
     outputs:
-      build: ${{ steps.diff.outputs.build }}
+      build: ${{ steps.changes.outputs.build }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: github.event_name == 'pull_request'
@@ -33,10 +31,10 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: Compare with the base
-        id: diff
+      - id: changes
         env:
           EVENT: ${{ github.event_name }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           set -euo pipefail
@@ -44,18 +42,14 @@ jobs:
             echo "build=true" >> "${GITHUB_OUTPUT}"
             exit 0
           fi
+          # Dependabot bumps no pin a ladder reads: a rendered stub's pins move with cpp-ci, through the manifest.
+          if [ "${AUTHOR}" = 'dependabot[bot]' ]; then
+            echo "build=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+          fi
           git diff --name-only "${BASE}" HEAD > "${RUNNER_TEMP}/changed"
-          cat "${RUNNER_TEMP}/changed"
-          # Paths no ladder compiles: prose, the README judged by its examples
-          # below, the suites with workflows of their own, the perft program,
-          # the tools those use, the site's configuration, and the workflows
-          # that are not ladders. The reference pages' examples build.
-          # Anything else, a new directory included, builds.
-          unbuilt='\.md$|^LICENSE_1_0\.txt$|^doc/|^benchmark/|^examples/perft/|^test/codegen/|^test/constant_time/|^test/exhaustive/|^test/fuzz/|^test/mutation/|^test/proofs/|^test/std-test-suite/|^tools/|^mkdocs\.yml$|^\.clang-format$|^\.git-blame-ignore-revs$'
-          unbuilt="${unbuilt}"'|^\.github/workflows/(actionlint|benchmark|canary|cflite_batch|cflite_pr|clang-format|codegen|codeql|compile-budget|constant-time|consumption|coverage|exhaustive|layering|mutation|pages|perft|proofs|scorecard|std-test-suite|upstream-watch)\.yml$'
-          # The README's C++ examples, fenced as the test suite's CMake finds
-          # them: a line ```cpp opens one and a line ``` closes it. Its prose
-          # builds nothing; an example added, removed or changed builds.
+          unbuilt='\.md$|^LICENSE_1_0\.txt$|^doc/|^tools/|^mkdocs\.yml$|^\.clang-format$|^\.git-blame-ignore-revs$|^\.github/cpp-ci\.toml$|^benchmark/|^examples/perft/|^test/codegen/|^test/constant_time/|^test/exhaustive/|^test/fuzz/|^test/mutation/|^test/proofs/'
+          unbuilt="${unbuilt}"'|^\.github/workflows/(actionlint|audit|benchmark|canary|cflite_batch|cflite_pr|claims|clang-format|codegen|codeql|compile-budget|constant-time|consumption|coverage|exhaustive|mutation|pages|perft|proofs|scorecard|std-test-suite-trunk|upstream-watch)\.yml$'
           examples() {
             git show "$1:README.md" 2> /dev/null \
               | awk '{ sub(/\r$/, "") } !in_example && /^```cpp$/ { in_example = 1; print; next } in_example && /^```$/ { in_example = 0 } in_example' \

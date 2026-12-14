@@ -3,7 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <cases.hpp>           // cases, inputs
+#include <cases.hpp>           // cases
 #include <valgrind/memcheck.h> // VALGRIND_MAKE_MEM_DEFINED, VALGRIND_MAKE_MEM_UNDEFINED
 #include <cstdint>             // uint64_t
 #include <cstdio>              // fprintf, printf

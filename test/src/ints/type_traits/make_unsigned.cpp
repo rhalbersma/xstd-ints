@@ -3,7 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <xstd/ints/type_traits/make_unsigned.hpp> // make_unsigned
+#include <xstd/ints/type_traits/make_unsigned.hpp> // make_unsigned_t
 #include <xstd/ints/concepts/unsigned_integer.hpp> // unsigned_integer
 #include <test/constexpr_check.hpp>                // XSTD_CONSTEXPR_CHECK
 #include <test/exact_width_types.hpp>              // exact-width integer types

@@ -3,6 +3,8 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
+# Rendered by cpp-ci from .github/cpp-ci.toml: edit that, and run cpp-ci's stubs.py --write, rather than this file.
+
 name: Clang
 
 permissions:
@@ -15,43 +17,37 @@ concurrency:
 on:
   pull_request:
     branches: [ main ]
-  # canary.yml dispatches this weekly on main, the run its README badge shows.
+  # The canary dispatches this weekly on main, the run its README badge shows.
   workflow_dispatch:
 
 jobs:
-  # Whether this pull request can reach what the ladders build; see changes.yml.
+  # Whether this pull request changes anything a ladder builds.
   changes:
     uses: ./.github/workflows/changes.yml
 
-  # This library builds on every rung, which is what the shared workflow
-  # defaults to.
+  # Every rung the shared workflow resolves. A pull request builds only the floor and ceiling rungs, in Debug; the
+  # weekly canary builds every rung and build type on main.
   clang_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/clang.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+    uses: rhalbersma/cpp-ci/.github/workflows/clang.yml@b99c14a995564a4261cf9b200309c3bbb67a17e6 # v0.19.1
     with:
-      # Boost.Test, which vcpkg.json keeps out of its default features so that
-      # consuming this library resolves no Boost at all.
-      vcpkg_features: test
-      # A pull request builds only the floor and ceiling rungs, in Debug. The
-      # all gate cannot see what was skipped, so the weekly canary covers it,
-      # building every rung and build type on main.
       reduce_on_pr: true
+      vcpkg_features: test
 
-  # The hardware kernels: x86-64-v3 makes PEXT and PDEP fast, which every leg
-  # above leaves to the portable kernels. One rung and one build type suffice,
-  # the instructions being the processor's rather than the compiler's.
+  # x86-64-v3 turns on BMI2, LZCNT, POPCNT and AVX2, which the baseline x86-64 of every leg above leaves out. One rung
+  # and one build type suffice, the instructions being the processor's rather than the compiler's.
   clang_bmi2:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/clang.yml@5ed8dcf8d578f90b858f245f5aedb9dece9cfa00 # v0.18.0
+    uses: rhalbersma/cpp-ci/.github/workflows/clang.yml@b99c14a995564a4261cf9b200309c3bbb67a17e6 # v0.19.1
     with:
       tiers: stable
       build_types: Release
       cxx_flags: -march=x86-64-v3
       vcpkg_features: test
 
-  # The name branch protection requires: green when every leg passed, or when the pull request changes nothing they build.
+  # The check branch protection requires: green when every leg passed, or when no leg was needed.
   all:
     name: clang / all
     needs: [ changes, clang_ladder, clang_bmi2 ]
