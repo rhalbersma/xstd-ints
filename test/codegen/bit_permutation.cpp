@@ -15,10 +15,10 @@
 extern "C" {
 
 // CHECK-LABEL: codegen_bit_compress:
-// PORTABLE-NOT: {{^\s+(pext|pdep)\s}}
-// FAST-BMI2-NOT: {{^\s+(j[a-z]+|call)\s}}
-// FAST-BMI2: {{^\s+pext\s}}
-// FAST-BMI2-NOT: {{^\s+(j[a-z]+|call)\s}}
+// PORTABLE-NOT: {{^[[:space:]]+(pext|pdep)[[:space:]]}}
+// FAST-BMI2-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
+// FAST-BMI2: {{^[[:space:]]+pext[[:space:]]}}
+// FAST-BMI2-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
 [[nodiscard]] auto codegen_bit_compress(std::uint64_t src, std::uint64_t mask)
         -> std::uint64_t
 {
@@ -26,10 +26,10 @@ extern "C" {
 }
 
 // CHECK-LABEL: codegen_bit_expand:
-// PORTABLE-NOT: {{^\s+(pext|pdep)\s}}
-// FAST-BMI2-NOT: {{^\s+(j[a-z]+|call)\s}}
-// FAST-BMI2: {{^\s+pdep\s}}
-// FAST-BMI2-NOT: {{^\s+(j[a-z]+|call)\s}}
+// PORTABLE-NOT: {{^[[:space:]]+(pext|pdep)[[:space:]]}}
+// FAST-BMI2-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
+// FAST-BMI2: {{^[[:space:]]+pdep[[:space:]]}}
+// FAST-BMI2-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
 [[nodiscard]] auto codegen_bit_expand(std::uint64_t src, std::uint64_t mask)
         -> std::uint64_t
 {
@@ -38,13 +38,13 @@ extern "C" {
 
 // TZCNT is BMI1's, so BMI2 alone leaves a zero test after the PDEP.
 // CHECK-LABEL: codegen_bit_select_one:
-// PORTABLE-NOT: {{^\s+(pext|pdep)\s}}
-// PDEP-SELECT: {{^\s+pdep\s}}
-// TZCNT-NOT: {{^\s+(j[a-z]+|call)\s}}
-// TZCNT: {{^\s+pdep\s}}
-// TZCNT-NEXT: {{^\s+tzcnt\s}}
-// TZCNT-NOT: {{^\s+(j[a-z]+|call)\s}}
-// TZCNT: {{^\s+ret}}
+// PORTABLE-NOT: {{^[[:space:]]+(pext|pdep)[[:space:]]}}
+// PDEP-SELECT: {{^[[:space:]]+pdep[[:space:]]}}
+// TZCNT-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
+// TZCNT: {{^[[:space:]]+pdep[[:space:]]}}
+// TZCNT-NEXT: {{^[[:space:]]+tzcnt[[:space:]]}}
+// TZCNT-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
+// TZCNT: {{^[[:space:]]+ret}}
 [[nodiscard]] auto codegen_bit_select_one(std::uint64_t x, int k)
         -> int
 {
@@ -53,13 +53,13 @@ extern "C" {
 
 // The zero form is the same deposit through the complement.
 // CHECK-LABEL: codegen_bit_select_zero:
-// PORTABLE-NOT: {{^\s+(pext|pdep)\s}}
-// PDEP-SELECT: {{^\s+pdep\s}}
-// TZCNT-NOT: {{^\s+(j[a-z]+|call)\s}}
-// TZCNT: {{^\s+pdep\s}}
-// TZCNT-NEXT: {{^\s+tzcnt\s}}
-// TZCNT-NOT: {{^\s+(j[a-z]+|call)\s}}
-// TZCNT: {{^\s+ret}}
+// PORTABLE-NOT: {{^[[:space:]]+(pext|pdep)[[:space:]]}}
+// PDEP-SELECT: {{^[[:space:]]+pdep[[:space:]]}}
+// TZCNT-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
+// TZCNT: {{^[[:space:]]+pdep[[:space:]]}}
+// TZCNT-NEXT: {{^[[:space:]]+tzcnt[[:space:]]}}
+// TZCNT-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
+// TZCNT: {{^[[:space:]]+ret}}
 [[nodiscard]] auto codegen_bit_select_zero(std::uint64_t x, int k)
         -> int
 {
@@ -67,13 +67,13 @@ extern "C" {
 }
 
 // CHECK-LABEL: codegen_bit_reverse:
-// GFNI-NOT: {{^\s+(j[a-z]+|call)\s}}
-// GFNI: {{^\s+v?gf2p8affineqb\s}}
-// GFNI: {{^\s+bswap\s}}
-// GFNI-NOT: {{^\s+(j[a-z]+|call)\s}}
-// A64-NOT: {{^\s+(b|bl|br|b\.[a-z]+|cbn?z|tbn?z)\s}}
-// A64: {{^\s+rbit\s}}
-// A64-NOT: {{^\s+(b|bl|br|b\.[a-z]+|cbn?z|tbn?z)\s}}
+// GFNI-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
+// GFNI: {{^[[:space:]]+v?gf2p8affineqb[[:space:]]}}
+// GFNI: {{^[[:space:]]+bswap[[:space:]]}}
+// GFNI-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
+// A64-NOT: {{^[[:space:]]+(b|bl|br|b\.[a-z]+|cbn?z|tbn?z)[[:space:]]}}
+// A64: {{^[[:space:]]+rbit[[:space:]]}}
+// A64-NOT: {{^[[:space:]]+(b|bl|br|b\.[a-z]+|cbn?z|tbn?z)[[:space:]]}}
 [[nodiscard]] auto codegen_bit_reverse(std::uint64_t x)
         -> std::uint64_t
 {
@@ -82,14 +82,14 @@ extern "C" {
 
 // Two blocks, each mirrored once and moved to the other's offset, with nothing left of the loop over them.
 // CHECK-LABEL: codegen_bit_reverse_128:
-// X86-STRAIGHT-NOT: {{^\s+(j[a-z]+|call)\s}}
-// GFNI: {{^\s+v?gf2p8affineqb\s}}
-// GFNI: {{^\s+v?gf2p8affineqb\s}}
-// X86-STRAIGHT-NOT: {{^\s+(j[a-z]+|call)\s}}
-// A64-NOT: {{^\s+(b|bl|br|b\.[a-z]+|cbn?z|tbn?z)\s}}
-// A64: {{^\s+rbit\s}}
-// A64: {{^\s+rbit\s}}
-// A64-NOT: {{^\s+(b|bl|br|b\.[a-z]+|cbn?z|tbn?z)\s}}
+// X86-STRAIGHT-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
+// GFNI: {{^[[:space:]]+v?gf2p8affineqb[[:space:]]}}
+// GFNI: {{^[[:space:]]+v?gf2p8affineqb[[:space:]]}}
+// X86-STRAIGHT-NOT: {{^[[:space:]]+(j[a-z]+|call)[[:space:]]}}
+// A64-NOT: {{^[[:space:]]+(b|bl|br|b\.[a-z]+|cbn?z|tbn?z)[[:space:]]}}
+// A64: {{^[[:space:]]+rbit[[:space:]]}}
+// A64: {{^[[:space:]]+rbit[[:space:]]}}
+// A64-NOT: {{^[[:space:]]+(b|bl|br|b\.[a-z]+|cbn?z|tbn?z)[[:space:]]}}
 [[nodiscard]] auto codegen_bit_reverse_128(xstd::uint128 x)
         -> xstd::uint128
 {
