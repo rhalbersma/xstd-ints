@@ -576,7 +576,7 @@ The names to tick under branch protection, exactly as GitHub reports them:
 | Check | Covers |
 | :--- | :--- |
 | `actionlint / actionlint` | workflow syntax |
-| `audit` | the stubs render from [`.github/cpp-ci.toml`](.github/cpp-ci.toml), include comments name what is used, `ranges::` is qualified, and the headers are layered against [`tools/layering.toml`](tools/layering.toml) |
+| `audit / audit` | the stubs render from [`.github/cpp-ci.toml`](.github/cpp-ci.toml), include comments name what is used, `ranges::` is qualified, and the headers are layered against [`tools/layering.toml`](tools/layering.toml) |
 | `android / all` | NDK r30 at API 35, 36 and 37 |
 | `apple_clang / all` | Xcode 16.4 and 26.6, Debug and Release |
 | `clang / all` | Clang 22, 23, 24-SVN with libstdc++ |
@@ -593,9 +593,9 @@ The names to tick under branch protection, exactly as GitHub reports them:
 | `mingw / all` | MinGW 15 and 16 |
 | `msvc / all` | cl on VS 2022, 2026 and 2026-Preview |
 | `msvc_analyze / all` | `/analyze` on the same three rungs |
+| `pages / site` | `mkdocs build --strict`: every page and anchor a link names exists |
 | `s390x / all` | GCC 15's s390x cross compiler under QEMU |
 | `sanitizers / all` | all fifteen sanitizer legs |
-| `site` | `mkdocs build --strict`: every page and anchor a link names exists |
 | `wasm32 / all` | Emscripten 6.0.12 under node |
 
 Each ladder ends in an `all` job that is red unless every one of its legs succeeded, and that gate is what
