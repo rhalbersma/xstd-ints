@@ -7,8 +7,7 @@
 #include <xstd/ints/cstdlib/div_floor.hpp> // div_floor
 #include <xstd/ints/format/div_result.hpp> // formatter<div_result>
 #include <cstdint>                         // int32_t, uint8_t
-#include <format>                          // format
-#include <iostream>                        // cout
+#include <print>                           // println
 
 auto main() -> int
 {
@@ -16,13 +15,13 @@ auto main() -> int
         auto const floored   = xstd::div_floor(std::int32_t{-7}, std::int32_t{2});
 
         // As a pair: in brackets, without them, or with a colon between.
-        std::cout << std::format("{}", truncated) << '\n';
-        std::cout << std::format("{:n}", truncated) << '\n';
-        std::cout << std::format("{:m}", floored) << '\n';
+        std::println("{}", truncated);
+        std::println("{:n}", truncated);
+        std::println("{:m}", floored);
 
         // Fill, alignment and width apply to the whole.
-        std::cout << std::format("[{:*^12}]", floored) << '\n';
+        std::println("[{:*^12}]", floored);
 
         // The members of a byte-sized type are written as numbers, not as characters.
-        std::cout << std::format("{}", xstd::div(std::uint8_t{200}, std::uint8_t{7})) << '\n';
+        std::println("{}", xstd::div(std::uint8_t{200}, std::uint8_t{7}));
 }

@@ -5,14 +5,13 @@
 
 #include <xstd/ints/bit/bit_isolate_lowest_one.hpp> // bit_isolate_lowest_one
 #include <array>                                    // array
-#include <bitset>                                   // bitset
 #include <cstdint>                                  // uint64_t, uint8_t
-#include <iostream>                                 // cout
+#include <print>                                    // println
 
 auto main() -> int
 {
         constexpr auto x = std::uint8_t{0b1010'0110};
-        std::cout << std::bitset<8>(x) << " -> " << std::bitset<8>(xstd::bit_isolate_lowest_one(x)) << '\n';
+        std::println("{:08b} -> {:08b}", x, xstd::bit_isolate_lowest_one(x));
 
         // Zero has no lowest one, and stays zero.
         static_assert(xstd::bit_isolate_lowest_one(std::uint8_t{0}) == 0);
@@ -20,5 +19,5 @@ auto main() -> int
         // In place over two blocks: only the lowest one of the wide value survives.
         auto blocks = std::array<std::uint64_t, 2>{0, 0b1100};
         xstd::bit_isolate_lowest_one(blocks, blocks);
-        std::cout << "blocks: " << blocks[0] << ", " << blocks[1] << '\n';
+        std::println("blocks: {}, {}", blocks[0], blocks[1]);
 }

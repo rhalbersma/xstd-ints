@@ -10,17 +10,13 @@
 #include <xstd/ints/cstdint/int128.hpp>     // XSTD_HAS_INT128, uint128
 #include <array>                            // array
 #include <cstdint>                          // uint32_t
-#include <iomanip>                          // setw
-#include <iostream>                         // cout
+#include <print>                            // println
 
 auto main() -> int
 {
-        std::cout << "  x  single  floor  ceil  width\n";
+        std::println("  x  single  floor  ceil  width");
         for (auto const x : std::array<std::uint32_t, 6>{0, 1, 5, 8, 12, 100}) {
-                // A string pads to the width on every standard library, where boolalpha output does not.
-                std::cout << std::setw(3) << x << std::setw(8) << (xstd::has_single_bit(x) ? "true" : "false");
-                std::cout << std::setw(7) << xstd::bit_floor(x) << std::setw(6) << xstd::bit_ceil(x);
-                std::cout << std::setw(7) << xstd::bit_width(x) << '\n';
+                std::println("{:3}{:>8}{:7}{:6}{:7}", x, xstd::has_single_bit(x), xstd::bit_floor(x), xstd::bit_ceil(x), xstd::bit_width(x));
         }
 
 #ifdef XSTD_HAS_INT128

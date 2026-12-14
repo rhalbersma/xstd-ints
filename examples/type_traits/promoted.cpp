@@ -9,7 +9,7 @@
 #include <concepts>                           // integral, same_as
 #include <cstddef>                            // byte, size_t
 #include <cstdint>                            // int16_t, uint8_t, uint16_t, uint64_t
-#include <iostream>                           // cout
+#include <print>                              // println
 
 static_assert(std::same_as<xstd::promoted_t<std::uint8_t>, int>);
 static_assert(std::same_as<xstd::promoted_t<std::int16_t const>, int>);
@@ -37,9 +37,9 @@ auto main() -> int
 {
         constexpr auto narrow = std::uint8_t{0x0F};
         static_assert(std::same_as<decltype(~narrow), xstd::promoted_t<std::uint8_t>>);
-        std::cout << ~narrow << '\n';
-        std::cout << static_cast<int>(static_cast<std::uint8_t>(~narrow)) << '\n';
+        std::println("{}", ~narrow);
+        std::println("{}", static_cast<std::uint8_t>(~narrow));
 
-        std::cout << total(std::array<std::uint8_t, 3>{200, 100, 50}) << '\n';
-        std::cout << total(std::array<std::uint16_t, 2>{60'000, 50'000}) << '\n';
+        std::println("{}", total(std::array<std::uint8_t, 3>{200, 100, 50}));
+        std::println("{}", total(std::array<std::uint16_t, 2>{60'000, 50'000}));
 }

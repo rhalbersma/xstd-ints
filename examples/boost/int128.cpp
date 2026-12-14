@@ -18,7 +18,7 @@
 #include <xstd/ints/type_traits/make_unsigned.hpp> // make_unsigned_t
 #include <array>                                   // array
 #include <concepts>                                // same_as
-#include <iostream>                                // boolalpha, cout
+#include <print>                                   // println
 #include <string>                                  // string
 
 using boost::int128::int128;
@@ -46,12 +46,11 @@ auto main() -> int
 {
         auto const power    = uint128{1} << 100U;
         auto const negative = -static_cast<int128>(power);
-        std::cout << std::boolalpha;
-        std::cout << "2^100:                 " << as_text(power) << '\n';
-        std::cout << "2^100 in base 16:      " << as_text(power, 16) << '\n';
-        std::cout << "has_single_bit(2^100): " << xstd::has_single_bit(power) << '\n';
-        std::cout << "bit_width(2^100):      " << xstd::bit_width(power) << '\n';
-        std::cout << "countl_zero(2^100):    " << xstd::countl_zero(power) << '\n';
-        std::cout << "sign(-2^100):          " << xstd::sign(negative) << '\n';
-        std::cout << "abs(-2^100):           " << as_text(xstd::abs(negative)) << '\n';
+        std::println("2^100:                 {}", as_text(power));
+        std::println("2^100 in base 16:      {}", as_text(power, 16));
+        std::println("has_single_bit(2^100): {}", xstd::has_single_bit(power));
+        std::println("bit_width(2^100):      {}", xstd::bit_width(power));
+        std::println("countl_zero(2^100):    {}", xstd::countl_zero(power));
+        std::println("sign(-2^100):          {}", xstd::sign(negative));
+        std::println("abs(-2^100):           {}", as_text(xstd::abs(negative)));
 }

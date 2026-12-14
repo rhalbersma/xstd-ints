@@ -8,7 +8,7 @@
 #include <array>                              // array
 #include <cstddef>                            // byte
 #include <cstdint>                            // int64_t, uint8_t, uint32_t, uint64_t
-#include <iostream>                           // cout
+#include <print>                              // println
 #include <ranges>                             // empty
 #include <span>                               // span
 #include <vector>                             // vector
@@ -36,7 +36,7 @@ template<xstd::block_range R>
 
 auto main() -> int
 {
-        std::cout << density(std::array<std::uint64_t, 2>{~std::uint64_t{0}, 0}) << '\n';
-        std::cout << density(std::vector<std::uint8_t>{0x0F, 0x01, 0x00, 0x80}) << '\n';
-        std::cout << density(std::vector<std::uint32_t>{}) << '\n';
+        std::println("{}", density(std::array<std::uint64_t, 2>{~std::uint64_t{0}, 0}));
+        std::println("{}", density(std::vector<std::uint8_t>{0x0F, 0x01, 0x00, 0x80}));
+        std::println("{}", density(std::vector<std::uint32_t>{}));
 }

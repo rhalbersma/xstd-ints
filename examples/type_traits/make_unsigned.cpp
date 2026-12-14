@@ -8,8 +8,8 @@
 #include <xstd/ints/type_traits/make_unsigned.hpp> // make_unsigned_t
 #include <concepts>                                // same_as
 #include <cstdint>                                 // int8_t, int32_t, int64_t, uint8_t, uint32_t
-#include <iostream>                                // cout
 #include <limits>                                  // numeric_limits
+#include <print>                                   // println
 
 static_assert(std::same_as<xstd::make_unsigned_t<std::int32_t>, std::uint32_t>);
 static_assert(std::same_as<xstd::make_unsigned_t<std::int8_t const volatile>, std::uint8_t const volatile>);
@@ -37,7 +37,7 @@ template<xstd::signed_integer T>
 
 auto main() -> int
 {
-        std::cout << static_cast<unsigned>(magnitude(std::numeric_limits<std::int8_t>::min())) << '\n';
-        std::cout << magnitude(std::numeric_limits<std::int32_t>::min()) << '\n';
-        std::cout << magnitude(std::int64_t{-5}) << '\n';
+        std::println("{}", magnitude(std::numeric_limits<std::int8_t>::min()));
+        std::println("{}", magnitude(std::numeric_limits<std::int32_t>::min()));
+        std::println("{}", magnitude(std::int64_t{-5}));
 }

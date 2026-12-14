@@ -7,7 +7,7 @@
 #include <xstd/ints/cstdlib/unsigned_abs.hpp>  // unsigned_abs
 #include <xstd/ints/limits/numeric_limits.hpp> // numeric_limits
 #include <cstdint>                             // int8_t, int32_t, uint8_t, uint32_t
-#include <iostream>                            // cout
+#include <print>                               // println
 #include <type_traits>                         // is_same_v
 
 // The result is the unsigned counterpart of a signed type, and the type itself where it is unsigned.
@@ -25,7 +25,7 @@ auto main() -> int
 {
         // Total over the minimum, whose negation int32_t cannot hold and where abs has a precondition.
         constexpr auto int32_min = xstd::numeric_limits<std::int32_t>::min();
-        std::cout << "unsigned_abs(int32_min)    = " << xstd::unsigned_abs(int32_min) << '\n';
-        std::cout << "unsigned_abs(-7)           = " << xstd::unsigned_abs(std::int32_t{-7}) << '\n';
-        std::cout << "unsigned_abs(int8_t{-128}) = " << static_cast<unsigned>(xstd::unsigned_abs(std::int8_t{-128})) << '\n';
+        std::println("unsigned_abs(int32_min)    = {}", xstd::unsigned_abs(int32_min));
+        std::println("unsigned_abs(-7)           = {}", xstd::unsigned_abs(std::int32_t{-7}));
+        std::println("unsigned_abs(int8_t{{-128}}) = {}", xstd::unsigned_abs(std::int8_t{-128}));
 }

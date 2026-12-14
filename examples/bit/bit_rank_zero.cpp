@@ -5,17 +5,16 @@
 
 #include <xstd/ints/bit/bit_rank_zero.hpp>   // bit_rank_zero
 #include <xstd/ints/bit/bit_select_zero.hpp> // bit_select_zero
-#include <bitset>                            // bitset
 #include <cstdint>                           // uint8_t
-#include <iostream>                          // cout
+#include <print>                             // println
 #include <ranges>                            // iota
 
 auto main() -> int
 {
         constexpr auto x = std::uint8_t{0b1010'0110};
-        std::cout << "zeros of " << std::bitset<8>(x) << '\n';
+        std::println("zeros of {:08b}", x);
         for (auto const i : std::views::iota(0, 9)) {
-                std::cout << "below bit " << i << ": " << xstd::bit_rank_zero(x, i) << '\n';
+                std::println("below bit {}: {}", i, xstd::bit_rank_zero(x, i));
         }
 
         // Rank undoes select for the zeros as for the ones.

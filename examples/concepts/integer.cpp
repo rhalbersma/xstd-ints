@@ -7,8 +7,8 @@
 #include <xstd/ints/cstdint/int128.hpp>            // int128, uint128, XSTD_HAS_INT128
 #include <xstd/ints/type_traits/make_unsigned.hpp> // make_unsigned_t
 #include <cstdint>                                 // int8_t, int32_t, uint8_t, uint64_t
-#include <iostream>                                // cout
 #include <limits>                                  // numeric_limits
+#include <print>                                   // println
 
 static_assert(xstd::integer<signed char>);
 static_assert(xstd::integer<std::uint8_t const>);
@@ -37,7 +37,7 @@ auto main() -> int
 {
         using i8  = std::numeric_limits<std::int8_t>;
         using i32 = std::numeric_limits<std::int32_t>;
-        std::cout << static_cast<unsigned>(abs_diff(i8::min(), i8::max())) << '\n';
-        std::cout << abs_diff(i32::max(), i32::min()) << '\n';
-        std::cout << abs_diff(std::uint64_t{7}, std::uint64_t{19}) << '\n';
+        std::println("{}", abs_diff(i8::min(), i8::max()));
+        std::println("{}", abs_diff(i32::max(), i32::min()));
+        std::println("{}", abs_diff(std::uint64_t{7}, std::uint64_t{19}));
 }

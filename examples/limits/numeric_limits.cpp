@@ -6,7 +6,7 @@
 #include <xstd/ints/cstdint/bit_int.hpp>       // bit_int, bit_uint, XSTD_HAS_BIT_INT
 #include <xstd/ints/limits/numeric_limits.hpp> // numeric_limits
 #include <cstdint>                             // int32_t, uint8_t
-#include <iostream>                            // cout
+#include <print>                               // println
 
 // A type without limits has no members to name, so asking is a substitution failure rather than a hard error.
 template<class T>
@@ -30,7 +30,7 @@ auto show(char const* name)
         -> void
 {
         using limits = xstd::numeric_limits<T>;
-        std::cout << name << ": digits " << limits::digits << ", digits10 " << limits::digits10 << ", min " << +limits::min() << ", max " << +limits::max() << '\n';
+        std::println("{}: digits {}, digits10 {}, min {}, max {}", name, limits::digits, limits::digits10, limits::min(), limits::max());
 }
 
 auto main() -> int

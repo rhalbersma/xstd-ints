@@ -6,8 +6,7 @@
 #include <xstd/ints/cstdint/int128.hpp> // int128, XSTD_HAS_INT128
 #include <xstd/ints/cstdlib/div.hpp>    // div, div_result
 #include <cstdint>                      // int8_t, int32_t
-#include <iomanip>                      // setw
-#include <iostream>                     // cout
+#include <print>                        // println
 #include <type_traits>                  // is_same_v
 
 // The result keeps the operands' own width, where std::div would promote an int8_t to int.
@@ -23,7 +22,7 @@ auto show(std::int32_t numer, std::int32_t denom)
         -> void
 {
         auto const [quotient, remainder] = xstd::div(numer, denom);
-        std::cout << std::setw(2) << numer << " / " << std::setw(2) << denom << " = " << std::setw(2) << quotient << " remainder " << std::setw(2) << remainder << '\n';
+        std::println("{:2} / {:2} = {:2} remainder {:2}", numer, denom, quotient, remainder);
 }
 
 } // namespace

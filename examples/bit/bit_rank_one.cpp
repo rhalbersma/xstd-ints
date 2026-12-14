@@ -7,17 +7,16 @@
 #include <xstd/ints/bit/bit_select_one.hpp> // bit_select_one
 #include <xstd/ints/bit/popcount.hpp>       // popcount
 #include <xstd/ints/cstdint/int128.hpp>     // XSTD_HAS_INT128, uint128
-#include <bitset>                           // bitset
 #include <cstdint>                          // uint8_t
-#include <iostream>                         // cout
+#include <print>                            // println
 #include <ranges>                           // iota
 
 auto main() -> int
 {
         constexpr auto x = std::uint8_t{0b1010'0110};
-        std::cout << "ones of " << std::bitset<8>(x) << '\n';
+        std::println("ones of {:08b}", x);
         for (auto const i : std::views::iota(0, 9)) {
-                std::cout << "below bit " << i << ": " << xstd::bit_rank_one(x, i) << '\n';
+                std::println("below bit {}: {}", i, xstd::bit_rank_one(x, i));
         }
 
         // The whole width counts every one, and rank undoes select.

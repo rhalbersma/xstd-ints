@@ -7,7 +7,7 @@
 #include <xstd/ints/concepts/signed_integer.hpp> // signed_integer
 #include <xstd/ints/cstdint/int128.hpp>          // int128, uint128, XSTD_HAS_INT128
 #include <cstdint>                               // int8_t, int32_t, int64_t, uint8_t, uint32_t
-#include <iostream>                              // boolalpha, cout
+#include <print>                                 // println
 
 static_assert(xstd::signed_integer<std::int8_t>);
 static_assert(xstd::signed_integer<std::int32_t const>);
@@ -37,8 +37,7 @@ template<xstd::signed_integer T>
 
 auto main() -> int
 {
-        std::cout << std::boolalpha;
-        std::cout << is_negative(std::int8_t{-1}) << '\n';
-        std::cout << is_negative(std::int64_t{42}) << '\n';
-        std::cout << is_negative(std::uint8_t{255}) << '\n';
+        std::println("{}", is_negative(std::int8_t{-1}));
+        std::println("{}", is_negative(std::int64_t{42}));
+        std::println("{}", is_negative(std::uint8_t{255}));
 }

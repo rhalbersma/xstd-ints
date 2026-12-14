@@ -16,7 +16,7 @@
 #include <xstd/ints/type_traits/make_unsigned.hpp> // make_unsigned_t
 #include <array>                                   // array
 #include <concepts>                                // same_as
-#include <iostream>                                // cout
+#include <print>                                   // println
 #include <string>                                  // string
 
 static_assert(std::same_as<xstd::make_unsigned_t<absl::int128>, absl::uint128>);
@@ -40,13 +40,13 @@ auto main() -> int
 {
         auto const max = xstd::numeric_limits<absl::uint128>::max();
         auto const min = xstd::numeric_limits<absl::int128>::min();
-        std::cout << "uint128 max:        " << as_text(max) << '\n';
-        std::cout << "popcount(max):      " << xstd::popcount(max) << '\n';
-        std::cout << "int128 min:         " << as_text(min) << '\n';
-        std::cout << "unsigned_abs(min):  " << as_text(xstd::unsigned_abs(min)) << '\n';
+        std::println("uint128 max:        {}", as_text(max));
+        std::println("popcount(max):      {}", xstd::popcount(max));
+        std::println("int128 min:         {}", as_text(min));
+        std::println("unsigned_abs(min):  {}", as_text(xstd::unsigned_abs(min)));
 
         auto const [floor_q, floor_r]   = xstd::div_floor(absl::int128{-7}, absl::int128{2});
         auto const [euclid_q, euclid_r] = xstd::div_euclid(absl::int128{-7}, absl::int128{-2});
-        std::cout << "div_floor(-7, 2):   " << as_text(floor_q) << " remainder " << as_text(floor_r) << '\n';
-        std::cout << "div_euclid(-7, -2): " << as_text(euclid_q) << " remainder " << as_text(euclid_r) << '\n';
+        std::println("div_floor(-7, 2):   {} remainder {}", as_text(floor_q), as_text(floor_r));
+        std::println("div_euclid(-7, -2): {} remainder {}", as_text(euclid_q), as_text(euclid_r));
 }

@@ -9,7 +9,7 @@
 #include <concepts>                      // same_as
 #include <cstddef>                       // byte
 #include <cstdint>                       // uint8_t, uint32_t
-#include <iostream>                      // cout
+#include <print>                         // println
 
 static_assert(xstd::align_up(13UZ, 8) == 16);
 static_assert(xstd::align_up(16UZ, 8) == 16);
@@ -28,13 +28,13 @@ auto main() -> int
         auto offset = std::uint32_t{0};
         for (auto const [size, alignment] : std::array<std::array<std::uint32_t, 2>, 3>{{{1, 1}, {8, 8}, {2, 2}}}) {
                 offset = xstd::align_up(offset, alignment);
-                std::cout << "field at " << offset << '\n';
+                std::println("field at {}", offset);
                 offset += size;
         }
-        std::cout << "size " << xstd::align_up(offset, 8) << '\n';
+        std::println("size {}", xstd::align_up(offset, 8));
 
         alignas(64) auto buffer = std::array<std::byte, 128>{};
         auto* const first       = buffer.data();
-        std::cout << "first + 1 rounds up to first + " << xstd::align_up(first + 1, 16) - first << '\n';
-        std::cout << "first + 32 stays at first + " << xstd::align_up(first + 32, 16) - first << '\n';
+        std::println("first + 1 rounds up to first + {}", xstd::align_up(first + 1, 16) - first);
+        std::println("first + 32 stays at first + {}", xstd::align_up(first + 32, 16) - first);
 }
