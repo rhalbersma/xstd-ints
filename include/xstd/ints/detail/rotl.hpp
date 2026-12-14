@@ -9,15 +9,15 @@
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/numeric_limits.hpp>          // numeric_limits
 #include <xstd/ints/detail/shift_count.hpp>             // shift_count_t
+#include <xstd/ints/detail/std_rotates.hpp>             // std_rotates_left
 #include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
 #include <bit>                                          // rotl
 
 // [bit.rotate]'s rotl over every unsigned integer xstd knows.
 namespace xstd {
 
-// Constrained on the call, so constraint and body cannot drift: std::unsigned_integral admits what <bit> refuses.
 template<class T>
-        requires requires (T x, int s) { std::rotl(x, s); }
+        requires ints::detail::std_rotates_left<T>
 [[nodiscard]] constexpr auto rotl(T x, int s) noexcept
         -> T
 {
@@ -26,7 +26,7 @@ template<class T>
 
 // [bit.rotate]'s count taken modulo the width, a negative one turning the other way.
 template<unsigned_integer T>
-        requires (not requires (T x, int s) { std::rotl(x, s); })
+        requires (not ints::detail::std_rotates_left<T>)
 [[nodiscard]] constexpr auto rotl(T x, int s) noexcept(nothrow_const_operators<T>)
         -> T
 {
