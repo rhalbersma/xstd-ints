@@ -6,10 +6,8 @@
 #include <xstd/ints/bit/bit_expand.hpp> // bit_expand
 #include <xstd/ints/bit/bit_repeat.hpp> // bit_repeat
 #include <xstd/ints/cstdint/int128.hpp> // XSTD_HAS_INT128, uint128
-#include <bitset>                       // bitset
 #include <cstdint>                      // uint16_t, uint32_t
-#include <iomanip>                      // setw
-#include <iostream>                     // cout
+#include <print>                        // print, println
 
 // The Z-order index of a point: the bits of x and y interleaved, x on the odd positions and y on the even ones.
 [[nodiscard]] constexpr auto morton(std::uint32_t x, std::uint32_t y)
@@ -24,14 +22,14 @@ auto main() -> int
 {
         // The low bits of the source, deposited in their order on the positions of the mask's ones.
         constexpr auto green_mask = std::uint16_t{0b00000'111111'00000};
-        std::cout << "green " << std::bitset<16>(xstd::bit_expand(std::uint16_t{0b101011}, green_mask)) << '\n';
+        std::println("green {:016b}", xstd::bit_expand(std::uint16_t{0b101011}, green_mask));
 
         // The Z-order indices of a four-by-four grid, a row for each y.
         for (auto y = 0U; y < 4U; ++y) {
                 for (auto x = 0U; x < 4U; ++x) {
-                        std::cout << std::setw(3) << morton(x, y);
+                        std::print("{:3}", morton(x, y));
                 }
-                std::cout << '\n';
+                std::print("\n");
         }
 
         static_assert(xstd::bit_expand(std::uint16_t{0b1011}, std::uint16_t{0b0101}) == 0b0101);

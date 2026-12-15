@@ -9,8 +9,7 @@
 #include <xstd/ints/limits/numeric_limits.hpp> // numeric_limits
 #include <array>                               // array
 #include <cstdint>                             // int8_t, int32_t, uint64_t
-#include <ios>                                 // boolalpha
-#include <iostream>                            // cout
+#include <print>                               // println
 #include <string>                              // string
 #include <system_error>                        // errc
 
@@ -36,13 +35,13 @@ static_assert(to_digits(xstd::numeric_limits<xstd::uint128>::max(), 16) == "ffff
 
 auto main() -> int
 {
-        std::cout << to_digits(std::int32_t{-255}) << '\n';
-        std::cout << to_digits(std::int32_t{-255}, 16) << '\n';
-        std::cout << to_digits(std::int32_t{-255}, 2) << '\n';
-        std::cout << to_digits(xstd::numeric_limits<std::uint64_t>::max(), 36) << '\n';
+        std::println("{}", to_digits(std::int32_t{-255}));
+        std::println("{}", to_digits(std::int32_t{-255}, 16));
+        std::println("{}", to_digits(std::int32_t{-255}, 2));
+        std::println("{}", to_digits(xstd::numeric_limits<std::uint64_t>::max(), 36));
 
         // A buffer too short for the digits reports it, rather than writing past its end.
         auto small        = std::array<char, 3>{};
         auto const result = xstd::to_chars(small.data(), small.data() + small.size(), std::int32_t{1000});
-        std::cout << std::boolalpha << (result.ec == std::errc::value_too_large) << '\n';
+        std::println("{}", result.ec == std::errc::value_too_large);
 }

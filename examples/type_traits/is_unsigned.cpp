@@ -8,8 +8,8 @@
 #include <xstd/ints/type_traits/is_unsigned.hpp>   // is_unsigned, is_unsigned_v
 #include <xstd/ints/type_traits/make_unsigned.hpp> // make_unsigned_t
 #include <cstdint>                                 // int8_t, int32_t, uint8_t, uint32_t
-#include <iostream>                                // cout
 #include <limits>                                  // numeric_limits
+#include <print>                                   // println
 #include <type_traits>                             // is_unsigned_v
 
 static_assert(xstd::is_unsigned_v<int> == std::is_unsigned_v<int>);
@@ -39,7 +39,7 @@ template<xstd::integer T>
 
 auto main() -> int
 {
-        std::cout << static_cast<int>(wrapping_add(std::uint8_t{200}, std::uint8_t{100})) << '\n';
-        std::cout << static_cast<int>(wrapping_add(std::int8_t{100}, std::int8_t{100})) << '\n';
-        std::cout << wrapping_add(std::numeric_limits<std::int32_t>::max(), std::int32_t{1}) << '\n';
+        std::println("{}", wrapping_add(std::uint8_t{200}, std::uint8_t{100}));
+        std::println("{}", wrapping_add(std::int8_t{100}, std::int8_t{100}));
+        std::println("{}", wrapping_add(std::numeric_limits<std::int32_t>::max(), std::int32_t{1}));
 }

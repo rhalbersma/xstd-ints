@@ -9,8 +9,7 @@
 #include <xstd/ints/limits/numeric_limits.hpp> // numeric_limits
 #include <cstdint>                             // int32_t, uint32_t
 #include <initializer_list>                    // IWYU pragma: keep; initializer_list
-#include <iomanip>                             // setw
-#include <iostream>                            // cout
+#include <print>                               // println
 
 // The quotient is one more than the floored one wherever that leaves a remainder.
 static_assert(xstd::div_ceil(-7, 2).quotient == xstd::div_floor(-7, 2).quotient + 1);
@@ -29,7 +28,7 @@ auto show(std::int32_t numer, std::int32_t denom)
         -> void
 {
         auto const [quotient, remainder] = xstd::div_ceil(numer, denom);
-        std::cout << std::setw(2) << numer << " / " << std::setw(2) << denom << " = " << std::setw(2) << quotient << " remainder " << std::setw(2) << remainder << '\n';
+        std::println("{:2} / {:2} = {:2} remainder {:2}", numer, denom, quotient, remainder);
 }
 
 } // namespace
@@ -45,6 +44,6 @@ auto main() -> int
         // The pages needed to show every item, ten to a page.
         constexpr auto per_page = std::int32_t{10};
         for (auto const items : {std::int32_t{0}, std::int32_t{20}, std::int32_t{23}}) {
-                std::cout << std::setw(2) << items << " items fill " << xstd::div_ceil(items, per_page).quotient << " pages\n";
+                std::println("{:2} items fill {} pages", items, xstd::div_ceil(items, per_page).quotient);
         }
 }

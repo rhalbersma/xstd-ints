@@ -7,16 +7,14 @@
 #include <xstd/ints/cstdint/bit_int.hpp> // XSTD_HAS_BIT_INT, bit_uint
 #include <xstd/ints/cstdint/int128.hpp>  // XSTD_HAS_INT128, uint128
 #include <cstdint>                       // int16_t, int32_t, uint16_t, uint32_t, uint64_t
-#include <iomanip>                       // hex, setfill, setw
-#include <iostream>                      // cout
+#include <print>                         // println
 
 auto main() -> int
 {
         constexpr auto word = std::uint32_t{0x1234'5678};
         constexpr auto wide = std::uint64_t{0x0102'0304'0506'0708};
-        std::cout << std::hex << std::setfill('0');
-        std::cout << std::setw(8) << word << " -> " << std::setw(8) << xstd::byteswap(word) << '\n';
-        std::cout << std::setw(16) << wide << " -> " << std::setw(16) << xstd::byteswap(wide) << '\n';
+        std::println("{:08x} -> {:08x}", word, xstd::byteswap(word));
+        std::println("{:016x} -> {:016x}", wide, xstd::byteswap(wide));
 
         static_assert(xstd::byteswap(std::uint16_t{0xabcd}) == 0xcdab);
         static_assert(xstd::byteswap(std::int16_t{0x0080}) == std::int16_t{-0x8000});

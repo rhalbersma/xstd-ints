@@ -7,17 +7,16 @@
 #include <xstd/ints/bit/countr_one.hpp>      // countr_one
 #include <xstd/ints/bit/popcount.hpp>        // popcount
 #include <xstd/ints/cstdint/int128.hpp>      // XSTD_HAS_INT128, uint128
-#include <bitset>                            // bitset
 #include <cstdint>                           // uint8_t
-#include <iostream>                          // cout
+#include <print>                             // println
 #include <ranges>                            // iota
 
 auto main() -> int
 {
         constexpr auto x = std::uint8_t{0b1010'0110};
-        std::cout << "zeros of " << std::bitset<8>(x) << '\n';
+        std::println("zeros of {:08b}", x);
         for (auto const k : std::views::iota(0, 8 - xstd::popcount(x))) {
-                std::cout << "rank " << k << " at bit " << xstd::bit_select_zero(x, k) << '\n';
+                std::println("rank {} at bit {}", k, xstd::bit_select_zero(x, k));
         }
 
         static_assert(xstd::bit_select_zero(x, 0) == xstd::countr_one(x));

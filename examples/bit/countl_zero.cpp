@@ -10,19 +10,14 @@
 #include <xstd/ints/bit/popcount.hpp>    // popcount
 #include <xstd/ints/cstdint/int128.hpp>  // XSTD_HAS_INT128, uint128
 #include <array>                         // array
-#include <bitset>                        // bitset
 #include <cstdint>                       // uint8_t
-#include <iomanip>                       // setw
-#include <iostream>                      // cout
+#include <print>                         // println
 
 auto main() -> int
 {
-        std::cout << "x         clz clo ctz cto pop\n";
+        std::println("x         clz clo ctz cto pop");
         for (auto const x : std::array<std::uint8_t, 4>{0b0000'0000, 0b0001'1100, 0b1110'0011, 0b1111'1111}) {
-                std::cout << std::bitset<8>(x);
-                std::cout << std::setw(5) << xstd::countl_zero(x) << std::setw(4) << xstd::countl_one(x);
-                std::cout << std::setw(4) << xstd::countr_zero(x) << std::setw(4) << xstd::countr_one(x);
-                std::cout << std::setw(4) << xstd::popcount(x) << '\n';
+                std::println("{:08b}{:5}{:4}{:4}{:4}{:4}", x, xstd::countl_zero(x), xstd::countl_one(x), xstd::countr_zero(x), xstd::countr_one(x), xstd::popcount(x));
         }
 
 #ifdef XSTD_HAS_INT128

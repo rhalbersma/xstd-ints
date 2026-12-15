@@ -8,8 +8,7 @@
 #include <xstd/ints/limits/numeric_limits.hpp> // numeric_limits
 #include <cstdint>                             // int8_t, int32_t, uint64_t
 #include <initializer_list>                    // IWYU pragma: keep; initializer_list
-#include <iomanip>                             // setw
-#include <iostream>                            // cout
+#include <print>                               // println
 #include <type_traits>                         // is_same_v
 
 // The result is an int, whatever the argument's type.
@@ -30,6 +29,6 @@ auto main() -> int
         constexpr auto lo = xstd::numeric_limits<std::int32_t>::min();
         constexpr auto hi = xstd::numeric_limits<std::int32_t>::max();
         for (auto const x : {lo, std::int32_t{-7}, std::int32_t{0}, std::int32_t{7}, hi}) {
-                std::cout << "sign(" << std::setw(11) << x << ") = " << std::setw(2) << xstd::sign(x) << '\n';
+                std::println("sign({:11}) = {:2}", x, xstd::sign(x));
         }
 }

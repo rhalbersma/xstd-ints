@@ -7,8 +7,8 @@
 #include <xstd/ints/concepts/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/cstdint/int128.hpp>                   // int128, uint128, XSTD_HAS_INT128
 #include <cstdint>                                        // int32_t, int64_t, uint64_t
-#include <iostream>                                       // cout
 #include <limits>                                         // numeric_limits
+#include <print>                                          // println
 
 static_assert(xstd::nothrow_const_operators<int>);
 static_assert(xstd::nothrow_const_operators<std::uint64_t const>);
@@ -33,7 +33,7 @@ static_assert(noexcept(midpoint_floor(1, 2)));
 auto main() -> int
 {
         auto const max32 = std::numeric_limits<std::int32_t>::max();
-        std::cout << midpoint_floor(max32, max32 - 2) << '\n';
-        std::cout << midpoint_floor(std::int64_t{-7}, std::int64_t{2}) << '\n';
-        std::cout << midpoint_floor(std::numeric_limits<std::uint64_t>::max(), std::uint64_t{1}) << '\n';
+        std::println("{}", midpoint_floor(max32, max32 - 2));
+        std::println("{}", midpoint_floor(std::int64_t{-7}, std::int64_t{2}));
+        std::println("{}", midpoint_floor(std::numeric_limits<std::uint64_t>::max(), std::uint64_t{1}));
 }

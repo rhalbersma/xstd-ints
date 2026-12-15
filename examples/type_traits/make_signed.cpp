@@ -8,7 +8,7 @@
 #include <xstd/ints/type_traits/make_signed.hpp>   // make_signed_t
 #include <concepts>                                // same_as
 #include <cstdint>                                 // int8_t, int32_t, uint8_t, uint32_t, uint64_t
-#include <iostream>                                // cout
+#include <print>                                   // println
 
 static_assert(std::same_as<xstd::make_signed_t<std::uint32_t>, std::int32_t>);
 static_assert(std::same_as<xstd::make_signed_t<std::uint8_t const>, std::int8_t const>);
@@ -35,8 +35,8 @@ template<xstd::unsigned_integer T>
 
 auto main() -> int
 {
-        std::cout << static_cast<int>(signed_difference(std::uint8_t{10}, std::uint8_t{3})) << '\n';
-        std::cout << static_cast<int>(signed_difference(std::uint8_t{3}, std::uint8_t{10})) << '\n';
-        std::cout << signed_difference(std::uint32_t{3}, std::uint32_t{1'000'000}) << '\n';
-        std::cout << signed_difference(std::uint64_t{0}, std::uint64_t{1}) << '\n';
+        std::println("{}", signed_difference(std::uint8_t{10}, std::uint8_t{3}));
+        std::println("{}", signed_difference(std::uint8_t{3}, std::uint8_t{10}));
+        std::println("{}", signed_difference(std::uint32_t{3}, std::uint32_t{1'000'000}));
+        std::println("{}", signed_difference(std::uint64_t{0}, std::uint64_t{1}));
 }

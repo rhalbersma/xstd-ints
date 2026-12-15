@@ -7,8 +7,8 @@
 #include <xstd/ints/cstdint/int128.hpp>        // int128, uint128, XSTD_HAS_INT128
 #include <xstd/ints/type_traits/is_signed.hpp> // is_signed, is_signed_v
 #include <cstdint>                             // int8_t, int16_t, int32_t, uint16_t, uint64_t
-#include <iostream>                            // cout
 #include <limits>                              // numeric_limits
+#include <print>                               // println
 #include <string>                              // string, to_string
 #include <type_traits>                         // is_signed_v
 
@@ -35,8 +35,8 @@ template<xstd::integer T>
 
 auto main() -> int
 {
-        std::cout << exact_width_name<std::int8_t>() << '\n';
-        std::cout << exact_width_name<std::uint16_t>() << '\n';
-        std::cout << exact_width_name<std::int32_t>() << '\n';
-        std::cout << exact_width_name<std::uint64_t>() << '\n';
+        std::println("{}", exact_width_name<std::int8_t>());
+        std::println("{}", exact_width_name<std::uint16_t>());
+        std::println("{}", exact_width_name<std::int32_t>());
+        std::println("{}", exact_width_name<std::uint64_t>());
 }

@@ -153,6 +153,7 @@ target_sources(
         include/xstd/ints/detail/shift_count.hpp
         include/xstd/ints/detail/sign.hpp
         include/xstd/ints/detail/signed_integer.hpp
+        include/xstd/ints/detail/std_rotates.hpp
         include/xstd/ints/detail/std_writes_chars.hpp
         include/xstd/ints/detail/to_chars.hpp
         include/xstd/ints/detail/unsigned_abs.hpp

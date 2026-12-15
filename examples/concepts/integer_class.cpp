@@ -7,8 +7,8 @@
 #include <xstd/ints/cstdint/int128.hpp>         // int128, uint128, XSTD_HAS_INT128
 #include <cstddef>                              // byte
 #include <cstdint>                              // int8_t, int64_t, uint64_t
-#include <iostream>                             // cout
 #include <limits>                               // numeric_limits
+#include <print>                                // println
 
 static_assert(xstd::integer_class<std::int8_t>);
 static_assert(xstd::integer_class<std::uint64_t const>);
@@ -39,8 +39,8 @@ static_assert(decimal_digits(static_cast<xstd::uint128>(-1)) == 39);
 
 auto main() -> int
 {
-        std::cout << decimal_digits(std::int8_t{-128}) << '\n';
-        std::cout << decimal_digits(std::numeric_limits<std::int64_t>::min()) << '\n';
-        std::cout << decimal_digits(std::numeric_limits<std::uint64_t>::max()) << '\n';
-        std::cout << decimal_digits(char16_t{0xFFFF}) << '\n';
+        std::println("{}", decimal_digits(std::int8_t{-128}));
+        std::println("{}", decimal_digits(std::numeric_limits<std::int64_t>::min()));
+        std::println("{}", decimal_digits(std::numeric_limits<std::uint64_t>::max()));
+        std::println("{}", decimal_digits(char16_t{0xFFFF}));
 }
