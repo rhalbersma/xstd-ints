@@ -10,6 +10,7 @@
 #include <xstd/ints/bit/bit_expand.hpp>   // bit_expand
 #include <xstd/ints/bit/bit_reverse.hpp>  // bit_reverse
 #include <xstd/ints/bit/popcount.hpp>     // popcount
+#include <algorithm>                      // ranges::fill
 #include <array>                          // array
 #include <bit>                            // popcount
 #include <cstddef>                        // size_t
