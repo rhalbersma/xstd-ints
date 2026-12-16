@@ -5,7 +5,7 @@ Each release of xstd-ints, newest first. A version is a tag `vX.Y.Z` matching `p
 by what a user of the library meets. The numbers are this repository's pull requests; what predates the first, #239, which split the repository out of
 earlier work, carries none.
 
-## Unreleased
+## 0.3.0 (2026-12-16)
 
 ### `<bit>`
 
@@ -17,7 +17,15 @@ earlier work, carries none.
 - **Breaking:** the overloads of those ten over a range of blocks are in `xstd::ranges`, where they keep their
   `std::size_t` counts, ranks and positions; `xstd::popcount(blocks)` and `xstd::bit_rank_one(blocks, i)` do not
   compile. `xstd::ranges` also takes a single unsigned integer, read as a range of one block, and answers it in
-  `std::size_t`.
+  `std::size_t` (#416).
+- `bit_compress` and `bit_expand` forward to libstdc++'s, which lowers them to PEXT and PDEP wherever BMI2 is
+  enabled, except on a target where both are microcoded, such as znver2, which keeps xstd's own kernels (#415).
+
+### How it is checked
+
+- Android and iOS run, and the canary runs weekly (#411). The documentation's examples print with `std::print`
+  rather than iostreams (#419).
+- CI runs on rhalbersma/cpp-ci v0.21.2 (#421).
 
 ## 0.2.4 (2026-12-11)
 
