@@ -6,6 +6,6 @@
 #ifndef XSTD_INTS_CONCEPTS_SIGNED_INTEGER_HPP
 #define XSTD_INTS_CONCEPTS_SIGNED_INTEGER_HPP
 
-#include <xstd/ints/detail/signed_integer.hpp> // IWYU pragma: export; signed_integer
+#include <xstd/ints/concepts/detail/signed_integer.hpp> // IWYU pragma: export; signed_integer
 
 #endif // XSTD_INTS_CONCEPTS_SIGNED_INTEGER_HPP

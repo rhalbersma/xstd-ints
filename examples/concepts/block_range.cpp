@@ -3,7 +3,7 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <xstd/ints/bit/popcount.hpp>         // ranges::popcount
+#include <xstd/ints/bit/ranges/popcount.hpp>  // ranges::popcount
 #include <xstd/ints/concepts/block_range.hpp> // block_range
 #include <array>                              // array
 #include <cstddef>                            // byte

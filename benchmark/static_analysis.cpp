@@ -3,15 +3,15 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <xstd/ints/bit/detail/intrinsic/block_reverse.hpp>   // IWYU pragma: keep; block_reverse and the macros naming which one it is
-#include <xstd/ints/bit/detail/portable/block_compress.hpp>   // block_compress_by_rank
-#include <xstd/ints/bit/detail/portable/block_expand.hpp>     // block_expand_by_select, block_expand_by_walk
-#include <xstd/ints/bit/detail/portable/block_reverse.hpp>    // block_reverse_by_swaps
-#include <xstd/ints/bit/detail/portable/block_select_one.hpp> // block_select_one_by_broadword
-#include <alternatives.hpp>                                   // compress_by_walk_with_if, compress_by_parallel_suffix, expand_by_walk_with_if, expand_by_parallel_suffix
-#include <zp7.hpp>                                            // zp7_by_clmul, zp7_by_shifts
-#include <bit>                                                // countr_zero
-#include <cstddef>                                            // size_t
+#include <xstd/ints/bit/detail/intrinsic/reverse.hpp>   // IWYU pragma: keep; reverse and the macros naming which one it is
+#include <xstd/ints/bit/detail/portable/compress.hpp>   // compress_by_rank
+#include <xstd/ints/bit/detail/portable/expand.hpp>     // expand_by_select, expand_by_walk
+#include <xstd/ints/bit/detail/portable/reverse.hpp>    // reverse_by_swaps
+#include <xstd/ints/bit/detail/portable/select_one.hpp> // select_one_by_broadword
+#include <alternatives.hpp>                             // compress_by_walk_with_if, compress_by_parallel_suffix, expand_by_walk_with_if, expand_by_parallel_suffix
+#include <zp7.hpp>                                      // zp7_by_clmul, zp7_by_shifts
+#include <bit>                                          // countr_zero
+#include <cstddef>                                      // size_t
 
 #ifdef __BMI2__
 #include <immintrin.h> // _pdep_u64, _pext_u64
@@ -25,21 +25,21 @@ extern "C" {
 [[nodiscard]] auto reverse_by_swaps(std::size_t x) noexcept
         -> std::size_t
 {
-        return portable::block_reverse_by_swaps(x);
+        return portable::reverse_by_swaps(x);
 }
 
 #if defined(XSTD_INTS_HAS_BUILTIN_BITREVERSE) or defined(XSTD_INTS_HAS_RBIT) or defined(XSTD_INTS_HAS_GFNI)
 [[nodiscard]] auto reverse_intrinsic(std::size_t x) noexcept
         -> std::size_t
 {
-        return xstd::ints::detail::intrinsic::block_reverse(x);
+        return xstd::ints::detail::intrinsic::reverse(x);
 }
 #endif
 
 [[nodiscard]] auto compress_by_rank(std::size_t src, std::size_t mask) noexcept
         -> std::size_t
 {
-        return portable::block_compress_by_rank(src, mask);
+        return portable::compress_by_rank(src, mask);
 }
 
 [[nodiscard]] auto compress_by_walk_with_if(std::size_t src, std::size_t mask) noexcept
@@ -57,13 +57,13 @@ extern "C" {
 [[nodiscard]] auto expand_by_walk(std::size_t src, std::size_t mask) noexcept
         -> std::size_t
 {
-        return portable::block_expand_by_walk(src, mask);
+        return portable::expand_by_walk(src, mask);
 }
 
 [[nodiscard]] auto expand_by_select(std::size_t src, std::size_t mask) noexcept
         -> std::size_t
 {
-        return portable::block_expand_by_select(src, mask);
+        return portable::expand_by_select(src, mask);
 }
 
 [[nodiscard]] auto expand_by_walk_with_if(std::size_t src, std::size_t mask) noexcept
@@ -81,7 +81,7 @@ extern "C" {
 [[nodiscard]] auto select_by_broadword(std::size_t x, unsigned k) noexcept
         -> unsigned
 {
-        return portable::block_select_one_by_broadword(x, k);
+        return portable::select_one_by_broadword(x, k);
 }
 
 [[nodiscard]] auto compress_by_zp7(std::size_t src, std::size_t mask) noexcept

@@ -68,38 +68,91 @@ target_sources(
         include/xstd/ints/bit/countl_zero.hpp
         include/xstd/ints/bit/countr_one.hpp
         include/xstd/ints/bit/countr_zero.hpp
+        include/xstd/ints/bit/detail/bit_ceil.hpp
+        include/xstd/ints/bit/detail/bit_compress.hpp
+        include/xstd/ints/bit/detail/bit_expand.hpp
+        include/xstd/ints/bit/detail/bit_floor.hpp
+        include/xstd/ints/bit/detail/bit_isolate_lowest_one.hpp
+        include/xstd/ints/bit/detail/bit_rank_one.hpp
+        include/xstd/ints/bit/detail/bit_rank_zero.hpp
+        include/xstd/ints/bit/detail/bit_repeat.hpp
+        include/xstd/ints/bit/detail/bit_reset_lowest_one.hpp
+        include/xstd/ints/bit/detail/bit_reverse.hpp
+        include/xstd/ints/bit/detail/bit_select_one.hpp
         include/xstd/ints/bit/detail/bit_select_result.hpp
-        include/xstd/ints/bit/detail/block_compress.hpp
-        include/xstd/ints/bit/detail/block_expand.hpp
-        include/xstd/ints/bit/detail/block_range.hpp
-        include/xstd/ints/bit/detail/block_reverse.hpp
-        include/xstd/ints/bit/detail/block_select_one.hpp
-        include/xstd/ints/bit/detail/block_select_zero.hpp
-        include/xstd/ints/bit/detail/countl_zero_blocks.hpp
-        include/xstd/ints/bit/detail/countr_zero_blocks.hpp
-        include/xstd/ints/bit/detail/intrinsic/block_compress.hpp
-        include/xstd/ints/bit/detail/intrinsic/block_expand.hpp
-        include/xstd/ints/bit/detail/intrinsic/block_reverse.hpp
-        include/xstd/ints/bit/detail/intrinsic/block_select_one.hpp
-        include/xstd/ints/bit/detail/intrinsic/block_select_zero.hpp
+        include/xstd/ints/bit/detail/bit_select_zero.hpp
+        include/xstd/ints/bit/detail/bit_width.hpp
+        include/xstd/ints/bit/detail/block_width.hpp
+        include/xstd/ints/bit/detail/byteswap.hpp
+        include/xstd/ints/bit/detail/compress.hpp
+        include/xstd/ints/bit/detail/countl_one.hpp
+        include/xstd/ints/bit/detail/countl_zero.hpp
+        include/xstd/ints/bit/detail/countr_one.hpp
+        include/xstd/ints/bit/detail/countr_zero.hpp
+        include/xstd/ints/bit/detail/expand.hpp
+        include/xstd/ints/bit/detail/has_single_bit.hpp
         include/xstd/ints/bit/detail/intrinsic/bmi2.hpp
+        include/xstd/ints/bit/detail/intrinsic/compress.hpp
+        include/xstd/ints/bit/detail/intrinsic/expand.hpp
         include/xstd/ints/bit/detail/intrinsic/gfni.hpp
         include/xstd/ints/bit/detail/intrinsic/rbit.hpp
+        include/xstd/ints/bit/detail/intrinsic/reverse.hpp
+        include/xstd/ints/bit/detail/intrinsic/select_one.hpp
+        include/xstd/ints/bit/detail/intrinsic/select_zero.hpp
         include/xstd/ints/bit/detail/low_bits.hpp
         include/xstd/ints/bit/detail/mirror_blocks.hpp
-        include/xstd/ints/bit/detail/popcount_blocks.hpp
-        include/xstd/ints/bit/detail/portable/block_compress.hpp
-        include/xstd/ints/bit/detail/portable/block_expand.hpp
-        include/xstd/ints/bit/detail/portable/block_reverse.hpp
-        include/xstd/ints/bit/detail/portable/block_select_one.hpp
-        include/xstd/ints/bit/detail/portable/block_select_zero.hpp
+        include/xstd/ints/bit/detail/popcount.hpp
+        include/xstd/ints/bit/detail/portable/compress.hpp
+        include/xstd/ints/bit/detail/portable/expand.hpp
+        include/xstd/ints/bit/detail/portable/reverse.hpp
+        include/xstd/ints/bit/detail/portable/select_one.hpp
+        include/xstd/ints/bit/detail/portable/select_zero.hpp
+        include/xstd/ints/bit/detail/reverse.hpp
+        include/xstd/ints/bit/detail/rotl.hpp
+        include/xstd/ints/bit/detail/rotr.hpp
+        include/xstd/ints/bit/detail/select_one.hpp
+        include/xstd/ints/bit/detail/select_zero.hpp
         include/xstd/ints/bit/detail/shift.hpp
-        include/xstd/ints/bit/detail/shift_blocks.hpp
+        include/xstd/ints/bit/detail/shift_count.hpp
+        include/xstd/ints/bit/detail/shl.hpp
+        include/xstd/ints/bit/detail/shr.hpp
         include/xstd/ints/bit/detail/std_permutes_bits.hpp
+        include/xstd/ints/bit/detail/std_rotates.hpp
         include/xstd/ints/bit/detail/std_shifts.hpp
         include/xstd/ints/bit/detail/std_swaps_bytes.hpp
         include/xstd/ints/bit/has_single_bit.hpp
         include/xstd/ints/bit/popcount.hpp
+        include/xstd/ints/bit/ranges.hpp
+        include/xstd/ints/bit/ranges/bit_ceil.hpp
+        include/xstd/ints/bit/ranges/bit_compress.hpp
+        include/xstd/ints/bit/ranges/bit_expand.hpp
+        include/xstd/ints/bit/ranges/bit_floor.hpp
+        include/xstd/ints/bit/ranges/bit_isolate_lowest_one.hpp
+        include/xstd/ints/bit/ranges/bit_rank_one.hpp
+        include/xstd/ints/bit/ranges/bit_rank_zero.hpp
+        include/xstd/ints/bit/ranges/bit_repeat.hpp
+        include/xstd/ints/bit/ranges/bit_reset_lowest_one.hpp
+        include/xstd/ints/bit/ranges/bit_reverse.hpp
+        include/xstd/ints/bit/ranges/bit_select_one.hpp
+        include/xstd/ints/bit/ranges/bit_select_zero.hpp
+        include/xstd/ints/bit/ranges/bit_width.hpp
+        include/xstd/ints/bit/ranges/byteswap.hpp
+        include/xstd/ints/bit/ranges/countl_one.hpp
+        include/xstd/ints/bit/ranges/countl_zero.hpp
+        include/xstd/ints/bit/ranges/countr_one.hpp
+        include/xstd/ints/bit/ranges/countr_zero.hpp
+        include/xstd/ints/bit/ranges/detail/block_output_range.hpp
+        include/xstd/ints/bit/ranges/detail/block_range.hpp
+        include/xstd/ints/bit/ranges/detail/countl_zero.hpp
+        include/xstd/ints/bit/ranges/detail/countr_zero.hpp
+        include/xstd/ints/bit/ranges/detail/popcount.hpp
+        include/xstd/ints/bit/ranges/detail/shift.hpp
+        include/xstd/ints/bit/ranges/has_single_bit.hpp
+        include/xstd/ints/bit/ranges/popcount.hpp
+        include/xstd/ints/bit/ranges/rotl.hpp
+        include/xstd/ints/bit/ranges/rotr.hpp
+        include/xstd/ints/bit/ranges/shl.hpp
+        include/xstd/ints/bit/ranges/shr.hpp
         include/xstd/ints/bit/rotl.hpp
         include/xstd/ints/bit/rotr.hpp
         include/xstd/ints/bit/shl.hpp
@@ -110,6 +163,7 @@ target_sources(
         include/xstd/ints/concepts/alignable.hpp
         include/xstd/ints/concepts/bit_mask.hpp
         include/xstd/ints/concepts/block_range.hpp
+        include/xstd/ints/concepts/detail/signed_integer.hpp
         include/xstd/ints/concepts/integer.hpp
         include/xstd/ints/concepts/integer_class.hpp
         include/xstd/ints/concepts/nothrow_const_operators.hpp
@@ -129,11 +183,7 @@ target_sources(
         include/xstd/ints/cstdlib/unsigned_abs.hpp
         include/xstd/ints/detail/alignable.hpp
         include/xstd/ints/detail/bit_int.hpp
-        include/xstd/ints/detail/bit_width.hpp
         include/xstd/ints/detail/block_range.hpp
-        include/xstd/ints/detail/block_width.hpp
-        include/xstd/ints/detail/countl_zero.hpp
-        include/xstd/ints/detail/countr_zero.hpp
         include/xstd/ints/detail/delegates_to_std.hpp
         include/xstd/ints/detail/digits10.hpp
         include/xstd/ints/detail/div.hpp
@@ -147,13 +197,8 @@ target_sources(
         include/xstd/ints/detail/make_unsigned.hpp
         include/xstd/ints/detail/nothrow_const_operators.hpp
         include/xstd/ints/detail/numeric_limits.hpp
-        include/xstd/ints/detail/popcount.hpp
         include/xstd/ints/detail/promoted.hpp
-        include/xstd/ints/detail/rotl.hpp
-        include/xstd/ints/detail/shift_count.hpp
         include/xstd/ints/detail/sign.hpp
-        include/xstd/ints/detail/signed_integer.hpp
-        include/xstd/ints/detail/std_rotates.hpp
         include/xstd/ints/detail/std_writes_chars.hpp
         include/xstd/ints/detail/to_chars.hpp
         include/xstd/ints/detail/unsigned_abs.hpp

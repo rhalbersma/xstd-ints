@@ -6,25 +6,25 @@
 #ifndef TEST_BIT_SELECT_PROPERTIES_HPP
 #define TEST_BIT_SELECT_PROPERTIES_HPP
 
-#include <xstd/ints/bit/bit_expand.hpp>                         // bit_expand
-#include <xstd/ints/bit/bit_rank_one.hpp>                       // bit_rank_one
-#include <xstd/ints/bit/bit_rank_zero.hpp>                      // bit_rank_zero
-#include <xstd/ints/bit/bit_select_one.hpp>                     // bit_select_one
-#include <xstd/ints/bit/bit_select_zero.hpp>                    // bit_select_zero
-#include <xstd/ints/bit/countr_zero.hpp>                        // countr_zero
-#include <xstd/ints/bit/detail/intrinsic/block_select_one.hpp>  // IWYU pragma: keep; block_select_one, where PDEP is fast
-#include <xstd/ints/bit/detail/intrinsic/block_select_zero.hpp> // IWYU pragma: keep; block_select_zero, where PDEP is fast
-#include <xstd/ints/bit/detail/intrinsic/bmi2.hpp>              // IWYU pragma: keep; XSTD_INTS_HAS_FAST_BMI2, read only by the preprocessor
-#include <xstd/ints/bit/detail/portable/block_select_one.hpp>   // block_select_one_by_broadword
-#include <xstd/ints/bit/detail/portable/block_select_zero.hpp>  // block_select_zero_by_broadword
-#include <xstd/ints/bit/popcount.hpp>                           // popcount
-#include <test/bit/oracle.hpp>                                  // oracle_bit_select_one, oracle_bit_select_zero
-#include <test/bit/shift_count.hpp>                             // shift_count_t
-#include <bit>                                                  // popcount
-#include <cstddef>                                              // size_t
-#include <limits>                                               // numeric_limits
-#include <ranges>                                               // iota
-#include <utility>                                              // cmp_equal
+#include <xstd/ints/bit/bit_expand.hpp>                   // bit_expand
+#include <xstd/ints/bit/bit_rank_one.hpp>                 // bit_rank_one
+#include <xstd/ints/bit/bit_rank_zero.hpp>                // bit_rank_zero
+#include <xstd/ints/bit/bit_select_one.hpp>               // bit_select_one
+#include <xstd/ints/bit/bit_select_zero.hpp>              // bit_select_zero
+#include <xstd/ints/bit/countr_zero.hpp>                  // countr_zero
+#include <xstd/ints/bit/detail/intrinsic/bmi2.hpp>        // IWYU pragma: keep; XSTD_INTS_HAS_FAST_BMI2, read only by the preprocessor
+#include <xstd/ints/bit/detail/intrinsic/select_one.hpp>  // IWYU pragma: keep; select_one, where PDEP is fast
+#include <xstd/ints/bit/detail/intrinsic/select_zero.hpp> // IWYU pragma: keep; select_zero, where PDEP is fast
+#include <xstd/ints/bit/detail/portable/select_one.hpp>   // select_one_by_broadword
+#include <xstd/ints/bit/detail/portable/select_zero.hpp>  // select_zero_by_broadword
+#include <xstd/ints/bit/popcount.hpp>                     // popcount
+#include <test/bit/oracle.hpp>                            // oracle_bit_select_one, oracle_bit_select_zero
+#include <test/bit/shift_count.hpp>                       // shift_count_t
+#include <bit>                                            // popcount
+#include <cstddef>                                        // size_t
+#include <limits>                                         // numeric_limits
+#include <ranges>                                         // iota
+#include <utility>                                        // cmp_equal
 
 // What selection owes rank, expansion and its oracle, shared by the unit tests and the fuzzer.
 namespace test {
@@ -37,10 +37,10 @@ namespace test {
         auto const ones       = std::popcount(x);
         auto holds            = true;
         for (auto const k : std::views::iota(0, ones)) {
-                holds = holds and std::cmp_equal(xstd::ints::detail::portable::block_select_one_by_broadword(x, static_cast<unsigned>(k)), oracle_bit_select_one(x, k));
+                holds = holds and std::cmp_equal(xstd::ints::detail::portable::select_one_by_broadword(x, static_cast<unsigned>(k)), oracle_bit_select_one(x, k));
         }
         for (auto const k : std::views::iota(0, digits - ones)) {
-                holds = holds and std::cmp_equal(xstd::ints::detail::portable::block_select_zero_by_broadword(x, static_cast<unsigned>(k)), oracle_bit_select_zero(x, k));
+                holds = holds and std::cmp_equal(xstd::ints::detail::portable::select_zero_by_broadword(x, static_cast<unsigned>(k)), oracle_bit_select_zero(x, k));
         }
         return holds;
 }
@@ -55,10 +55,10 @@ namespace test {
         auto const ones       = static_cast<unsigned>(std::popcount(x));
         auto agrees           = true;
         for (auto const k : std::views::iota(0U, ones)) {
-                agrees = agrees and xstd::ints::detail::intrinsic::block_select_one(x, k) == xstd::ints::detail::portable::block_select_one_by_broadword(x, k);
+                agrees = agrees and xstd::ints::detail::intrinsic::select_one(x, k) == xstd::ints::detail::portable::select_one_by_broadword(x, k);
         }
         for (auto const k : std::views::iota(0U, digits - ones)) {
-                agrees = agrees and xstd::ints::detail::intrinsic::block_select_zero(x, k) == xstd::ints::detail::portable::block_select_zero_by_broadword(x, k);
+                agrees = agrees and xstd::ints::detail::intrinsic::select_zero(x, k) == xstd::ints::detail::portable::select_zero_by_broadword(x, k);
         }
         return agrees;
 }

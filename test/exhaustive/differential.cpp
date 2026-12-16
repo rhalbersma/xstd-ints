@@ -3,16 +3,16 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <xstd/ints/bit.hpp>                                  // bit_ceil, bit_compress, bit_expand, bit_floor, bit_repeat, bit_reverse, bit_select_one, bit_width, byteswap, countl_one, countl_zero, countr_one, countr_zero, has_single_bit, popcount, rotl, rotr
-#include <xstd/ints/bit/detail/portable/block_compress.hpp>   // block_compress_by_rank
-#include <xstd/ints/bit/detail/portable/block_expand.hpp>     // block_expand_by_select, block_expand_by_walk
-#include <xstd/ints/bit/detail/portable/block_select_one.hpp> // block_select_one_by_broadword
-#include <xstd/ints/cstdint.hpp>                              // XSTD_HAS_BIT_INT, bit_uint
-#include <sweep.hpp>                                          // for_each_row, mix, passed, patterns
-#include <atomic>                                             // atomic
-#include <cstddef>                                            // size_t
-#include <cstdint>                                            // uint16_t, uint64_t
-#include <iostream>                                           // cout
+#include <xstd/ints/bit.hpp>                            // bit_ceil, bit_compress, bit_expand, bit_floor, bit_repeat, bit_reverse, bit_select_one, bit_width, byteswap, countl_one, countl_zero, countr_one, countr_zero, has_single_bit, popcount, rotl, rotr
+#include <xstd/ints/bit/detail/portable/compress.hpp>   // compress_by_rank
+#include <xstd/ints/bit/detail/portable/expand.hpp>     // expand_by_select, expand_by_walk
+#include <xstd/ints/bit/detail/portable/select_one.hpp> // select_one_by_broadword
+#include <xstd/ints/cstdint.hpp>                        // XSTD_HAS_BIT_INT, bit_uint
+#include <sweep.hpp>                                    // for_each_row, mix, passed, patterns
+#include <atomic>                                       // atomic
+#include <cstddef>                                      // size_t
+#include <cstdint>                                      // uint16_t, uint64_t
+#include <iostream>                                     // cout
 
 #if __has_include(<simde/x86/bmi.h>)
 #define DIFFERENTIAL_HAS_SIMDE
@@ -74,7 +74,7 @@ inline constexpr auto random_pairs = std::uint64_t{1} << 26U;
                 auto const m = static_cast<std::size_t>(mask);
                 auto const x = simde_pext_u64(src, mask);
                 auto const d = simde_pdep_u64(src, mask);
-                if (portable::block_compress_by_rank(s, m) != x or portable::block_expand_by_walk(s, m) != d or portable::block_expand_by_select(s, m) != d) {
+                if (portable::compress_by_rank(s, m) != x or portable::expand_by_walk(s, m) != d or portable::expand_by_select(s, m) != d) {
                         ++failures;
                 }
         };
@@ -101,7 +101,7 @@ inline constexpr auto random_pairs = std::uint64_t{1} << 26U;
         auto failures    = std::atomic<std::uint64_t>{0};
         auto const check = [&](std::uint64_t x) -> void {
                 for (auto k = 0U; k < static_cast<unsigned>(xstd::popcount(x)); ++k) {
-                        if (xstd::ints::detail::portable::block_select_one_by_broadword(static_cast<std::size_t>(x), k) != sux::select64(x, k)) {
+                        if (xstd::ints::detail::portable::select_one_by_broadword(static_cast<std::size_t>(x), k) != sux::select64(x, k)) {
                                 ++failures;
                         }
                 }

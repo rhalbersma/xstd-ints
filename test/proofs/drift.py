@@ -55,19 +55,19 @@ def inputs(width, samples=20000):
 
 def modelled(o, x, y):
     x, y = o.word(x), o.word(y)
-    outputs = [kernels.block_reverse_by_swaps(o, x), kernels.block_compress_by_rank(o, x, y),
-               kernels.block_expand_by_walk(o, x, y), kernels.block_expand_by_select(o, x, y)]
+    outputs = [kernels.reverse_by_swaps(o, x), kernels.compress_by_rank(o, x, y),
+               kernels.expand_by_walk(o, x, y), kernels.expand_by_select(o, x, y)]
     text = [format(v.value, "x") for v in outputs]
     if x.value == 0:
         text.append("-")
     else:
         k = y.value % x.value.bit_count()
-        text.append(format(kernels.block_select_one_by_broadword(o, x, k).value, "x"))
+        text.append(format(kernels.select_one_by_broadword(o, x, k).value, "x"))
     zeros = o.width - x.value.bit_count()
     if zeros == 0:
         text.append("-")
     else:
-        text.append(format(kernels.block_select_zero_by_broadword(o, x, y.value % zeros).value, "x"))
+        text.append(format(kernels.select_zero_by_broadword(o, x, y.value % zeros).value, "x"))
     return text
 
 
@@ -84,8 +84,8 @@ def main():
         sys.stderr.write(f"the kernels answered {len(compiled)} of {len(pairs)} pairs\n")
         return 1
     o = operations.IntOps(width)
-    names = ("block_reverse_by_swaps", "block_compress_by_rank", "block_expand_by_walk", "block_expand_by_select",
-             "block_select_one_by_broadword", "block_select_zero_by_broadword")
+    names = ("reverse_by_swaps", "compress_by_rank", "expand_by_walk", "expand_by_select",
+             "select_one_by_broadword", "select_zero_by_broadword")
     drifted = 0
     for (x, y), line in zip(pairs, compiled):
         for name, got, want in zip(names, line.split(), modelled(o, x, y)):

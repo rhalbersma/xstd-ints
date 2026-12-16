@@ -168,8 +168,10 @@ def forwarding_overloads():
         macros = re.findall(r"#define (XSTD_\w+) 1", text)
         if not (threshold and macros):
             continue
-        functions = sorted(path.stem for path in (ROOT / "include/xstd/ints/bit").glob("*.hpp")
-                           if any(f"#ifdef {macro}" in path.read_text() for macro in macros))
+        # Each function's integer definition sits under bit/detail/, behind the public front of the same name.
+        functions = sorted(path.stem for path in (ROOT / "include/xstd/ints/bit/detail").glob("*.hpp")
+                           if (ROOT / "include/xstd/ints/bit" / path.name).exists()
+                           and any(f"#ifdef {macro}" in path.read_text() for macro in macros))
         tests = [f"test/src/ints/bit/{name}.cpp" for name in functions
                  if (ROOT / "test/src/ints/bit" / f"{name}.cpp").exists()]
         overloads.append({"threshold": int(threshold.group(1)), "macro": macros[0], "functions": functions,

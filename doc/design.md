@@ -134,7 +134,7 @@ A block is mirrored, compressed or expanded by one of two families of kernels on
 `std::size_t`, each family in a directory of its own under `bit/detail/` with one header per
 kernel:
 
-- `detail::intrinsic` holds `block_reverse`, which is Clang's `__builtin_bitreverse32` and
+- `detail::intrinsic` holds `reverse`, which is Clang's `__builtin_bitreverse32` and
   `__builtin_bitreverse64` where `XSTD_INTS_HAS_BUILTIN_BITREVERSE` says the compiler has them,
   and like them a constant expression. Elsewhere it is one instruction where the target has one,
   each detected by a header of its own as `bmi2.hpp` detects BMI2: ACLE's `__rbit` and `__rbitll`,
@@ -145,8 +145,8 @@ kernel:
   that at 1.4 cycles a block on Ice Lake against 9.0 for GCC 15's code for the portable kernel, as
   [`benchmark/mca`](../benchmark/mca/README.md) records; Clang emits the same two instructions for the
   portable kernel unasked, with the same matrix. MSVC
-  exposes no `RBIT` intrinsic and defines no `__GFNI__`, so it keeps the portable kernel. It also holds `block_compress` and
-  `block_expand`, which are `_pext_u64` and `_pdep_u64`,
+  exposes no `RBIT` intrinsic and defines no `__GFNI__`, so it keeps the portable kernel. It also holds `compress` and
+  `expand`, which are `_pext_u64` and `_pdep_u64`,
   and `block_select`, which is `std::countr_zero(_pdep_u64(1 << k, x))`, all three declared only
   where `XSTD_INTS_HAS_FAST_BMI2` says the target makes them fast: x86-64 with `__BMI2__`, or
   MSVC with `/arch:AVX2`, which implies BMI2 but never defines the macro. A target of `bdver4`,
@@ -156,12 +156,12 @@ kernel:
   [`PDEP (R64, R64, R64)`](https://uops.info/html-instr/PDEP_R64_R64_R64.html) on Zen+ and Zen 2
   show against Zen 3 and Haswell.
 - `detail::portable` holds the `constexpr` kernels, which a constant expression always takes
-  and a run-time call takes wherever the intrinsics are absent. `block_reverse_by_swaps` mirrors
+  and a run-time call takes wherever the intrinsics are absent. `reverse_by_swaps` mirrors
   the bytes by `std::byteswap`, then each byte's nibbles, pairs and single bits by three masked
-  swaps. `block_compress_by_rank` loops over
+  swaps. `compress_by_rank` loops over
   the selected bits, placing each at its rank among the mask's ones by one `popcount`;
-  `block_expand_by_walk` loops over the mask's one-bits, depositing the next bit of the value by a
-  mask rather than a branch; `block_expand_by_select` loops over the value's one-bits instead,
+  `expand_by_walk` loops over the mask's one-bits, depositing the next bit of the value by a
+  mask rather than a branch; `expand_by_select` loops over the value's one-bits instead,
   placing each on the mask's corresponding one by `block_select_by_broadword`, which suits a
   sparse value over a wide mask. `block_select_by_broadword` is Vigna's broadword select, from
   "Broadword Implementation of Rank/Select Queries" (WEA 2008): three shift-and-mask steps count
@@ -170,8 +170,8 @@ kernel:
   holding the `k`-th one, and a 2 KiB table indexed by that byte and the rank left over gives
   the bit within it. It never loops and never branches on the value.
 
-`block_reverse`, `block_compress`, `block_expand` and `block_select`, each in a header of its own, pick between the two:
-`block_reverse` takes the builtin wherever it is declared, in a constant expression too, and `RBIT` or `GFNI` outside a constant expression
+`reverse`, `compress`, `expand` and `block_select`, each in a header of its own, pick between the two:
+`reverse` takes the builtin wherever it is declared, in a constant expression too, and `RBIT` or `GFNI` outside a constant expression
 where those are; the other three take the intrinsic outside a constant
 expression where it is declared, the portable kernel otherwise. [`benchmark/`](../benchmark) times each
 kernel and the alternatives it beat, in cycles per independent call on a 64-bit block of stated
@@ -825,7 +825,7 @@ library, the smallest surface, is where to answer it first.
 
 ### Choosing the bit-permutation kernel
 
-The kernel `block_compress`, `block_expand` and `block_select` run follows the target macros and
+The kernel `compress`, `expand` and `block_select` run follows the target macros and
 nothing else, at the costs measured above. Four refinements are recorded, the
 first concrete and the other three waiting on a measurement:
 
@@ -848,7 +848,7 @@ first concrete and the other three waiting on a measurement:
    though their `PEXT` is microcoded, so choosing by `popcount(mask)` needs the
    crossover measured on them, with and without it.
 3. **Expand by select.** The one-block expand always walks the mask, though
-   `block_expand_by_select` wins on a sparse value: on the Cascade Lake run it takes
+   `expand_by_select` wins on a sparse value: on the Cascade Lake run it takes
    a flat 24 to 25 cycles for two source ones, against 2.5 to 3.0 a mask bit for the
    walk, while at half density the walk wins at every width. Choosing by
    `popcount(src)` against `popcount(mask)`, in the portable path only, needs that

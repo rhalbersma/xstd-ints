@@ -31,5 +31,6 @@
 #include <xstd/ints/bit/rotr.hpp>                   // IWYU pragma: export; rotr
 #include <xstd/ints/bit/shl.hpp>                    // IWYU pragma: export; shl
 #include <xstd/ints/bit/shr.hpp>                    // IWYU pragma: export; shr
+#include <xstd/ints/bit/ranges.hpp>                 // IWYU pragma: export; ranges::bit_ceil, ranges::popcount, ranges::rotl and the rest of the range forms
 
 #endif // XSTD_INTS_BIT_HPP

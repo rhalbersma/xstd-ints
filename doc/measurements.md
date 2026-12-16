@@ -16,14 +16,14 @@ taken as the slope from the sparsest row of its table to the densest:
 | Kernel | Cost | GCC 15 | Clang 22 |
 | :-- | :-- | --: | --: |
 | `PEXT`, `PDEP` | per call | 1.7 | 1.7 to 2.0 |
-| `block_compress_by_rank` | per selected bit | 3.2 | 2.5 |
-| `block_expand_by_walk` | per mask bit | 3.0 | 2.5 |
-| `block_expand_by_select` | per source bit | 7.4 | 7.0 |
+| `compress_by_rank` | per selected bit | 3.2 | 2.5 |
+| `expand_by_walk` | per mask bit | 3.0 | 2.5 |
+| `expand_by_select` | per source bit | 7.4 | 7.0 |
 | `std::countr_zero` of `PDEP` | per call | 3.0 | 2.0 |
 | `block_select_by_broadword` | per call | 12.1 | 11.7 |
 | the harness alone | per call | 2.1 | 1.8 |
 
-With two source ones, `block_expand_by_select` beats the walk from about nine mask ones up. The
+With two source ones, `expand_by_select` beats the walk from about nine mask ones up. The
 alternatives measured and left out cost, on the same run: the mask walk with an `if` on each bit,
 which both compilers turn into a conditional move rather than a branch, 1.75 times the rank kernel
 to compress at half density, since it pays for every mask bit rather than every selected one, and
@@ -40,11 +40,11 @@ GCC 15 and Clang 22 with and without `-march=x86-64-v3`:
 
 | Kernel | Secret | Memcheck |
 | :-- | :-- | :-- |
-| `block_reverse_by_swaps` | the word | clean |
-| `block_expand_by_walk` | the source, the mask public | clean |
-| `block_expand_by_walk` | the mask | a branch: one trip per mask one |
-| `block_compress_by_rank` | the source | a branch: one trip per selected bit |
-| `block_expand_by_select` | the source | a branch, and the table lookup |
+| `reverse_by_swaps` | the word | clean |
+| `expand_by_walk` | the source, the mask public | clean |
+| `expand_by_walk` | the mask | a branch: one trip per mask one |
+| `compress_by_rank` | the source | a branch: one trip per selected bit |
+| `expand_by_select` | the source | a branch, and the table lookup |
 | `block_select_by_broadword` | the word and the rank | no branch, but one address from them: `select_in_byte` |
 | `PEXT`, `PDEP` | the source or the mask | clean |
 
