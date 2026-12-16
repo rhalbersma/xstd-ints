@@ -5,20 +5,22 @@ Each release of xstd-ints, newest first. A version is a tag `vX.Y.Z` matching `p
 by what a user of the library meets. The numbers are this repository's pull requests; what predates the first, #239, which split the repository out of
 earlier work, carries none.
 
-## Unreleased
+## 0.4.0 (2026-12-16)
 
 ### `<bit>`
 
 - **Breaking:** every overload over a range of blocks is in `xstd::ranges` and in a header of its own under
   `<xstd/ints/bit/ranges/>`, as `ranges::rotl` is in `<xstd/ints/bit/ranges/rotl.hpp>`. The writers and
   `has_single_bit` join the counts there: `xstd::rotl(blocks, s, out)` becomes `xstd::ranges::rotl(blocks, s, out)`.
-  A header under `<xstd/ints/bit/>` declares the integer forms alone, so `<xstd/ints/bit/popcount.hpp>` preprocesses to
-  about 11 thousand lines rather than 70, and none of them includes `<functional>`. `<xstd/ints/bit/ranges.hpp>` exports every range form, and
-  `<xstd/ints/bit.hpp>` exports it beside the integer forms.
+  `<xstd/ints/bit/ranges.hpp>` exports every range form, and `<xstd/ints/bit.hpp>` exports it beside the integer
+  forms (#423).
+- A header under `<xstd/ints/bit/>` declares the integer forms alone, so `<xstd/ints/bit/popcount.hpp>` preprocesses
+  to about 11 thousand lines rather than 70 thousand, and none of them includes `<functional>` (#423).
 
 ### How it is checked
 
-- CI runs on rhalbersma/cpp-ci v0.22.0, whose layering check classifies `bit/ranges` as a folder nested in `bit`.
+- CI runs on rhalbersma/cpp-ci v0.22.0, whose layering check classifies `bit/ranges` as a folder nested in `bit`
+  (#423).
 
 ## 0.3.0 (2026-12-16)
 
