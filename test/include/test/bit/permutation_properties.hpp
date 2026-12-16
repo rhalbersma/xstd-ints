@@ -6,18 +6,18 @@
 #ifndef TEST_BIT_PERMUTATION_PROPERTIES_HPP
 #define TEST_BIT_PERMUTATION_PROPERTIES_HPP
 
-#include <xstd/ints/bit/bit_compress.hpp>                    // bit_compress
-#include <xstd/ints/bit/bit_expand.hpp>                      // bit_expand
-#include <xstd/ints/bit/detail/intrinsic/block_compress.hpp> // IWYU pragma: keep; block_compress, where PEXT is fast
-#include <xstd/ints/bit/detail/intrinsic/block_expand.hpp>   // IWYU pragma: keep; block_expand, where PDEP is fast
-#include <xstd/ints/bit/detail/intrinsic/bmi2.hpp>           // IWYU pragma: keep; XSTD_INTS_HAS_FAST_BMI2, read only by the preprocessor
-#include <xstd/ints/bit/detail/portable/block_compress.hpp>  // block_compress_by_rank
-#include <xstd/ints/bit/detail/portable/block_expand.hpp>    // block_expand_by_select, block_expand_by_walk
-#include <xstd/ints/bit/popcount.hpp>                        // popcount
-#include <xstd/ints/limits.hpp>                              // numeric_limits
-#include <test/bit/oracle.hpp>                               // oracle_bit_compress, oracle_bit_expand
-#include <test/bit/shift_count.hpp>                          // shift_count_t
-#include <cstddef>                                           // size_t
+#include <xstd/ints/bit/bit_compress.hpp>              // bit_compress
+#include <xstd/ints/bit/bit_expand.hpp>                // bit_expand
+#include <xstd/ints/bit/detail/intrinsic/bmi2.hpp>     // IWYU pragma: keep; XSTD_INTS_HAS_FAST_BMI2, read only by the preprocessor
+#include <xstd/ints/bit/detail/intrinsic/compress.hpp> // IWYU pragma: keep; compress, where PEXT is fast
+#include <xstd/ints/bit/detail/intrinsic/expand.hpp>   // IWYU pragma: keep; expand, where PDEP is fast
+#include <xstd/ints/bit/detail/portable/compress.hpp>  // compress_by_rank
+#include <xstd/ints/bit/detail/portable/expand.hpp>    // expand_by_select, expand_by_walk
+#include <xstd/ints/bit/popcount.hpp>                  // popcount
+#include <xstd/ints/limits.hpp>                        // numeric_limits
+#include <test/bit/oracle.hpp>                         // oracle_bit_compress, oracle_bit_expand
+#include <test/bit/shift_count.hpp>                    // shift_count_t
+#include <cstddef>                                     // size_t
 
 // What compression and expansion owe each other and their oracles, shared by the unit tests and the fuzzer.
 namespace test {
@@ -44,9 +44,9 @@ template<class T, class Compress, class Expand>
         -> bool
 {
         namespace portable = xstd::ints::detail::portable;
-        return portable::block_expand_by_walk(src, mask) == portable::block_expand_by_select(src, mask) and
-               round_trips(src, mask, portable::block_compress_by_rank, portable::block_expand_by_walk) and
-               round_trips(src, mask, portable::block_compress_by_rank, portable::block_expand_by_select);
+        return portable::expand_by_walk(src, mask) == portable::expand_by_select(src, mask) and
+               round_trips(src, mask, portable::compress_by_rank, portable::expand_by_walk) and
+               round_trips(src, mask, portable::compress_by_rank, portable::expand_by_select);
 }
 
 #ifdef XSTD_INTS_HAS_FAST_BMI2
@@ -61,9 +61,9 @@ template<class U>
         namespace portable  = xstd::ints::detail::portable;
         auto const s        = static_cast<U>(src);
         auto const m        = static_cast<U>(mask);
-        auto const compress = [](U x, U y) -> U { return intrinsic::block_compress(x, y); };
-        auto const expand   = [](U x, U y) -> U { return intrinsic::block_expand(x, y); };
-        return compress(s, m) == portable::block_compress_by_rank(s, m) and expand(s, m) == portable::block_expand_by_walk(s, m) and
+        auto const compress = [](U x, U y) -> U { return intrinsic::compress(x, y); };
+        auto const expand   = [](U x, U y) -> U { return intrinsic::expand(x, y); };
+        return compress(s, m) == portable::compress_by_rank(s, m) and expand(s, m) == portable::expand_by_walk(s, m) and
                round_trips(s, m, compress, expand);
 }
 

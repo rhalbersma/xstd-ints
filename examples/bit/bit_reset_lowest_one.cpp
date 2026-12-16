@@ -3,11 +3,12 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <xstd/ints/bit/bit_reset_lowest_one.hpp> // bit_reset_lowest_one
-#include <xstd/ints/bit/countr_zero.hpp>          // countr_zero
-#include <array>                                  // array
-#include <cstdint>                                // uint64_t, uint8_t
-#include <print>                                  // println
+#include <xstd/ints/bit/bit_reset_lowest_one.hpp>        // bit_reset_lowest_one
+#include <xstd/ints/bit/ranges/bit_reset_lowest_one.hpp> // ranges::bit_reset_lowest_one
+#include <xstd/ints/bit/countr_zero.hpp>                 // countr_zero
+#include <array>                                         // array
+#include <cstdint>                                       // uint64_t, uint8_t
+#include <print>                                         // println
 
 auto main() -> int
 {
@@ -18,6 +19,6 @@ auto main() -> int
 
         // In place over two blocks: the first block with a one gives it up, and the rest are left alone.
         auto blocks = std::array<std::uint64_t, 2>{0, 0b1100};
-        xstd::bit_reset_lowest_one(blocks, blocks);
+        xstd::ranges::bit_reset_lowest_one(blocks, blocks);
         std::println("blocks: {}, {}", blocks[0], blocks[1]);
 }

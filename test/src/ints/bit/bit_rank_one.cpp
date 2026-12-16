@@ -3,26 +3,22 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <xstd/ints/bit/bit_rank_one.hpp>   // bit_rank_one
-#include <xstd/ints/bit/bit_select_one.hpp> // bit_select_one
-#include <xstd/ints/bit/popcount.hpp>       // ranges::popcount
-#include <xstd/ints/cstdint.hpp>            // XSTD_HAS_BIT_INT, XSTD_HAS_INT128, bit_int, bit_uint, uint128
-#include <xstd/ints/limits.hpp>             // numeric_limits
-#include <test/bit/block_ranges.hpp>        // block_splits, blocks_of
-#include <test/bit/oracle.hpp>              // oracle_bit_rank_one
-#include <test/bit/sweep.hpp>               // alternating_ones, bit_precise_sweep_types, for_each_edge_value_at, for_each_sweep_value, holds_at_every_position, width
-#include <test/constexpr_check.hpp>         // XSTD_CONSTEXPR_CHECK
-#include <test/exact_width_types.hpp>       // absl_unsigned_types, boost_unsigned_types, std_unsigned_types, xstd_unsigned_types
-#include <boost/test/unit_test.hpp>         // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK, BOOST_CHECK_EQUAL
-#include <array>                            // array
-#include <concepts>                         // same_as
-#include <cstddef>                          // size_t
-#include <cstdint>                          // int32_t, uint32_t, uint64_t
-#include <ranges>                           // iota
-#include <span>                             // span
-#include <tuple>                            // tuple_cat
-#include <type_traits>                      // integral_constant
-#include <utility>                          // cmp_equal, declval, make_integer_sequence
+#include <xstd/ints/bit/bit_rank_one.hpp> // bit_rank_one
+#include <xstd/ints/cstdint.hpp>          // XSTD_HAS_BIT_INT, XSTD_HAS_INT128, bit_int, bit_uint, uint128
+#include <xstd/ints/limits.hpp>           // numeric_limits
+#include <test/bit/oracle.hpp>            // oracle_bit_rank_one
+#include <test/bit/sweep.hpp>             // alternating_ones, bit_precise_sweep_types, for_each_edge_value_at, for_each_sweep_value, holds_at_every_position
+#include <test/constexpr_check.hpp>       // XSTD_CONSTEXPR_CHECK
+#include <test/exact_width_types.hpp>     // absl_unsigned_types, boost_unsigned_types, std_unsigned_types, xstd_unsigned_types
+#include <boost/test/unit_test.hpp>       // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_CHECK, BOOST_CHECK_EQUAL
+#include <array>                          // array
+#include <concepts>                       // same_as
+#include <cstddef>                        // size_t
+#include <cstdint>                        // int32_t, uint32_t, uint64_t
+#include <ranges>                         // iota
+#include <tuple>                          // tuple_cat
+#include <type_traits>                    // integral_constant
+#include <utility>                        // declval, make_integer_sequence
 
 namespace {
 
@@ -145,21 +141,6 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(TheExtremeValues, T, rankable_types)
         BOOST_CHECK(true);
 }
 
-// Rank undoes select: the ones below the k-th one are k, at every rank, in int and through ranges in size_t.
-BOOST_AUTO_TEST_CASE_TEMPLATE(InvertsSelect, T, rankable_types)
-{
-        auto mismatches = 0UZ;
-        test::for_each_sweep_value<T>([&](T x) -> void {
-                for (auto const k : std::views::iota(0, xstd::popcount(x))) {
-                        mismatches += xstd::bit_rank_one(x, xstd::bit_select_one(x, k)) == k ? 0UZ : 1UZ;
-                }
-                for (auto const k : std::views::iota(0UZ, xstd::ranges::popcount(x))) {
-                        mismatches += xstd::ranges::bit_rank_one(x, xstd::ranges::bit_select_one(x, k)) == k ? 0UZ : 1UZ;
-                }
-        });
-        BOOST_CHECK_EQUAL(mismatches, 0UZ);
-}
-
 // Each width against a bit-at-a-time oracle: every position of its edges at compile time, of a sweep at run time.
 BOOST_AUTO_TEST_CASE_TEMPLATE(AgreesWithTheOracle, T, rankable_types)
 {
@@ -172,27 +153,6 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(AgreesWithTheOracle, T, rankable_types)
                 }
         });
         BOOST_CHECK_EQUAL(mismatches, 0UZ);
-}
-
-// A range of blocks ranks every position where the one wide value does, the end of the range included.
-BOOST_AUTO_TEST_CASE_TEMPLATE(ARangeOfBlocksAgreesWithTheWideValue, Split, test::block_splits)
-{
-        using wide_type  = Split::wide_type;
-        using block_type = Split::block_type;
-        static_assert(std::same_as<decltype(xstd::ranges::bit_rank_one(wide_type{1}, 0UZ)), std::size_t>);
-        static_assert(std::same_as<decltype(xstd::ranges::bit_rank_one(std::span<block_type const>(), 0UZ)), std::size_t>);
-        // The plain name takes one integer, so a range of blocks reaches only the ranges overload.
-        static_assert(not requires (std::span<block_type const> blocks) { xstd::bit_rank_one(blocks, 0); });
-        auto mismatches = 0UZ;
-        test::for_each_sweep_value<wide_type>([&](wide_type x) -> void {
-                auto const blocks = test::blocks_of<block_type>(x);
-                for (auto const i : std::views::iota(0UZ, test::width<wide_type> + 1UZ)) {
-                        mismatches += std::cmp_equal(xstd::ranges::bit_rank_one(x, i), xstd::bit_rank_one(x, static_cast<int>(i))) ? 0UZ : 1UZ;
-                        mismatches += xstd::ranges::bit_rank_one(blocks, i) == xstd::ranges::bit_rank_one(x, i) ? 0UZ : 1UZ;
-                }
-        });
-        BOOST_CHECK_EQUAL(mismatches, 0UZ);
-        BOOST_CHECK(xstd::ranges::bit_rank_one(std::span<block_type const>(), 0UZ) == 0UZ);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

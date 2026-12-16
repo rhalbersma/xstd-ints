@@ -3,14 +3,14 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <xstd/ints/bit/bit_rank_one.hpp>    // ranges::bit_rank_one
-#include <xstd/ints/bit/bit_select_one.hpp>  // ranges::bit_select_one
-#include <xstd/ints/bit/bit_select_zero.hpp> // ranges::bit_select_zero
-#include <xstd/ints/bit/popcount.hpp>        // ranges::popcount
-#include <xstd/ints/bit/shl.hpp>             // shl
-#include <array>                             // array
-#include <cstdint>                           // uint64_t
-#include <print>                             // println
+#include <xstd/ints/bit/ranges/bit_rank_one.hpp>    // ranges::bit_rank_one
+#include <xstd/ints/bit/ranges/bit_select_one.hpp>  // ranges::bit_select_one
+#include <xstd/ints/bit/ranges/bit_select_zero.hpp> // ranges::bit_select_zero
+#include <xstd/ints/bit/ranges/popcount.hpp>        // ranges::popcount
+#include <xstd/ints/bit/ranges/shl.hpp>             // ranges::shl
+#include <array>                                    // array
+#include <cstdint>                                  // uint64_t
+#include <print>                                    // println
 
 auto main() -> int
 {
@@ -28,6 +28,6 @@ auto main() -> int
         std::println("ones below bit 64: {}", xstd::ranges::bit_rank_one(bits, 64UZ));
 
         // In place: the output is the input, and the bit at 63 carries into the next block.
-        xstd::shl(bits, 1, bits);
+        xstd::ranges::shl(bits, 1, bits);
         std::println("after shl by 1, ones: {}, the lowest at bit {}", xstd::ranges::popcount(bits), xstd::ranges::bit_select_one(bits, 0UZ).position);
 }

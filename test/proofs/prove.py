@@ -8,14 +8,14 @@
 
 Each claim is a formula Z3 must find no counterexample to; together they prove, for every input:
 
-- block_reverse_by_swaps is RBIT, directly.
-- block_compress_by_rank is PEXT, and block_expand_by_walk and block_expand_by_select are PDEP, by an inductive
+- reverse_by_swaps is RBIT, directly.
+- compress_by_rank is PEXT, and expand_by_walk and expand_by_select are PDEP, by an inductive
   invariant per loop: it holds on entry, one pass of the body keeps it while a variable falls, so the loop ends, and on
   exit it makes the result a closed form of the instruction, which a further claim proves equal to the SDM's
   pseudocode. Every shift is within the width wherever the C++ executes it.
-- block_select_one_by_broadword finds the k-th one wherever k < popcount(x): its counts are the prefix populations of the
+- select_one_by_broadword finds the k-th one wherever k < popcount(x): its counts are the prefix populations of the
   bytes, and from any such counts the rest of the kernel lands on the k-th one, a case for each byte and each bit
-  within it. block_expand_by_select relies on this, not on the select's code, and meets its precondition at every call.
+  within it. expand_by_select relies on this, not on the select's code, and meets its precondition at every call.
 
 Three mutants, each a kernel with one deliberate error, must be refuted, which shows a passing proof is not vacuous.
 
@@ -75,7 +75,7 @@ def with_obligations(o, formula):
 
 # Claims: each maps a Z3Ops to the formula to prove valid, obligations included.
 
-def reverse_is_rbit(o, reverse=kernels.block_reverse_by_swaps):
+def reverse_is_rbit(o, reverse=kernels.reverse_by_swaps):
     (x,) = words(o, "x")
     return reverse(o, x) == specifications.rbit(o, x)
 
@@ -227,19 +227,19 @@ def claims(width):
     """Every claim at this width, in order, as (name, builder, expected to hold)."""
     found = [
         ("select_in_byte holds the k-th one of every byte, entry by entry", lambda o: kernels.select_in_byte_holds(), True),
-        ("block_reverse_by_swaps is RBIT", reverse_is_rbit, True),
+        ("reverse_by_swaps is RBIT", reverse_is_rbit, True),
         ("PEXT's closed form is the SDM's", closed_pext_is_sdm, True),
         ("PDEP's closed form is the SDM's", closed_pdep_is_sdm, True),
     ]
-    found += [(f"block_compress_by_rank: invariant on {part}", compress_claim(part), True) for part in ("entry", "pass", "exit")]
-    found += [(f"block_expand_by_walk: invariant on {part}", walk_claim(part), True) for part in ("entry", "pass", "exit")]
-    found += [("block_select_one_by_broadword: counts are prefix populations", select_counts_claim, True),
-              ("block_select_one_by_broadword: the byte found lies within the word", select_byte_in_range, True)]
-    found += [(f"block_select_one_by_broadword: byte {byte}, bit {bit}", select_case(byte, bit), True)
+    found += [(f"compress_by_rank: invariant on {part}", compress_claim(part), True) for part in ("entry", "pass", "exit")]
+    found += [(f"expand_by_walk: invariant on {part}", walk_claim(part), True) for part in ("entry", "pass", "exit")]
+    found += [("select_one_by_broadword: counts are prefix populations", select_counts_claim, True),
+              ("select_one_by_broadword: the byte found lies within the word", select_byte_in_range, True)]
+    found += [(f"select_one_by_broadword: byte {byte}, bit {bit}", select_case(byte, bit), True)
               for byte in range(width // 8) for bit in range(8)]
-    found += [("block_select_zero_by_broadword: the one it selects in the complement is the zero", zero_select_is_one_select_of_the_complement, True)]
-    found += [(f"block_expand_by_select: invariant on {part}", select_expand_claim(part), True) for part in ("entry", "precondition", "exit")]
-    found += [(f"block_expand_by_select: invariant on a pass selecting position {c}", select_expand_claim("pass", c), True)
+    found += [("select_zero_by_broadword: the one it selects in the complement is the zero", zero_select_is_one_select_of_the_complement, True)]
+    found += [(f"expand_by_select: invariant on {part}", select_expand_claim(part), True) for part in ("entry", "precondition", "exit")]
+    found += [(f"expand_by_select: invariant on a pass selecting position {c}", select_expand_claim("pass", c), True)
               for c in range(width)]
     found += [
         ("mutant: a reversal without its swap of bit pairs", lambda o: reverse_is_rbit(o, reverse_without_pairs), False),

@@ -1,9 +1,9 @@
 # Ranges of blocks
 
-Every function of [`<xstd/ints/bit.hpp>`](index.md) has an overload over a range of blocks, declared in the header
-that declares its word form. An xstd extension: the standard's `<bit>` takes one integer. The counts, `bit_width`,
-the selects and the ranks live in `xstd::ranges`, beside an overload for one word, and count in `size_t`; the rest
-live in `xstd`.
+Every function of [`<xstd/ints/bit.hpp>`](index.md) but `bit_select_result` has an overload over a range of blocks in
+`xstd::ranges`, declared in a header of its own name under `<xstd/ints/bit/ranges/>`, as `ranges::rotl` is in
+`<xstd/ints/bit/ranges/rotl.hpp>`. An xstd extension: the standard's `<bit>` takes one integer. The counts,
+`bit_width`, the selects and the ranks also take one word, read as a range of one block, and count in `size_t`.
 
 ```cpp
 namespace xstd::ranges {
@@ -32,9 +32,8 @@ namespace xstd::ranges {
   template<unsigned_integer T> constexpr auto bit_select_zero(T x, size_t k) -> size_t;
   template<unsigned_integer T> constexpr auto bit_rank_one(T x, size_t i) -> size_t;
   template<unsigned_integer T> constexpr auto bit_rank_zero(T x, size_t i) -> size_t;
-}
 
-namespace xstd {
+  // the power of two
   template<block_range R> constexpr auto has_single_bit(R const& blocks) noexcept(see below) -> bool;
 
   // writing to an output range
@@ -121,7 +120,8 @@ Let `B` be the number of bits of the range, its size times the width of a block,
 ### Remarks
 
 - Counts and positions are `size_t`, where the `int` forms in `xstd` follow `<bit>`: a range can hold more bits than
-  an `int` counts. `xstd::popcount(blocks)` and `xstd::bit_rank_one(blocks, i)` do not compile, as `std::popcount(blocks)` does not.
+  an `int` counts. No overload in `xstd` takes a range: `xstd::popcount(blocks)` and `xstd::rotl(blocks, s, out)` do
+  not compile, as `std::popcount(blocks)` does not.
 - `out` may be an input, so each overload is its own in-place form. `bit_compress` and `bit_expand` take `out` as
   either the source or the mask.
 - Left is towards the high bit of the last block, as a word's left is towards its high bit.
@@ -157,4 +157,4 @@ Output:
 | [`bit_select_result`](bit_select_result.md) | what the selects return |
 | [`bit_select_one`](bit_select_one.md), [`bit_select_zero`](bit_select_zero.md) | the word forms, with their precondition |
 | [`bit_rank_one`](bit_rank_one.md), [`bit_rank_zero`](bit_rank_zero.md) | the word forms, with their precondition |
-| [`<xstd/ints/bit.hpp>`](index.md) | the word forms of all of them |
+| [`<xstd/ints/bit.hpp>`](index.md) | the word forms of all of them, and every header here |

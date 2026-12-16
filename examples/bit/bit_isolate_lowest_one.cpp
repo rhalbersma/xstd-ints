@@ -3,10 +3,11 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <xstd/ints/bit/bit_isolate_lowest_one.hpp> // bit_isolate_lowest_one
-#include <array>                                    // array
-#include <cstdint>                                  // uint64_t, uint8_t
-#include <print>                                    // println
+#include <xstd/ints/bit/bit_isolate_lowest_one.hpp>        // bit_isolate_lowest_one
+#include <xstd/ints/bit/ranges/bit_isolate_lowest_one.hpp> // ranges::bit_isolate_lowest_one
+#include <array>                                           // array
+#include <cstdint>                                         // uint64_t, uint8_t
+#include <print>                                           // println
 
 auto main() -> int
 {
@@ -18,6 +19,6 @@ auto main() -> int
 
         // In place over two blocks: only the lowest one of the wide value survives.
         auto blocks = std::array<std::uint64_t, 2>{0, 0b1100};
-        xstd::bit_isolate_lowest_one(blocks, blocks);
+        xstd::ranges::bit_isolate_lowest_one(blocks, blocks);
         std::println("blocks: {}, {}", blocks[0], blocks[1]);
 }

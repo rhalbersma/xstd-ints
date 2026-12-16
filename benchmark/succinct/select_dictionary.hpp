@@ -6,13 +6,13 @@
 #ifndef XSTD_INTS_BENCH_SUCCINCT_SELECT_DICTIONARY_HPP
 #define XSTD_INTS_BENCH_SUCCINCT_SELECT_DICTIONARY_HPP
 
-#include <xstd/ints/bit/bit_select_one.hpp> // ranges::bit_select_one
-#include <xstd/ints/bit/popcount.hpp>       // popcount
-#include <algorithm>                        // upper_bound
-#include <cstddef>                          // size_t
-#include <cstdint>                          // uint64_t
-#include <span>                             // span
-#include <vector>                           // vector
+#include <xstd/ints/bit/popcount.hpp>              // popcount
+#include <xstd/ints/bit/ranges/bit_select_one.hpp> // ranges::bit_select_one
+#include <algorithm>                               // upper_bound
+#include <cstddef>                                 // size_t
+#include <cstdint>                                 // uint64_t
+#include <span>                                    // span
+#include <vector>                                  // vector
 
 // A rank/select dictionary as a user of xstd would write one: counts per block, sampled positions, then bit_select_one.
 namespace succinct {

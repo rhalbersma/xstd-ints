@@ -6,14 +6,14 @@
 #ifndef XSTD_INTS_CONSTANT_TIME_CASES_HPP
 #define XSTD_INTS_CONSTANT_TIME_CASES_HPP
 
-#include <xstd/ints/bit/detail/portable/block_compress.hpp>   // block_compress_by_rank
-#include <xstd/ints/bit/detail/portable/block_expand.hpp>     // block_expand_by_select, block_expand_by_walk
-#include <xstd/ints/bit/detail/portable/block_reverse.hpp>    // block_reverse_by_swaps
-#include <xstd/ints/bit/detail/portable/block_select_one.hpp> // block_select_one_by_broadword
-#include <array>                                              // array
-#include <bit>                                                // popcount
-#include <cstdint>                                            // uint64_t
-#include <string_view>                                        // string_view
+#include <xstd/ints/bit/detail/portable/compress.hpp>   // compress_by_rank
+#include <xstd/ints/bit/detail/portable/expand.hpp>     // expand_by_select, expand_by_walk
+#include <xstd/ints/bit/detail/portable/reverse.hpp>    // reverse_by_swaps
+#include <xstd/ints/bit/detail/portable/select_one.hpp> // select_one_by_broadword
+#include <array>                                        // array
+#include <bit>                                          // popcount
+#include <cstdint>                                      // uint64_t
+#include <string_view>                                  // string_view
 
 #ifdef __BMI2__
 #include <immintrin.h> // _pdep_u64, _pext_u64
@@ -44,7 +44,7 @@ namespace portable = xstd::ints::detail::portable;
 inline constexpr auto alternate = std::uint64_t{0x5555'5555'5555'5555};
 inline constexpr auto all_ones  = ~std::uint64_t{0};
 
-// A word with at least one one, and a rank below its population, as block_select_one_by_broadword requires.
+// A word with at least one one, and a rank below its population, as select_one_by_broadword requires.
 [[nodiscard]] constexpr auto selectable(std::uint64_t x, std::uint64_t r) noexcept
         -> inputs
 {
@@ -57,7 +57,7 @@ inline constexpr auto cases = std::array{
                 "reverse_by_swaps.word",
                 true,
                 false,
-                [](inputs in) noexcept -> std::uint64_t { return portable::block_reverse_by_swaps(in.a); },
+                [](inputs in) noexcept -> std::uint64_t { return portable::reverse_by_swaps(in.a); },
                 [](std::uint64_t, std::uint64_t) noexcept -> inputs { return {0, 0}; },
                 [](std::uint64_t r, std::uint64_t) noexcept -> inputs { return {r, 0}; },
         },
@@ -65,7 +65,7 @@ inline constexpr auto cases = std::array{
                 "select_by_broadword.dense",
                 true,
                 true,
-                [](inputs in) noexcept -> std::uint64_t { return portable::block_select_one_by_broadword(in.a, static_cast<unsigned>(in.b)); },
+                [](inputs in) noexcept -> std::uint64_t { return portable::select_one_by_broadword(in.a, static_cast<unsigned>(in.b)); },
                 [](std::uint64_t, std::uint64_t s) noexcept -> inputs { return selectable(all_ones, s); },
                 [](std::uint64_t r, std::uint64_t s) noexcept -> inputs { return selectable(r, s); },
         },
@@ -73,7 +73,7 @@ inline constexpr auto cases = std::array{
                 "select_by_broadword.one_bit",
                 true,
                 true,
-                [](inputs in) noexcept -> std::uint64_t { return portable::block_select_one_by_broadword(in.a, static_cast<unsigned>(in.b)); },
+                [](inputs in) noexcept -> std::uint64_t { return portable::select_one_by_broadword(in.a, static_cast<unsigned>(in.b)); },
                 [](std::uint64_t, std::uint64_t) noexcept -> inputs { return {std::uint64_t{1} << 63U, 0}; },
                 [](std::uint64_t r, std::uint64_t s) noexcept -> inputs { return selectable(r, s); },
         },
@@ -81,7 +81,7 @@ inline constexpr auto cases = std::array{
                 "expand_by_walk.source",
                 true,
                 false,
-                [](inputs in) noexcept -> std::uint64_t { return portable::block_expand_by_walk(in.a, in.b); },
+                [](inputs in) noexcept -> std::uint64_t { return portable::expand_by_walk(in.a, in.b); },
                 [](std::uint64_t, std::uint64_t) noexcept -> inputs { return {0, alternate}; },
                 [](std::uint64_t r, std::uint64_t) noexcept -> inputs { return {r, alternate}; },
         },
@@ -89,7 +89,7 @@ inline constexpr auto cases = std::array{
                 "expand_by_walk.mask",
                 false,
                 true,
-                [](inputs in) noexcept -> std::uint64_t { return portable::block_expand_by_walk(in.a, in.b); },
+                [](inputs in) noexcept -> std::uint64_t { return portable::expand_by_walk(in.a, in.b); },
                 [](std::uint64_t r, std::uint64_t) noexcept -> inputs { return {r, 1}; },
                 [](std::uint64_t r, std::uint64_t s) noexcept -> inputs { return {r, s}; },
         },
@@ -97,7 +97,7 @@ inline constexpr auto cases = std::array{
                 "compress_by_rank.source",
                 true,
                 false,
-                [](inputs in) noexcept -> std::uint64_t { return portable::block_compress_by_rank(in.a, in.b); },
+                [](inputs in) noexcept -> std::uint64_t { return portable::compress_by_rank(in.a, in.b); },
                 [](std::uint64_t, std::uint64_t) noexcept -> inputs { return {0, all_ones}; },
                 [](std::uint64_t r, std::uint64_t) noexcept -> inputs { return {r, all_ones}; },
         },
@@ -105,7 +105,7 @@ inline constexpr auto cases = std::array{
                 "expand_by_select.source",
                 true,
                 false,
-                [](inputs in) noexcept -> std::uint64_t { return portable::block_expand_by_select(in.a, in.b); },
+                [](inputs in) noexcept -> std::uint64_t { return portable::expand_by_select(in.a, in.b); },
                 [](std::uint64_t, std::uint64_t) noexcept -> inputs { return {0, all_ones}; },
                 [](std::uint64_t r, std::uint64_t) noexcept -> inputs { return {r, all_ones}; },
         },

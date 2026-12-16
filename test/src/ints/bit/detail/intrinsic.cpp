@@ -3,29 +3,29 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#include <xstd/ints/bit/detail/block_compress.hpp>             // block_compress
-#include <xstd/ints/bit/detail/block_expand.hpp>               // block_expand
-#include <xstd/ints/bit/detail/block_reverse.hpp>              // block_reverse
-#include <xstd/ints/bit/detail/block_select_one.hpp>           // block_select_one
-#include <xstd/ints/bit/detail/block_select_zero.hpp>          // block_select_zero
-#include <xstd/ints/bit/detail/intrinsic/block_reverse.hpp>    // IWYU pragma: keep; block_reverse and XSTD_INTS_HAS_BUILTIN_BITREVERSE, where the compiler or the target mirrors a block
-#include <xstd/ints/bit/detail/intrinsic/bmi2.hpp>             // IWYU pragma: keep; XSTD_INTS_HAS_FAST_BMI2, read only by the preprocessor
-#include <xstd/ints/bit/detail/intrinsic/gfni.hpp>             // IWYU pragma: keep; XSTD_INTS_HAS_GFNI, read only by the preprocessor
-#include <xstd/ints/bit/detail/intrinsic/rbit.hpp>             // IWYU pragma: keep; XSTD_INTS_HAS_RBIT, read only by the preprocessor
-#include <xstd/ints/bit/detail/portable/block_compress.hpp>    // block_compress_by_rank
-#include <xstd/ints/bit/detail/portable/block_expand.hpp>      // block_expand_by_select, block_expand_by_walk
-#include <xstd/ints/bit/detail/portable/block_reverse.hpp>     // block_reverse_by_swaps
-#include <xstd/ints/bit/detail/portable/block_select_one.hpp>  // block_select_one_by_broadword
-#include <xstd/ints/bit/detail/portable/block_select_zero.hpp> // block_select_zero_by_broadword
-#include <test/bit/oracle.hpp>                                 // IWYU pragma: keep; oracle_bit_reverse, where the compiler or the target mirrors a block
-#include <test/bit/permutation_properties.hpp>                 // IWYU pragma: keep; intrinsics_agree, where PEXT and PDEP are fast
-#include <test/bit/select_properties.hpp>                      // IWYU pragma: keep; intrinsic_select_agrees, where PDEP is fast
-#include <test/bit/sweep.hpp>                                  // for_each_sweep_pair, next_pseudo_random
-#include <boost/test/unit_test.hpp>                            // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK_EQUAL, BOOST_TEST_MESSAGE
-#include <bit>                                                 // popcount
-#include <cstddef>                                             // size_t
-#include <cstdint>                                             // uint64_t
-#include <ranges>                                              // iota
+#include <xstd/ints/bit/detail/compress.hpp>             // compress
+#include <xstd/ints/bit/detail/expand.hpp>               // expand
+#include <xstd/ints/bit/detail/intrinsic/bmi2.hpp>       // IWYU pragma: keep; XSTD_INTS_HAS_FAST_BMI2, read only by the preprocessor
+#include <xstd/ints/bit/detail/intrinsic/gfni.hpp>       // IWYU pragma: keep; XSTD_INTS_HAS_GFNI, read only by the preprocessor
+#include <xstd/ints/bit/detail/intrinsic/rbit.hpp>       // IWYU pragma: keep; XSTD_INTS_HAS_RBIT, read only by the preprocessor
+#include <xstd/ints/bit/detail/intrinsic/reverse.hpp>    // IWYU pragma: keep; reverse and XSTD_INTS_HAS_BUILTIN_BITREVERSE, where the compiler or the target mirrors a block
+#include <xstd/ints/bit/detail/portable/compress.hpp>    // compress_by_rank
+#include <xstd/ints/bit/detail/portable/expand.hpp>      // expand_by_select, expand_by_walk
+#include <xstd/ints/bit/detail/portable/reverse.hpp>     // reverse_by_swaps
+#include <xstd/ints/bit/detail/portable/select_one.hpp>  // select_one_by_broadword
+#include <xstd/ints/bit/detail/portable/select_zero.hpp> // select_zero_by_broadword
+#include <xstd/ints/bit/detail/reverse.hpp>              // reverse
+#include <xstd/ints/bit/detail/select_one.hpp>           // select_one
+#include <xstd/ints/bit/detail/select_zero.hpp>          // select_zero
+#include <test/bit/oracle.hpp>                           // IWYU pragma: keep; oracle_bit_reverse, where the compiler or the target mirrors a block
+#include <test/bit/permutation_properties.hpp>           // IWYU pragma: keep; intrinsics_agree, where PEXT and PDEP are fast
+#include <test/bit/select_properties.hpp>                // IWYU pragma: keep; intrinsic_select_agrees, where PDEP is fast
+#include <test/bit/sweep.hpp>                            // for_each_sweep_pair, next_pseudo_random
+#include <boost/test/unit_test.hpp>                      // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_SUITE, BOOST_AUTO_TEST_SUITE_END, BOOST_CHECK_EQUAL, BOOST_TEST_MESSAGE
+#include <bit>                                           // popcount
+#include <cstddef>                                       // size_t
+#include <cstdint>                                       // uint64_t
+#include <ranges>                                        // iota
 
 namespace {
 
@@ -60,14 +60,14 @@ BOOST_AUTO_TEST_CASE(TheRunTimeKernelsAgreeWithThePortableOnes)
 #endif
         auto mismatches = 0UZ;
         for_each_pair([&](std::size_t x, std::size_t m) -> void {
-                mismatches += xstd::ints::detail::block_compress(x, m) == portable::block_compress_by_rank(x, m) ? 0UZ : 1UZ;
-                mismatches += xstd::ints::detail::block_expand(x, m) == portable::block_expand_by_walk(x, m) ? 0UZ : 1UZ;
-                mismatches += xstd::ints::detail::block_expand(x, m) == portable::block_expand_by_select(x, m) ? 0UZ : 1UZ;
+                mismatches += xstd::ints::detail::compress(x, m) == portable::compress_by_rank(x, m) ? 0UZ : 1UZ;
+                mismatches += xstd::ints::detail::expand(x, m) == portable::expand_by_walk(x, m) ? 0UZ : 1UZ;
+                mismatches += xstd::ints::detail::expand(x, m) == portable::expand_by_select(x, m) ? 0UZ : 1UZ;
                 for (auto const k : std::views::iota(0U, static_cast<unsigned>(std::popcount(m)))) {
-                        mismatches += xstd::ints::detail::block_select_one(m, k) == portable::block_select_one_by_broadword(m, k) ? 0UZ : 1UZ;
+                        mismatches += xstd::ints::detail::select_one(m, k) == portable::select_one_by_broadword(m, k) ? 0UZ : 1UZ;
                 }
                 for (auto const k : std::views::iota(0U, static_cast<unsigned>(std::popcount(~m)))) {
-                        mismatches += xstd::ints::detail::block_select_zero(m, k) == portable::block_select_zero_by_broadword(m, k) ? 0UZ : 1UZ;
+                        mismatches += xstd::ints::detail::select_zero(m, k) == portable::select_zero_by_broadword(m, k) ? 0UZ : 1UZ;
                 }
         });
         BOOST_CHECK_EQUAL(mismatches, 0UZ);
@@ -87,8 +87,8 @@ BOOST_AUTO_TEST_CASE(TheRunTimeReversalAgreesWithThePortableKernel)
 #endif
         auto mismatches = 0UZ;
         for_each_pair([&](std::size_t x, std::size_t m) -> void {
-                mismatches += xstd::ints::detail::block_reverse(x) == portable::block_reverse_by_swaps(x) ? 0UZ : 1UZ;
-                mismatches += xstd::ints::detail::block_reverse(m) == portable::block_reverse_by_swaps(m) ? 0UZ : 1UZ;
+                mismatches += xstd::ints::detail::reverse(x) == portable::reverse_by_swaps(x) ? 0UZ : 1UZ;
+                mismatches += xstd::ints::detail::reverse(m) == portable::reverse_by_swaps(m) ? 0UZ : 1UZ;
         });
         BOOST_CHECK_EQUAL(mismatches, 0UZ);
 }
@@ -98,7 +98,7 @@ BOOST_AUTO_TEST_CASE(TheRunTimeReversalAgreesWithThePortableKernel)
 // Every overload at its own width, the 32-bit one included, against the bit-at-a-time oracle.
 BOOST_AUTO_TEST_CASE(TheIntrinsicsReverseAsTheOracle)
 {
-        auto const reverses = []<class U>(U x) -> bool { return xstd::ints::detail::intrinsic::block_reverse(x) == test::oracle_bit_reverse(x); };
+        auto const reverses = []<class U>(U x) -> bool { return xstd::ints::detail::intrinsic::reverse(x) == test::oracle_bit_reverse(x); };
 #ifdef XSTD_INTS_HAS_BUILTIN_BITREVERSE
         static_assert(reverses(0x0000'1234U) and reverses(0x0000'1234UL) and reverses(0x0000'1234ULL));
 #endif

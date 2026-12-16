@@ -68,19 +68,18 @@ namespace xstd {
 
   // what a selection over a range of blocks returns
   struct bit_select_result;
-
-  // every other function above, over a range of blocks: see Ranges of blocks
 }
 
 namespace xstd::ranges {
-  // the counts, bit_width, the selects and the ranks in size_t, over one word or a range of blocks: see Ranges of blocks
+  // every function above over a range of blocks, and the counts, bit_width, the selects and the ranks over one word
+  // in size_t: see Ranges of blocks
 }
 ```
 
 Each function also answers for a [range of blocks](block_ranges.md), a contiguous range of unsigned integers read as
-one wide integer, through an overload its own header declares. The counts, `bit_width`, the selects and the ranks
-take one in `xstd::ranges`, beside an overload for one word, and count in `size_t`; their names in
-`xstd` take one integer and count in `int`, as `<bit>`'s do.
+one wide integer, through an overload in `xstd::ranges` that a header of its own name under `<xstd/ints/bit/ranges/>`
+declares. The names in `xstd` take one integer and count in `int`, as `<bit>`'s do; a header under
+`<xstd/ints/bit/>` declares only those, and costs none of the machinery a range needs.
 
 | Header | Declares |
 | :----- | :------- |
@@ -110,7 +109,7 @@ take one in `xstd::ranges`, beside an overload for one word, and count in `size_
 | [`<xstd/ints/bit/shl.hpp>`](shl.md) | `shl` |
 | [`<xstd/ints/bit/shr.hpp>`](shl.md) | `shr` |
 
-The umbrella exports each header under `<xstd/ints/bit/>`, one function to a header.
+The umbrella exports each header under `<xstd/ints/bit/>` and `<xstd/ints/bit/ranges/>`, one function to a header.
 
 Each function here is one overload set. Its first overload forwards to the standard function, constrained on the
 standard call with the same arguments being well-formed rather than on `std::unsigned_integral`, which admits `bool` and

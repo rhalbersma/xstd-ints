@@ -5,8 +5,6 @@
 ```cpp
 template<unsigned_integer T>
   constexpr auto bit_isolate_lowest_one(T x) noexcept(nothrow_const_operators<T>) -> T;
-template<block_range R, block-output-range<R> Out>
-  constexpr auto bit_isolate_lowest_one(R const& blocks, Out&& out) -> void;
 ```
 
 The lowest one of an unsigned integer on its own. An xstd extension: no paper proposes it, and it has no `<bit>` counterpart to forward to.
@@ -16,8 +14,6 @@ The lowest one of an unsigned integer on its own. An xstd extension: no paper pr
 | Parameter | Meaning |
 | :-------- | :------ |
 | `x` | the value whose lowest one is taken |
-| `blocks` | a [range of blocks](block_ranges.md), read as one wide integer |
-| `out` | where the result is written, as many blocks as `blocks`, which may be `blocks` itself |
 
 *Constraints:* `T` models `unsigned_integer`. `bool`, the character types, a signed type and a signed bit-precise type
 are turned away.
@@ -26,12 +22,10 @@ are turned away.
 
 *Returns:* The lowest one of `x` on its own: `x & -x`, and zero for zero.
 
-The range overload writes to `out` what the word form returns for the wide value. Every block is cleared but the first that has a one, which keeps only its lowest one.
 
 ### Exceptions
 
-- The word form has the exception specification `nothrow_const_operators<T>`.
-- The range overload is not `noexcept`: `out` must be as long as `blocks`, and either be it or lie apart from it.
+The exception specification is `nothrow_const_operators<T>`.
 
 ### Remarks
 
@@ -63,4 +57,4 @@ Output:
 | [`bit_reset_lowest_one`](bit_reset_lowest_one.md) | the rest of the value, without the one this keeps |
 | [`countr_zero`](countl_zero.md) | the position of the lowest one |
 | [`bit_floor`](has_single_bit.md) | the highest one on its own, this function's highest-bit counterpart |
-| [Ranges of blocks](block_ranges.md) | what the range overload reads and writes |
+| [`ranges::bit_isolate_lowest_one`](block_ranges.md) | the same over a range of blocks, in `<xstd/ints/bit/ranges/bit_isolate_lowest_one.hpp>` |

@@ -6,7 +6,6 @@
 #ifndef XSTD_INTS_BIT_COUNTR_ZERO_HPP
 #define XSTD_INTS_BIT_COUNTR_ZERO_HPP
 
-#include <xstd/ints/bit/detail/countr_zero_blocks.hpp> // IWYU pragma: export; ranges::countr_zero
-#include <xstd/ints/bit/detail/countr_zero.hpp>        // IWYU pragma: export; countr_zero
+#include <xstd/ints/bit/detail/countr_zero.hpp> // IWYU pragma: export; countr_zero
 
 #endif // XSTD_INTS_BIT_COUNTR_ZERO_HPP
