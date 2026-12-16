@@ -26,7 +26,7 @@ on:
 
 jobs:
   coverage:
-    uses: rhalbersma/cpp-ci/.github/workflows/coverage.yml@876927f275d877574c6023e87f3072edb42aaadc # v0.21.1
+    uses: rhalbersma/cpp-ci/.github/workflows/coverage.yml@6436a53c408260e43e6fc80f4ffa86070c4ee490 # v0.21.2
     with:
       fail_under_line: 100
       fail_under_branch: 100
