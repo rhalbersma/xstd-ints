@@ -3,13 +3,13 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#ifndef XSTD_INTS_DETAIL_ROTL_HPP
-#define XSTD_INTS_DETAIL_ROTL_HPP
+#ifndef XSTD_INTS_BIT_DETAIL_ROTL_HPP
+#define XSTD_INTS_BIT_DETAIL_ROTL_HPP
 
+#include <xstd/ints/bit/detail/shift_count.hpp>         // shift_count_t
+#include <xstd/ints/bit/detail/std_rotates.hpp>         // std_rotates_left
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/numeric_limits.hpp>          // numeric_limits
-#include <xstd/ints/detail/shift_count.hpp>             // shift_count_t
-#include <xstd/ints/detail/std_rotates.hpp>             // std_rotates_left
 #include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
 #include <bit>                                          // rotl
 
@@ -42,4 +42,4 @@ template<unsigned_integer T>
 
 } // namespace xstd
 
-#endif // XSTD_INTS_DETAIL_ROTL_HPP
+#endif // XSTD_INTS_BIT_DETAIL_ROTL_HPP

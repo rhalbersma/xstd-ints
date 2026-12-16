@@ -8,9 +8,9 @@
 
 #include <xstd/ints/bit/detail/block_range.hpp>     // block_digits, block_range, blocks_of
 #include <xstd/ints/bit/detail/low_bits.hpp>        // low_bits
+#include <xstd/ints/bit/detail/popcount.hpp>        // popcount
 #include <xstd/ints/bit/detail/popcount_blocks.hpp> // ranges::popcount
 #include <xstd/ints/detail/numeric_limits.hpp>      // numeric_limits
-#include <xstd/ints/detail/popcount.hpp>            // popcount
 #include <xstd/ints/detail/unsigned_integer.hpp>    // unsigned_integer
 #include <cassert>                                  // assert
 #include <cstddef>                                  // size_t

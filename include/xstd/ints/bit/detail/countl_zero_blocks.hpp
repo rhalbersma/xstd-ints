@@ -7,7 +7,7 @@
 #define XSTD_INTS_BIT_DETAIL_COUNTL_ZERO_BLOCKS_HPP
 
 #include <xstd/ints/bit/detail/block_range.hpp>         // block_digits, block_range, block_t, blocks_of, nothrow_blocks
-#include <xstd/ints/detail/countl_zero.hpp>             // countl_zero
+#include <xstd/ints/bit/detail/countl_zero.hpp>         // countl_zero
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
 #include <cstddef>                                      // size_t

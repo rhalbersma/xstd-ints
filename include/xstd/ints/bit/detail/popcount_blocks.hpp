@@ -7,8 +7,8 @@
 #define XSTD_INTS_BIT_DETAIL_POPCOUNT_BLOCKS_HPP
 
 #include <xstd/ints/bit/detail/block_range.hpp>         // block_range, blocks_of, nothrow_blocks
+#include <xstd/ints/bit/detail/popcount.hpp>            // popcount
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
-#include <xstd/ints/detail/popcount.hpp>                // popcount
 #include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
 #include <cstddef>                                      // size_t
 

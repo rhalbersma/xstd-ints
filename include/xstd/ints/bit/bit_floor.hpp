@@ -6,11 +6,12 @@
 #ifndef XSTD_INTS_BIT_BIT_FLOOR_HPP
 #define XSTD_INTS_BIT_BIT_FLOOR_HPP
 
-#include <xstd/ints/bit/detail/block_range.hpp>         // aliases_exactly_or_not_at_all, block_digits, block_output_range, block_range, block_t, blocks_of
+#include <xstd/ints/bit/detail/bit_width.hpp>           // bit_width
+#include <xstd/ints/bit/detail/block_output_range.hpp>  // aliases_exactly_or_not_at_all, block_output_range
+#include <xstd/ints/bit/detail/block_range.hpp>         // block_digits, block_range, block_t, blocks_of
 #include <xstd/ints/bit/detail/countl_zero_blocks.hpp>  // ranges::countl_zero
-#include <xstd/ints/detail/bit_width.hpp>               // bit_width
+#include <xstd/ints/bit/detail/shift_count.hpp>         // shift_count_t
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
-#include <xstd/ints/detail/shift_count.hpp>             // shift_count_t
 #include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
 #include <algorithm>                                    // fill
 #include <bit>                                          // bit_floor

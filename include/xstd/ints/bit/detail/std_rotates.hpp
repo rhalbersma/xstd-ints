@@ -3,8 +3,8 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#ifndef XSTD_INTS_DETAIL_STD_ROTATES_HPP
-#define XSTD_INTS_DETAIL_STD_ROTATES_HPP
+#ifndef XSTD_INTS_BIT_DETAIL_STD_ROTATES_HPP
+#define XSTD_INTS_BIT_DETAIL_STD_ROTATES_HPP
 
 #include <xstd/ints/detail/numeric_limits.hpp> // numeric_limits
 #include <bit>                                 // has_single_bit, rotl, rotr
@@ -29,4 +29,4 @@ inline constexpr auto std_rotates_right = requires (T x, int s) { std::rotr(x, s
 
 } // namespace xstd::ints::detail
 
-#endif // XSTD_INTS_DETAIL_STD_ROTATES_HPP
+#endif // XSTD_INTS_BIT_DETAIL_STD_ROTATES_HPP

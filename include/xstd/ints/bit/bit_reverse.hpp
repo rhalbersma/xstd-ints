@@ -6,7 +6,8 @@
 #ifndef XSTD_INTS_BIT_BIT_REVERSE_HPP
 #define XSTD_INTS_BIT_BIT_REVERSE_HPP
 
-#include <xstd/ints/bit/detail/block_range.hpp>         // aliases_exactly_or_not_at_all, block_output_range, block_range, block_t, blocks_of, mirror_range
+#include <xstd/ints/bit/detail/block_output_range.hpp>  // aliases_exactly_or_not_at_all, block_output_range, mirror_range
+#include <xstd/ints/bit/detail/block_range.hpp>         // block_range, block_t, blocks_of
 #include <xstd/ints/bit/detail/block_reverse.hpp>       // block_reverse
 #include <xstd/ints/bit/detail/mirror_blocks.hpp>       // mirror_blocks
 #include <xstd/ints/bit/detail/std_permutes_bits.hpp>   // XSTD_HAS_STD_BIT_PERMUTATIONS, std_permutes_bits

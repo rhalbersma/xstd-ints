@@ -6,7 +6,8 @@
 #ifndef XSTD_INTS_BIT_SHR_HPP
 #define XSTD_INTS_BIT_SHR_HPP
 
-#include <xstd/ints/bit/detail/block_range.hpp>         // aliases_exactly_or_not_at_all, block_digits, block_output_range, block_range, block_t, blocks_of
+#include <xstd/ints/bit/detail/block_output_range.hpp>  // aliases_exactly_or_not_at_all, block_output_range
+#include <xstd/ints/bit/detail/block_range.hpp>         // block_digits, block_range, block_t, blocks_of
 #include <xstd/ints/bit/detail/shift.hpp>               // shift, shift_direction
 #include <xstd/ints/bit/detail/shift_blocks.hpp>        // capped_magnitude, shift_blocks_left, shift_blocks_right
 #include <xstd/ints/bit/detail/std_shifts.hpp>          // XSTD_HAS_STD_SHIFTS, std_shifts

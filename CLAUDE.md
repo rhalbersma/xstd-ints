@@ -193,8 +193,8 @@ it. The folders under `include/xstd/ints/` come in three kinds:
 
 - **The shared `detail/` is the bottom.** It holds every definition more than one folder needs: the concepts and
   traits the rest is constrained on, `numeric_limits`, the 128-bit and bit-precise aliases, `div` and its result,
-  `sign`, `unsigned_abs`, the bit counts `bit_width`, `countl_zero`, `countr_zero`, `popcount` and `rotl`, and
-  `to_chars`. It includes no public xstd-ints header.
+  `sign`, `unsigned_abs` and `to_chars`. It includes no public xstd-ints header. What only one folder needs, such as
+  the bit counts `bit/` alone uses, sits in that folder's own `detail/`.
 - **The layers above it are fronts, side by side rather than stacked.** `bit/`, `charconv/`, `concepts/`, `cstdint/`,
   `cstdlib/`, `format/`, `limits/`, `memory/` and `type_traits/`: each public header re-exports what `detail/`
   defines, or builds on `detail/` and its own folder's `detail/`, and never on another layer.

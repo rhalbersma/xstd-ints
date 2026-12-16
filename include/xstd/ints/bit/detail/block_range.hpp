@@ -6,16 +6,13 @@
 #ifndef XSTD_INTS_BIT_DETAIL_BLOCK_RANGE_HPP
 #define XSTD_INTS_BIT_DETAIL_BLOCK_RANGE_HPP
 
+#include <xstd/ints/bit/detail/shift_count.hpp>         // shift_count_t
 #include <xstd/ints/detail/block_range.hpp>             // IWYU pragma: export; block_range
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/numeric_limits.hpp>          // numeric_limits
-#include <xstd/ints/detail/shift_count.hpp>             // shift_count_t
-#include <concepts>                                     // same_as
 #include <cstddef>                                      // size_t
-#include <functional>                                   // greater_equal
-#include <ranges>                                       // borrowed_range, contiguous_range, iota, range_reference_t, range_value_t, sized_range
+#include <ranges>                                       // data, range_value_t, size
 #include <span>                                         // span
-#include <type_traits>                                  // is_lvalue_reference_v
 
 namespace xstd::ints::detail {
 
@@ -37,29 +34,6 @@ template<block_range R>
         return std::span<block_t<R> const>(std::ranges::data(blocks), std::ranges::size(blocks));
 }
 
-// Where a result is written: blocks of the input's type in contiguous storage that outlives the call.
-template<class Out, class Block>
-concept block_output_range =
-        std::ranges::contiguous_range<Out> and std::ranges::sized_range<Out> and
-        std::same_as<std::ranges::range_reference_t<Out>, Block&> and
-        (std::is_lvalue_reference_v<Out> or std::ranges::borrowed_range<Out>);
-
-// An output may be the input itself, block for block, or lie wholly apart from it: an overlap in between is refused.
-template<class Block>
-[[nodiscard]] constexpr auto aliases_exactly_or_not_at_all(std::span<Block const> in, std::span<Block> out) noexcept
-        -> bool
-{
-        if consteval {
-                return true;
-        } else {
-                // Bitwise, not short-circuited: every operand is cheap, and an assert's condition should add no branch.
-                auto const at_or_after = std::greater_equal<Block const*>();
-                auto const same        = static_cast<unsigned>(in.data() == out.data()) & static_cast<unsigned>(in.size() == out.size());
-                auto const apart       = static_cast<unsigned>(at_or_after(in.data(), out.data() + out.size())) | static_cast<unsigned>(at_or_after(out.data(), in.data() + in.size()));
-                return (same | apart) != 0U;
-        }
-}
-
 // The block's worth of bits that starts at bit position at, with zeros where the range has ended.
 template<class Block>
 [[nodiscard]] constexpr auto block_at_bit(std::span<Block const> blocks, std::size_t at) noexcept(nothrow_const_operators<Block>)
@@ -77,28 +51,6 @@ template<class Block>
                 return low;
         }
         return static_cast<Block>(low | static_cast<Block>(blocks[index + 1UZ] << static_cast<shift_count>(digits - shift)));
-}
-
-// Each block mirrored and sent to the mirror of its place, which reverses whatever unit mirror reverses within a block.
-template<class Block, class Mirror>
-constexpr auto mirror_range(std::span<Block const> in, std::span<Block> out, Mirror mirror) noexcept(nothrow_const_operators<Block>)
-        -> void
-{
-        auto const size = in.size();
-        if (in.data() == out.data()) {
-                for (auto const i : std::views::iota(0UZ, size / 2UZ)) {
-                        auto const low      = mirror(out[i]);
-                        out[i]              = mirror(out[size - 1UZ - i]);
-                        out[size - 1UZ - i] = low;
-                }
-                if (size % 2UZ != 0UZ) {
-                        out[size / 2UZ] = mirror(out[size / 2UZ]);
-                }
-        } else {
-                for (auto const i : std::views::iota(0UZ, size)) {
-                        out[i] = mirror(in[size - 1UZ - i]);
-                }
-        }
 }
 
 } // namespace xstd::ints::detail

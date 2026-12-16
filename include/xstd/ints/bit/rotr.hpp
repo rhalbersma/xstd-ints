@@ -6,12 +6,13 @@
 #ifndef XSTD_INTS_BIT_ROTR_HPP
 #define XSTD_INTS_BIT_ROTR_HPP
 
-#include <xstd/ints/bit/detail/block_range.hpp>         // aliases_exactly_or_not_at_all, block_digits, block_output_range, block_range, block_t, blocks_of
+#include <xstd/ints/bit/detail/block_output_range.hpp>  // aliases_exactly_or_not_at_all, block_output_range
+#include <xstd/ints/bit/detail/block_range.hpp>         // block_digits, block_range, block_t, blocks_of
+#include <xstd/ints/bit/detail/rotl.hpp>                // rotl
 #include <xstd/ints/bit/detail/shift_blocks.hpp>        // rotate_blocks_left
+#include <xstd/ints/bit/detail/std_rotates.hpp>         // std_rotates_right
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/numeric_limits.hpp>          // numeric_limits
-#include <xstd/ints/detail/rotl.hpp>                    // rotl
-#include <xstd/ints/detail/std_rotates.hpp>             // std_rotates_right
 #include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
 #include <bit>                                          // rotr
 #include <cassert>                                      // assert

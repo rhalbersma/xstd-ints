@@ -6,9 +6,9 @@
 #ifndef XSTD_INTS_BIT_BIT_WIDTH_HPP
 #define XSTD_INTS_BIT_BIT_WIDTH_HPP
 
+#include <xstd/ints/bit/detail/bit_width.hpp>           // IWYU pragma: export; bit_width
 #include <xstd/ints/bit/detail/block_range.hpp>         // block_digits, block_range, nothrow_blocks
 #include <xstd/ints/bit/detail/countl_zero_blocks.hpp>  // ranges::countl_zero
-#include <xstd/ints/detail/bit_width.hpp>               // IWYU pragma: export; bit_width
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
 #include <cstddef>                                      // size_t

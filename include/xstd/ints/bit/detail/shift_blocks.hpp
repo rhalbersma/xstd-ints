@@ -7,10 +7,10 @@
 #define XSTD_INTS_BIT_DETAIL_SHIFT_BLOCKS_HPP
 
 #include <xstd/ints/bit/detail/block_range.hpp>         // block_at_bit
+#include <xstd/ints/bit/detail/shift_count.hpp>         // shift_count_t
 #include <xstd/ints/detail/integer.hpp>                 // integer
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/numeric_limits.hpp>          // numeric_limits
-#include <xstd/ints/detail/shift_count.hpp>             // shift_count_t
 #include <xstd/ints/detail/unsigned_abs.hpp>            // unsigned_abs
 #include <algorithm>                                    // min
 #include <cstddef>                                      // size_t

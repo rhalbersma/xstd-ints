@@ -3,10 +3,10 @@
 //    (See accompanying file LICENSE_1_0.txt or copy at
 //          http://www.boost.org/LICENSE_1_0.txt)
 
-#ifndef XSTD_INTS_DETAIL_BIT_WIDTH_HPP
-#define XSTD_INTS_DETAIL_BIT_WIDTH_HPP
+#ifndef XSTD_INTS_BIT_DETAIL_BIT_WIDTH_HPP
+#define XSTD_INTS_BIT_DETAIL_BIT_WIDTH_HPP
 
-#include <xstd/ints/detail/countl_zero.hpp>             // countl_zero
+#include <xstd/ints/bit/detail/countl_zero.hpp>         // countl_zero
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/numeric_limits.hpp>          // numeric_limits
 #include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
@@ -35,4 +35,4 @@ template<unsigned_integer T>
 
 } // namespace xstd
 
-#endif // XSTD_INTS_DETAIL_BIT_WIDTH_HPP
+#endif // XSTD_INTS_BIT_DETAIL_BIT_WIDTH_HPP

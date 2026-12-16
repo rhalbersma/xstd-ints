@@ -6,9 +6,9 @@
 #ifndef XSTD_INTS_BIT_DETAIL_LOW_BITS_HPP
 #define XSTD_INTS_BIT_DETAIL_LOW_BITS_HPP
 
+#include <xstd/ints/bit/detail/shift_count.hpp>         // shift_count_t
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/numeric_limits.hpp>          // numeric_limits
-#include <xstd/ints/detail/shift_count.hpp>             // shift_count_t
 #include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
 #include <cstddef>                                      // size_t
 
