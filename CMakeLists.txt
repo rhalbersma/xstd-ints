@@ -122,6 +122,7 @@ target_sources(
         include/xstd/ints/bit/detail/std_swaps_bytes.hpp
         include/xstd/ints/bit/has_single_bit.hpp
         include/xstd/ints/bit/popcount.hpp
+        include/xstd/ints/bit/ranges.hpp
         include/xstd/ints/bit/ranges/bit_ceil.hpp
         include/xstd/ints/bit/ranges/bit_compress.hpp
         include/xstd/ints/bit/ranges/bit_expand.hpp

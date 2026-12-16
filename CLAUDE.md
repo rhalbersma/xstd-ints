@@ -198,6 +198,8 @@ it. The folders under `include/xstd/ints/` come in three kinds:
 - **The layers above it are fronts, side by side rather than stacked.** `bit/`, `charconv/`, `concepts/`, `cstdint/`,
   `cstdlib/`, `format/`, `limits/`, `memory/` and `type_traits/`: each public header re-exports what `detail/`
   defines, or builds on `detail/` and its own folder's `detail/`, and never on another layer.
+  `bit/ranges/`, nested in `bit/`, is a layer of its own: it builds on `bit/detail/`, which it shares with `bit/`,
+  and its own `bit/ranges/detail/` is private to it.
 - **`ext/` adapts other libraries' types** and may include any public header.
 
 Concepts and traits define one another wherever that reads best, `integer_class` through `promoted_t` and

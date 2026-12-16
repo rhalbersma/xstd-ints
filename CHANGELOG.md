@@ -13,7 +13,12 @@ earlier work, carries none.
   `<xstd/ints/bit/ranges/>`, as `ranges::rotl` is in `<xstd/ints/bit/ranges/rotl.hpp>`. The writers and
   `has_single_bit` join the counts there: `xstd::rotl(blocks, s, out)` becomes `xstd::ranges::rotl(blocks, s, out)`.
   A header under `<xstd/ints/bit/>` declares the integer forms alone, so `<xstd/ints/bit/popcount.hpp>` preprocesses to
-  about 11 thousand lines rather than 70, and none of them includes `<functional>`; `<xstd/ints/bit.hpp>` exports both.
+  about 11 thousand lines rather than 70, and none of them includes `<functional>`. `<xstd/ints/bit/ranges.hpp>` exports every range form, and
+  `<xstd/ints/bit.hpp>` exports it beside the integer forms.
+
+### How it is checked
+
+- CI runs on rhalbersma/cpp-ci v0.22.0, whose layering check classifies `bit/ranges` as a folder nested in `bit`.
 
 ## 0.3.0 (2026-12-16)
 

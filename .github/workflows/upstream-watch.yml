@@ -66,7 +66,7 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Install the GCC trunk snapshot
-        uses: rhalbersma/cpp-ci/.github/actions/install-gcc@6436a53c408260e43e6fc80f4ffa86070c4ee490 # v0.21.2
+        uses: rhalbersma/cpp-ci/.github/actions/install-gcc@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
         with:
           version: "17"
           trunk: "true"

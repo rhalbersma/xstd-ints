@@ -2,7 +2,7 @@
 
 Every function of [`<xstd/ints/bit.hpp>`](index.md) but `bit_select_result` has an overload over a range of blocks in
 `xstd::ranges`, declared in a header of its own name under `<xstd/ints/bit/ranges/>`, as `ranges::rotl` is in
-`<xstd/ints/bit/ranges/rotl.hpp>`. An xstd extension: the standard's `<bit>` takes one integer. The counts,
+`<xstd/ints/bit/ranges/rotl.hpp>`, and `<xstd/ints/bit/ranges.hpp>` declares them all. An xstd extension: the standard's `<bit>` takes one integer. The counts,
 `bit_width`, the selects and the ranks also take one word, read as a range of one block, and count in `size_t`.
 
 ```cpp

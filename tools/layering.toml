@@ -3,5 +3,5 @@
 # other libraries' types.
 root = "include/xstd/ints"
 shared = "detail"
-layers = ["bit", "charconv", "concepts", "cstdint", "cstdlib", "format", "limits", "memory", "type_traits"]
+layers = ["bit", "bit/ranges", "charconv", "concepts", "cstdint", "cstdlib", "format", "limits", "memory", "type_traits"]
 extensions = ["ext"]
