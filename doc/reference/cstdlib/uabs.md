@@ -8,7 +8,7 @@ template<integer I>
 ```
 
 The magnitude of an integer, as the unsigned counterpart of the type [`abs`](abs.md) returns. It is the `uabs` that
-P4247 proposes for `<cstdlib>`, after C2y's: `abs` without the undefined `min()`.
+[P4247R0](https://wg21.link/p4247r0) proposes for `<cstdlib>`, after C2y's: `abs` without the undefined `min()`.
 
 ### Parameters
 
@@ -30,11 +30,13 @@ The exception specification is `nothrow_const_operators<I>`.
 - It is total: the magnitude of `min()` is `U(max()) + 1`, which no signed width holds and the unsigned counterpart
   does. A call is a constant expression.
 - A type narrower than `int` is promoted first, as `abs` promotes it: `uabs(short{-5})` is an `unsigned int`, as
-  P4247's is. Bit-precise and integer-class types are not promoted.
-- Over an unsigned type that does not promote to `int` the result type is `I` itself. P4247 refuses the unsigned
-  types; this `uabs` takes them, so that generic code asks the magnitude of any `integer` without a branch.
-- An enumeration is not an `integer` and is turned away, where P4247's non-template overloads take an unscoped one
-  through its promotion. Write `uabs(+e)` for an unscoped enumeration, or `uabs(std::to_underlying(e))` for either kind.
+  [P4247R0](https://wg21.link/p4247r0)'s is. Bit-precise and integer-class types are not promoted.
+- Over an unsigned type that does not promote to `int` the result type is `I` itself.
+  [P4247R0](https://wg21.link/p4247r0) refuses the unsigned types; this `uabs` takes them, so that generic code asks
+  the magnitude of any `integer` without a branch.
+- An enumeration is not an `integer` and is turned away, where [P4247R0](https://wg21.link/p4247r0)'s non-template
+  overloads take an unscoped one through its promotion. Write `uabs(+e)` for an unscoped enumeration, or
+  `uabs(std::to_underlying(e))` for either kind.
 
 ### Example
 
