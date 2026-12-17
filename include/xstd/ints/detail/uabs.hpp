@@ -24,7 +24,7 @@ template<integer I>
         if constexpr (is_unsigned_v<P>) {
                 return x;
         } else {
-                auto const p    = static_cast<P>(x);
+                auto const p    = +x;
                 auto const zero = static_cast<U>(0);
                 auto const u    = static_cast<U>(p);
                 // At zero both arms give zero, so < and <= are the same test.
