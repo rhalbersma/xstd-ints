@@ -9,7 +9,7 @@ earlier work, carries none.
 
 ### `<cstdlib>`
 
-- **Breaking:** `unsigned_abs` is `uabs`, in `<xstd/ints/cstdlib/uabs.hpp>`, after C2y's `uabs` and the `std::uabs`
+- `unsigned_abs` is `uabs`, in `<xstd/ints/cstdlib/uabs.hpp>`, after C2y's `uabs` and the `std::uabs`
   that P4247 proposes. It returns the unsigned counterpart of the type `abs` returns, so a type narrower than `int` is
   promoted first: `uabs(short{-5})` is an `unsigned int`, where `unsigned_abs` gave an `unsigned short`. It still takes
   the unsigned types, which P4247 refuses.
