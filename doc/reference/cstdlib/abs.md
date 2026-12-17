@@ -42,7 +42,10 @@ itself for `int` and wider, `xstd::int128` and `bit_int<N>`, which
 
 ### Notes
 
-A call is a constant expression.
+- A call is a constant expression.
+- An enumeration is not an `integer` and is turned away, where `std::abs` takes an unscoped one through its promotion.
+  Write `abs(+e)` for an unscoped enumeration, or `abs(std::to_underlying(e))` for either kind.
+- Only the magnitude promotes: [`div`](div.md) and its siblings return `div_result<I>` at the operands' own width.
 
 ### Example
 

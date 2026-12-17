@@ -33,6 +33,8 @@ The exception specification is `nothrow_const_operators<I>`.
   P4247's is. Bit-precise and integer-class types are not promoted.
 - Over an unsigned type that does not promote to `int` the result type is `I` itself. P4247 refuses the unsigned
   types; this `uabs` takes them, so that generic code asks the magnitude of any `integer` without a branch.
+- An enumeration is not an `integer` and is turned away, where P4247's non-template overloads take an unscoped one
+  through its promotion. Write `uabs(+e)` for an unscoped enumeration, or `uabs(std::to_underlying(e))` for either kind.
 
 ### Example
 

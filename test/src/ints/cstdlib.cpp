@@ -11,7 +11,10 @@
 #include <test/constexpr_check.hpp>                // XSTD_CONSTEXPR_CHECK_EQUAL, XSTD_CONSTEXPR_CHECK_EQUAL_IF
 #include <test/exact_width_types.hpp>              // exact-width integer type lists, bit-precise type lists
 #include <boost/test/unit_test.hpp>                // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE
+#include <cstddef>                                 // byte
+#include <limits>                                  // float_round_style
 #include <tuple>                                   // tuple, tuple_size_v
+#include <type_traits>                             // is_same_v
 
 BOOST_AUTO_TEST_SUITE(Ints)
 BOOST_AUTO_TEST_SUITE(CStdLib)
@@ -67,6 +70,35 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(TurnsAwayCharacterTypesAndBool, T, integral_non_in
         static_assert(not has_div_euclid<T>);
         static_assert(not has_div_floor<T>);
         static_assert(not has_div_ceil<T>);
+
+        BOOST_CHECK(true);
+}
+
+// An unscoped enumeration reaches std::abs through its promotion, a scoped one not at all; neither is an integer here.
+using enumeration_types = std::tuple<std::float_round_style, std::byte>;
+
+BOOST_AUTO_TEST_CASE_TEMPLATE(TurnsAwayEnumerations, T, enumeration_types)
+{
+        static_assert(not has_sign<T>);
+        static_assert(not has_abs<T>);
+        static_assert(not has_uabs<T>);
+        static_assert(not has_div<T>);
+        static_assert(not has_div_euclid<T>);
+        static_assert(not has_div_floor<T>);
+        static_assert(not has_div_ceil<T>);
+
+        BOOST_CHECK(true);
+}
+
+// The magnitude takes the promoted type, as std::abs does; a quotient and remainder keep the operands' width.
+BOOST_AUTO_TEST_CASE(PromotesMagnitudesButNotQuotients)
+{
+        static_assert(std::is_same_v<decltype(xstd::abs(short{-5})), int>);
+        static_assert(std::is_same_v<decltype(xstd::uabs(short{-5})), unsigned int>);
+        static_assert(std::is_same_v<decltype(xstd::div(short{-7}, short{2})), xstd::div_result<short>>);
+        static_assert(std::is_same_v<decltype(xstd::div_euclid(short{-7}, short{2})), xstd::div_result<short>>);
+        static_assert(std::is_same_v<decltype(xstd::div_floor(short{-7}, short{2})), xstd::div_result<short>>);
+        static_assert(std::is_same_v<decltype(xstd::div_ceil(short{-7}, short{2})), xstd::div_result<short>>);
 
         BOOST_CHECK(true);
 }
