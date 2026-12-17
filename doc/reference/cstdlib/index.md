@@ -12,7 +12,7 @@ namespace xstd {
   template<integer I>
     constexpr auto abs(I x) noexcept(nothrow_const_operators<I>) -> promoted_t<I>;
   template<integer I>
-    constexpr auto unsigned_abs(I x) noexcept(nothrow_const_operators<I>) -> xstd::make_unsigned_t<I>;
+    constexpr auto uabs(I x) noexcept(nothrow_const_operators<I>) -> xstd::make_unsigned_t<promoted_t<I>>;
 
   template<integer I>
     constexpr auto div(I numer, I denom) noexcept(nothrow_const_operators<I>) -> div_result<I>;
@@ -30,7 +30,7 @@ namespace xstd {
 | [`<xstd/ints/cstdlib/div_result.hpp>`](div_result.md) | `div_result` |
 | [`<xstd/ints/cstdlib/sign.hpp>`](sign.md) | `sign` |
 | [`<xstd/ints/cstdlib/abs.hpp>`](abs.md) | `abs` |
-| [`<xstd/ints/cstdlib/unsigned_abs.hpp>`](unsigned_abs.md) | `unsigned_abs` |
+| [`<xstd/ints/cstdlib/uabs.hpp>`](uabs.md) | `uabs` |
 | [`<xstd/ints/cstdlib/div.hpp>`](div.md) | `div` |
 | [`<xstd/ints/cstdlib/div_euclid.hpp>`](div_euclid.md) | `div_euclid` |
 | [`<xstd/ints/cstdlib/div_floor.hpp>`](div_floor.md) | `div_floor` |

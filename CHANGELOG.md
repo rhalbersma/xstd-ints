@@ -5,6 +5,15 @@ Each release of xstd-ints, newest first. A version is a tag `vX.Y.Z` matching `p
 by what a user of the library meets. The numbers are this repository's pull requests; what predates the first, #239, which split the repository out of
 earlier work, carries none.
 
+## Unreleased
+
+### `<cstdlib>`
+
+- **Breaking:** `unsigned_abs` is `uabs`, in `<xstd/ints/cstdlib/uabs.hpp>`, after C2y's `uabs` and the `std::uabs`
+  that P4247 proposes. It returns the unsigned counterpart of the type `abs` returns, so a type narrower than `int` is
+  promoted first: `uabs(short{-5})` is an `unsigned int`, where `unsigned_abs` gave an `unsigned short`. It still takes
+  the unsigned types, which P4247 refuses.
+
 ## 0.4.0 (2026-12-16)
 
 ### `<bit>`

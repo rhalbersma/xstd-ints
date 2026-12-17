@@ -12,7 +12,7 @@
 #include <xstd/ints/detail/is_unsigned.hpp>             // is_unsigned_v
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/sign.hpp>                    // sign
-#include <xstd/ints/detail/unsigned_abs.hpp>            // unsigned_abs
+#include <xstd/ints/detail/uabs.hpp>                    // uabs
 #include <cassert>                                      // assert
 
 namespace xstd {
@@ -39,7 +39,7 @@ template<integer I>
                 auto const qE = adjust ? (denom > zero ? static_cast<I>(qT - one) : static_cast<I>(qT + one)) : qT;     // mull-ignore: cxx_gt_to_ge
                 auto const rE = adjust ? (denom > zero ? static_cast<I>(rT + denom) : static_cast<I>(rT - denom)) : rT; // mull-ignore: cxx_gt_to_ge
                 // Said on the counterpart every integer type has, |MIN| fitting in no other.
-                assert(xstd::unsigned_abs(rE) < xstd::unsigned_abs(denom));
+                assert(xstd::uabs(rE) < xstd::uabs(denom));
                 assert(xstd::sign(rE) >= 0);
                 return {.quotient = qE, .remainder = rE};
         }

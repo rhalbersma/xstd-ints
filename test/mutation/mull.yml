@@ -13,5 +13,5 @@ includePaths:
   - '.*/include/xstd/ints/bit/detail/portable/.*'
   - '.*/include/xstd/ints/bit/detail/shift\.hpp'
   - '.*/include/xstd/ints/cstdlib/.*'
-  - '.*/include/xstd/ints/detail/(div|div_result|sign|unsigned_abs)\.hpp'
+  - '.*/include/xstd/ints/detail/(div|div_result|sign|uabs)\.hpp'
 quiet: true

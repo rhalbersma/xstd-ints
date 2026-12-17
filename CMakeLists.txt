@@ -180,7 +180,7 @@ target_sources(
         include/xstd/ints/cstdlib/div_floor.hpp
         include/xstd/ints/cstdlib/div_result.hpp
         include/xstd/ints/cstdlib/sign.hpp
-        include/xstd/ints/cstdlib/unsigned_abs.hpp
+        include/xstd/ints/cstdlib/uabs.hpp
         include/xstd/ints/detail/alignable.hpp
         include/xstd/ints/detail/bit_int.hpp
         include/xstd/ints/detail/block_range.hpp
@@ -201,7 +201,7 @@ target_sources(
         include/xstd/ints/detail/sign.hpp
         include/xstd/ints/detail/std_writes_chars.hpp
         include/xstd/ints/detail/to_chars.hpp
-        include/xstd/ints/detail/unsigned_abs.hpp
+        include/xstd/ints/detail/uabs.hpp
         include/xstd/ints/detail/unsigned_integer.hpp
         include/xstd/ints/ext/absl.hpp
         include/xstd/ints/ext/absl/int128.hpp

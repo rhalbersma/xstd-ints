@@ -19,7 +19,7 @@ The magnitude of an integer, in the type `std::abs` gives: its promoted type, `i
 *Constraints:* `I` models `integer`, and `promoted_t<I>` is not unsigned: an unsigned type takes part only where
 [[conv.prom]](https://eel.is/c++draft/conv.prom) promotes it to `int`, as
 [[c.math.abs]/2](https://eel.is/c++draft/c.math.abs#2) has it since [LWG 2192](https://wg21.link/lwg2192).
-`abs(0u)` is ill-formed; [`unsigned_abs`](unsigned_abs.md) is what such a call means.
+`abs(0u)` is ill-formed; [`uabs`](uabs.md) is what such a call means.
 
 *Preconditions:* `x != xstd::numeric_limits<promoted_t<I>>::min()`, whose negation
 `promoted_t<I>` cannot hold. Below `int` no value violates it: `abs` of `int8_t`'s minimum is `128`.
@@ -60,7 +60,7 @@ Output:
 
 | Entity | Relation |
 | :----- | :------- |
-| [`unsigned_abs`](unsigned_abs.md) | the magnitude as the unsigned counterpart of `I`, total over `min()` |
+| [`uabs`](uabs.md) | the magnitude as the unsigned counterpart of `promoted_t<I>`, total over `min()` |
 | [`promoted_t`](../type_traits/promoted.md) | the type it returns |
 | [`sign`](sign.md) | the sign the magnitude leaves out |
 | [`std::abs`](https://en.cppreference.com/w/cpp/numeric/math/abs) | the standard functions it generalizes |

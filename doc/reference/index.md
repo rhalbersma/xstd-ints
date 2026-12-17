@@ -88,8 +88,8 @@ counterpart sits beside its nearest kin, citing the kin's clause where one is sh
 | `to_chars_max_size` | New | [[charconv.to.chars]](https://eel.is/c++draft/charconv.to.chars) none: the size of a buffer that holds every value of `I` at every base |
 | `formatter<xstd::div_result<I>, charT>` | Extends | [[format.formatter.spec]](https://eel.is/c++draft/format.formatter.spec) specialized for `div_result`, as [[namespace.std]](https://eel.is/c++draft/namespace.std) admits for a program-defined type, built on the tuple formatter of [[format.tuple]](https://eel.is/c++draft/format.tuple) where the library has one |
 | `abs` | Extends | [[c.math.abs]](https://eel.is/c++draft/c.math.abs) [[cinttypes.syn]](https://eel.is/c++draft/cinttypes.syn) one template for every `integer`, returning the promoted type, as they do |
+| `uabs` | Proposed | [[c.math.abs]](https://eel.is/c++draft/c.math.abs) as [P4247R0](https://wg21.link/p4247r0) proposes it, the magnitude in the unsigned counterpart of the type `abs` returns, total over `min()`; it also takes the unsigned types, whose magnitude is their value, and every other `integer` |
 | `sign` | New | [[c.math.abs]](https://eel.is/c++draft/c.math.abs) none in the standard: Boost.Math's `sign`, for every `integer`, as an `int` |
-| `unsigned_abs` | New | [[c.math.abs]](https://eel.is/c++draft/c.math.abs) none in the standard: the magnitude of every `integer`, in its unsigned counterpart |
 
 </div>
 
@@ -164,8 +164,14 @@ in another language where that counterpart shares its purpose. Papers are linked
       returns `1`, `-1` or `0` as an `int`.
     - **Rust's** [`signum`](https://doc.rust-lang.org/std/primitive.i32.html#method.signum) gives the same three values,
       in the operand's own type and for the signed types only.
-- **`unsigned_abs`:** **Rust's** [`unsigned_abs`](https://doc.rust-lang.org/std/primitive.i32.html#method.unsigned_abs)
-  returns the magnitude in the unsigned counterpart, `128u8` for `-128i8`, as `unsigned_abs` does.
+- **`uabs`:**
+    - **C:** C2y's `uabs`, from [N3349](https://www.open-std.org/jtc1/sc22/wg14/www/docs/n3349.pdf), *Abs Without
+      Undefined Behavior* (Mollenkopf, Zellerhoff), takes an `int` and returns an `unsigned int`.
+    - **C++:** [P4247R0](https://wg21.link/p4247r0), *`std::uabs`* (Jan Schultke), for every signed integer type, in
+      the unsigned counterpart of its promoted type. It refuses the unsigned types, where C's `uabs` would convert
+      them to `int`.
+    - **Rust's** [`unsigned_abs`](https://doc.rust-lang.org/std/primitive.i32.html#method.unsigned_abs) returns the
+      magnitude in the operand's own unsigned counterpart, `128u8` for `-128i8`, without promoting.
 - **`to_chars`:** [P0067R5](https://wg21.link/p0067r5), *Elementary string conversions, revision 5* (Jens Maurer), and
   [P2291R3](https://wg21.link/p2291r3), *Add Constexpr Modifiers to Functions to_chars and from_chars for Integral
   Types in `<charconv>` Header* (Daniil Goncharov, Karaev Alexander), which makes the integer overloads `constexpr`.

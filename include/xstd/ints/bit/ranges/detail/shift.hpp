@@ -11,7 +11,7 @@
 #include <xstd/ints/detail/integer.hpp>                 // integer
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/numeric_limits.hpp>          // numeric_limits
-#include <xstd/ints/detail/unsigned_abs.hpp>            // unsigned_abs
+#include <xstd/ints/detail/uabs.hpp>                    // uabs
 #include <algorithm>                                    // min
 #include <cstddef>                                      // size_t
 #include <numeric>                                      // gcd
@@ -26,7 +26,7 @@ template<integer S>
 [[nodiscard]] constexpr auto capped_magnitude(S s, std::size_t bits) noexcept(nothrow_const_operators<S>)
         -> std::size_t
 {
-        auto const magnitude = xstd::unsigned_abs(s);
+        auto const magnitude = xstd::uabs(s);
         using magnitude_type = decltype(magnitude);
         if constexpr (numeric_limits<magnitude_type>::digits > numeric_limits<std::size_t>::digits) {
                 return static_cast<std::size_t>(std::min(magnitude, static_cast<magnitude_type>(bits)));

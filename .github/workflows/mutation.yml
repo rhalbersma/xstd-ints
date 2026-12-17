@@ -27,7 +27,7 @@ on:
       - 'include/xstd/ints/detail/div.hpp'
       - 'include/xstd/ints/detail/div_result.hpp'
       - 'include/xstd/ints/detail/sign.hpp'
-      - 'include/xstd/ints/detail/unsigned_abs.hpp'
+      - 'include/xstd/ints/detail/uabs.hpp'
       - 'test/include/**'
       - 'test/src/ints/bit/**'
       - 'test/src/ints/cstdlib/**'

@@ -86,7 +86,7 @@ nav:
       - div_floor.hpp: reference/cstdlib/div_floor.md
       - div_result.hpp: reference/cstdlib/div_result.md
       - sign.hpp: reference/cstdlib/sign.md
-      - unsigned_abs.hpp: reference/cstdlib/unsigned_abs.md
+      - uabs.hpp: reference/cstdlib/uabs.md
     - ext/absl.hpp:
       - reference/absl/index.md
       - int128.hpp: reference/absl/int128.md
