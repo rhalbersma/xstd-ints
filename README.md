@@ -163,7 +163,7 @@ include(FetchContent)
 FetchContent_Declare(
     xstd-ints
     GIT_REPOSITORY https://github.com/rhalbersma/xstd-ints.git
-    GIT_TAG v0.4.0 # The newest release; main carries what has merged since.
+    GIT_TAG v0.5.0 # The newest release; main carries what has merged since.
 )
 FetchContent_MakeAvailable(xstd-ints)
 
