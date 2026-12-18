@@ -19,16 +19,15 @@ template<integer I>
 [[nodiscard]] constexpr auto uabs(I x) noexcept(nothrow_const_operators<I>)
         -> make_unsigned_t<promoted_t<I>>
 {
-        using P = promoted_t<I>;
-        using U = make_unsigned_t<P>;
-        if constexpr (is_unsigned_v<P>) {
+        using U = make_unsigned_t<promoted_t<I>>;
+        // An unsigned type is its own magnitude, whether or not it promotes to int.
+        if constexpr (is_unsigned_v<I>) {
                 return x;
         } else {
-                auto const p    = +x;
-                auto const zero = static_cast<U>(0);
-                auto const u    = static_cast<U>(p);
+                // Two statements: a Debug div asserts through here, and each spends a step of a constant evaluation.
+                auto const u = static_cast<U>(static_cast<promoted_t<I>>(x));
                 // At zero both arms give zero, so < and <= are the same test.
-                return static_cast<U>(p < static_cast<P>(0) ? zero - u : u); // mull-ignore: cxx_lt_to_le
+                return x < static_cast<I>(0) ? static_cast<U>(static_cast<U>(0) - u) : u; // mull-ignore: cxx_lt_to_le
         }
 }
 

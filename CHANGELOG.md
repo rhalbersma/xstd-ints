@@ -5,6 +5,15 @@ Each release of xstd-ints, newest first. A version is a tag `vX.Y.Z` matching `p
 by what a user of the library meets. The numbers are this repository's pull requests; what predates the first, #239, which split the repository out of
 earlier work, carries none.
 
+## 0.5.1 (2026-12-18)
+
+### `<cstdlib>`
+
+- `uabs` returns an unsigned argument as it is, `unsigned short` included, and takes two statements on a signed one,
+  so a Debug build's `div`, which asserts through it, evaluates in as few constant-evaluation steps as with
+  `unsigned_abs`. 0.5.0 sent an unsigned type that promotes to `int` through the signed path, which put libc++'s
+  `vector<bool>` test of `copy` over clang's default limit against xstd-bits' bit vector (#428).
+
 ## 0.5.0 (2026-12-18)
 
 ### `<cstdlib>`
