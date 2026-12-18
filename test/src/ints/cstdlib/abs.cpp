@@ -47,7 +47,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(TakesUnsignedTypesOnlyThroughInt, T, test::exact_w
 {
         using P = xstd::promoted_t<T>;
         if constexpr (xstd::is_unsigned_v<P>) {
-                // abs(0u), the mistake LWG 2192 made ill-formed: unsigned_abs is what such a call meant.
+                // abs(0u), the mistake LWG 2192 made ill-formed: uabs is what such a call meant.
                 static_assert(not has_abs<T>);
         } else {
                 static_assert(std::same_as<decltype(xstd::abs(T{})), P>);

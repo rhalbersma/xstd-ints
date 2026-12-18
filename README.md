@@ -64,7 +64,7 @@ The adaptors for third-party libraries sit apart, under `<xstd/ints/ext/>`. The 
 | `<xstd/ints/charconv.hpp>` | `std::to_chars`, widened to the integers it does not cover, and the buffer size that holds any value at any base. |
 | `<xstd/ints/concepts.hpp>` | Open counterparts of `std::integral` and its signed and unsigned halves that admit integer-class types, with the bitmask, alignment and `noexcept`-operator concepts. |
 | `<xstd/ints/cstdint.hpp>` | `bit_int<N>`, `bit_uint<N>`, `int128` and `uint128`: the platform's bit-precise and 128-bit integers, where it has them. |
-| `<xstd/ints/cstdlib.hpp>` | `abs`, `unsigned_abs`, `sign`, and truncating, floored, ceiling and Euclidean division of any integer. |
+| `<xstd/ints/cstdlib.hpp>` | `abs`, `uabs`, `sign`, and truncating, floored, ceiling and Euclidean division of any integer. |
 | `<xstd/ints/format.hpp>` | A `std::formatter` that writes a division's quotient and remainder. |
 | `<xstd/ints/limits.hpp>` | An open `std::numeric_limits`, specialized for the bit-precise integers. |
 | `<xstd/ints/memory.hpp>` | Rounding a value up or down to a power-of-two alignment, and testing whether it is aligned. |
@@ -84,7 +84,7 @@ give the rationale and how to customize an integer-class type, and [the measurem
 #include <xstd/ints/memory.hpp>
 #include <climits>
 
-static_assert(xstd::unsigned_abs(INT_MIN) == static_cast<unsigned>(INT_MAX) + 1u);
+static_assert(xstd::uabs(INT_MIN) == static_cast<unsigned>(INT_MAX) + 1u);
 static_assert(xstd::align_up(100uz, 64) == 128);
 static_assert(xstd::align_down(100uz, 64) == 64);
 static_assert(not xstd::is_aligned(100uz, 64));

@@ -9,7 +9,7 @@
 #include <xstd/ints/concepts/unsigned_integer.hpp> // unsigned_integer
 #include <xstd/ints/cstdlib/div_euclid.hpp>        // div_euclid
 #include <xstd/ints/cstdlib/div_floor.hpp>         // div_floor
-#include <xstd/ints/cstdlib/unsigned_abs.hpp>      // unsigned_abs
+#include <xstd/ints/cstdlib/uabs.hpp>              // uabs
 #include <xstd/ints/ext/absl/int128.hpp>           // int128, uint128, make_signed_t, make_unsigned_t
 #include <xstd/ints/limits/numeric_limits.hpp>     // numeric_limits
 #include <xstd/ints/type_traits/make_signed.hpp>   // make_signed_t
@@ -43,7 +43,7 @@ auto main() -> int
         std::println("uint128 max:        {}", as_text(max));
         std::println("popcount(max):      {}", xstd::popcount(max));
         std::println("int128 min:         {}", as_text(min));
-        std::println("unsigned_abs(min):  {}", as_text(xstd::unsigned_abs(min)));
+        std::println("uabs(min):          {}", as_text(xstd::uabs(min)));
 
         auto const [floor_q, floor_r]   = xstd::div_floor(absl::int128{-7}, absl::int128{2});
         auto const [euclid_q, euclid_r] = xstd::div_euclid(absl::int128{-7}, absl::int128{-2});

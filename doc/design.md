@@ -207,7 +207,7 @@ integer class in the test matrix takes without a narrowing conversion.
 `202606L` that libstdc++ gives them in C++29 mode, one below the value [P3104](https://github.com/cplusplus/papers/issues/1768) asks for. Their
 template takes any two `integer` types and reduces every count to three cases: a magnitude at
 or past the width gives zero, or minus one for a negative value shifted right; any other
-magnitude is a single shift. The magnitude is the count's `unsigned_abs`, so the most negative
+magnitude is a single shift. The magnitude is the count's `uabs`, so the most negative
 count of a signed type needs no negation, and it is compared with the width in whichever of
 the two types holds the other, so a 256-bit width is not truncated into an `unsigned char`
 count. A left shift goes through the unsigned counterpart, which keeps a signed value from
@@ -922,7 +922,7 @@ was too small, never that the call was out of domain.
 
 | Function | Precondition |
 | :------- | :----------- |
-| `abs(x)` | `x != numeric_limits<I>::min()`, whose negation is unrepresentable; `unsigned_abs` is the total form of the same question and has none |
+| `abs(x)` | `x != numeric_limits<I>::min()`, whose negation is unrepresentable; `uabs` is the total form of the same question and has none |
 | `div(numer, denom)` <br> `div_euclid(numer, denom)` <br> `div_floor(numer, denom)` <br> `div_ceil(numer, denom)` | `denom` is not zero, and `numer` is not `numeric_limits<I>::min()` with `denom` at `-1`. Both are the undefined behaviour `/` and `%` already have; the assert is reached first |
 | `to_chars(first, last, value, base)` | `2 <= base` and `base <= 36`, and `[first, last)` a valid range |
 | `align_up(value, alignment)` <br> `align_down(value, alignment)` <br> `is_aligned(value, alignment)` | `alignment` is a power of two, which is not zero; `align_up` additionally that the rounded result is representable |
@@ -931,7 +931,7 @@ was too small, never that the call was out of domain.
 | `bit_select_one(x, k)` | `k < popcount(x)`, so `x` has a `k`-th one. A call that violates it is not a constant expression even under `NDEBUG`, as for `bit_repeat` |
 | `bit_select_zero(x, k)` | `k < numeric_limits<T>::digits - popcount(x)`, so `x` has a `k`-th zero. A call that violates it is not a constant expression even under `NDEBUG`, as for `bit_repeat` |
 
-`sign`, `unsigned_abs`, the `<bit>` counterparts other than `bit_ceil` and `bit_repeat`, and every concept and
+`sign`, `uabs`, the `<bit>` counterparts other than `bit_ceil` and `bit_repeat`, and every concept and
 trait are total: every value of a type they accept is in their domain.
 
 The pointer overloads of the three alignment functions are address arithmetic and

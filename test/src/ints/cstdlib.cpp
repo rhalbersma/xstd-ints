@@ -11,7 +11,10 @@
 #include <test/constexpr_check.hpp>                // XSTD_CONSTEXPR_CHECK_EQUAL, XSTD_CONSTEXPR_CHECK_EQUAL_IF
 #include <test/exact_width_types.hpp>              // exact-width integer type lists, bit-precise type lists
 #include <boost/test/unit_test.hpp>                // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_AUTO_TEST_SUITE
+#include <cstddef>                                 // byte
+#include <limits>                                  // float_round_style
 #include <tuple>                                   // tuple, tuple_size_v
+#include <type_traits>                             // is_same_v
 
 BOOST_AUTO_TEST_SUITE(Ints)
 BOOST_AUTO_TEST_SUITE(CStdLib)
@@ -21,7 +24,7 @@ BOOST_AUTO_TEST_CASE(ReExportsTheWholeDirectory)
 {
         XSTD_CONSTEXPR_CHECK_EQUAL(xstd::sign(-7), -1);
         XSTD_CONSTEXPR_CHECK_EQUAL(xstd::abs(-7), 7);
-        XSTD_CONSTEXPR_CHECK_EQUAL(xstd::unsigned_abs(-7), 7U);
+        XSTD_CONSTEXPR_CHECK_EQUAL(xstd::uabs(-7), 7U);
         XSTD_CONSTEXPR_CHECK_EQUAL((xstd::div(-7, 2)), (xstd::div_result{-3, -1}));
         XSTD_CONSTEXPR_CHECK_EQUAL((xstd::div_euclid(-7, -2)), (xstd::div_result{4, 1}));
         XSTD_CONSTEXPR_CHECK_EQUAL((xstd::div_floor(-7, 2)), (xstd::div_result{-4, 1}));
@@ -36,7 +39,7 @@ template<class T>
 concept has_abs = requires (T x) { xstd::abs(x); };
 
 template<class T>
-concept has_unsigned_abs = requires (T x) { xstd::unsigned_abs(x); };
+concept has_uabs = requires (T x) { xstd::uabs(x); };
 
 template<class T>
 concept has_div = requires (T x) { xstd::div(x, x); };
@@ -57,16 +60,45 @@ using integral_non_integer_types = std::tuple<char, char8_t, bool>;
 BOOST_AUTO_TEST_CASE_TEMPLATE(TurnsAwayCharacterTypesAndBool, T, integral_non_integer_types)
 {
         // Beside the neighbours each function takes, so the probes cannot be false for every type.
-        static_assert(has_sign<signed char> and has_abs<signed char> and has_unsigned_abs<signed char>);
+        static_assert(has_sign<signed char> and has_abs<signed char> and has_uabs<signed char>);
         static_assert(has_div<unsigned char> and has_div_euclid<unsigned char> and has_div_floor<unsigned char> and has_div_ceil<unsigned char>);
 
         static_assert(not has_sign<T>);
         static_assert(not has_abs<T>);
-        static_assert(not has_unsigned_abs<T>);
+        static_assert(not has_uabs<T>);
         static_assert(not has_div<T>);
         static_assert(not has_div_euclid<T>);
         static_assert(not has_div_floor<T>);
         static_assert(not has_div_ceil<T>);
+
+        BOOST_CHECK(true);
+}
+
+// An unscoped enumeration reaches std::abs through its promotion, a scoped one not at all; neither is an integer here.
+using enumeration_types = std::tuple<std::float_round_style, std::byte>;
+
+BOOST_AUTO_TEST_CASE_TEMPLATE(TurnsAwayEnumerations, T, enumeration_types)
+{
+        static_assert(not has_sign<T>);
+        static_assert(not has_abs<T>);
+        static_assert(not has_uabs<T>);
+        static_assert(not has_div<T>);
+        static_assert(not has_div_euclid<T>);
+        static_assert(not has_div_floor<T>);
+        static_assert(not has_div_ceil<T>);
+
+        BOOST_CHECK(true);
+}
+
+// The magnitude takes the promoted type, as std::abs does; a quotient and remainder keep the operands' width.
+BOOST_AUTO_TEST_CASE(PromotesMagnitudesButNotQuotients)
+{
+        static_assert(std::is_same_v<decltype(xstd::abs(short{-5})), int>);
+        static_assert(std::is_same_v<decltype(xstd::uabs(short{-5})), unsigned int>);
+        static_assert(std::is_same_v<decltype(xstd::div(short{-7}, short{2})), xstd::div_result<short>>);
+        static_assert(std::is_same_v<decltype(xstd::div_euclid(short{-7}, short{2})), xstd::div_result<short>>);
+        static_assert(std::is_same_v<decltype(xstd::div_floor(short{-7}, short{2})), xstd::div_result<short>>);
+        static_assert(std::is_same_v<decltype(xstd::div_ceil(short{-7}, short{2})), xstd::div_result<short>>);
 
         BOOST_CHECK(true);
 }
@@ -111,7 +143,7 @@ auto check_truncated(T numer, T denom)
 {
         auto const [quotient, remainder] = xstd::div(numer, denom);
         BOOST_CHECK(reconstructs(quotient, denom, remainder, numer));
-        BOOST_CHECK(xstd::unsigned_abs(remainder) < xstd::unsigned_abs(denom));
+        BOOST_CHECK(xstd::uabs(remainder) < xstd::uabs(denom));
         BOOST_CHECK(remainder == T(0) or xstd::sign(remainder) == xstd::sign(numer));
 }
 
@@ -122,7 +154,7 @@ auto check_floored(T numer, T denom)
 {
         auto const [quotient, remainder] = xstd::div_floor(numer, denom);
         BOOST_CHECK(reconstructs(quotient, denom, remainder, numer));
-        BOOST_CHECK(xstd::unsigned_abs(remainder) < xstd::unsigned_abs(denom));
+        BOOST_CHECK(xstd::uabs(remainder) < xstd::uabs(denom));
         BOOST_CHECK(remainder == T(0) or xstd::sign(remainder) == xstd::sign(denom));
 }
 
@@ -133,7 +165,7 @@ auto check_euclidean(T numer, T denom)
 {
         auto const [quotient, remainder] = xstd::div_euclid(numer, denom);
         BOOST_CHECK(reconstructs(quotient, denom, remainder, numer));
-        BOOST_CHECK(xstd::unsigned_abs(remainder) < xstd::unsigned_abs(denom));
+        BOOST_CHECK(xstd::uabs(remainder) < xstd::uabs(denom));
         BOOST_CHECK(xstd::sign(remainder) >= 0);
 }
 
@@ -147,7 +179,7 @@ auto check_ceiled(T numer, T denom)
         BOOST_CHECK(static_cast<T>((static_cast<int>(quotient) * static_cast<int>(denom)) + static_cast<int>(remainder)) == numer);
         BOOST_CHECK(static_cast<int>(quotient) == static_cast<int>(floored.quotient) + (floored.remainder == T(0) ? 0 : 1));
         if constexpr (xstd::numeric_limits<T>::is_signed) {
-                BOOST_CHECK(xstd::unsigned_abs(remainder) < xstd::unsigned_abs(denom));
+                BOOST_CHECK(xstd::uabs(remainder) < xstd::uabs(denom));
                 BOOST_CHECK(remainder == T(0) or xstd::sign(remainder) == -xstd::sign(denom));
         } else {
                 // The remainder is the modular negative of one in [0, denom), so its negation is the one bounded.
@@ -201,7 +233,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(SignedExtremes, T, test::bit_precise_signed_types)
         BOOST_CHECK(xstd::abs(static_cast<T>(limits::min() + T(1))) == limits::max());
 
         // The one magnitude no signed width holds, which is why the counterpart returns it.
-        BOOST_CHECK(xstd::unsigned_abs(limits::min()) == static_cast<U>(limits::max()) + U(1));
+        BOOST_CHECK(xstd::uabs(limits::min()) == static_cast<U>(limits::max()) + U(1));
 }
 
 // The unsigned extremes at every configured native width.
@@ -211,9 +243,9 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(UnsignedExtremes, T, test::bit_precise_unsigned_ty
 
         BOOST_CHECK(xstd::sign(limits::min()) == 0);
         BOOST_CHECK(xstd::sign(limits::max()) == +1);
-        // [c.math.abs]/2: no bit-precise unsigned type promotes, so abs refuses each, where unsigned_abs answers.
+        // [c.math.abs]/2: no bit-precise unsigned type promotes, so abs refuses each, where uabs answers.
         static_assert(not has_abs<T>);
-        BOOST_CHECK(xstd::unsigned_abs(limits::max()) == limits::max());
+        BOOST_CHECK(xstd::uabs(limits::max()) == limits::max());
         BOOST_CHECK(xstd::div(limits::max(), limits::max()).quotient == T(1));
 }
 

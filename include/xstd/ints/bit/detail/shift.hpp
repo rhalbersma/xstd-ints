@@ -12,7 +12,7 @@
 #include <xstd/ints/detail/make_unsigned.hpp>           // make_unsigned_t
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/numeric_limits.hpp>          // numeric_limits
-#include <xstd/ints/detail/unsigned_abs.hpp>            // unsigned_abs
+#include <xstd/ints/detail/uabs.hpp>                    // uabs
 
 namespace xstd::ints::detail {
 
@@ -53,7 +53,7 @@ template<integer T, integer S>
 {
         using U              = make_unsigned_t<T>;
         auto const leftward  = (direction == shift_direction::left) != is_negative(s);
-        auto const magnitude = xstd::unsigned_abs(s);
+        auto const magnitude = xstd::uabs(s);
         if (reaches_width(magnitude, numeric_limits<U>::digits)) {
                 return leftward or not is_negative(x) ? T{0} : static_cast<T>(-1);
         }

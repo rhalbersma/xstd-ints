@@ -10,12 +10,12 @@
 #include <xstd/ints/cstdlib/div_result.hpp> // IWYU pragma: export; div_result
 
 // Miscellaneous algorithms and math
-#include <xstd/ints/cstdlib/sign.hpp>         // IWYU pragma: export; sign
-#include <xstd/ints/cstdlib/abs.hpp>          // IWYU pragma: export; abs
-#include <xstd/ints/cstdlib/unsigned_abs.hpp> // IWYU pragma: export; unsigned_abs
-#include <xstd/ints/cstdlib/div.hpp>          // IWYU pragma: export; div
-#include <xstd/ints/cstdlib/div_euclid.hpp>   // IWYU pragma: export; div_euclid
-#include <xstd/ints/cstdlib/div_floor.hpp>    // IWYU pragma: export; div_floor
-#include <xstd/ints/cstdlib/div_ceil.hpp>     // IWYU pragma: export; div_ceil
+#include <xstd/ints/cstdlib/sign.hpp>       // IWYU pragma: export; sign
+#include <xstd/ints/cstdlib/abs.hpp>        // IWYU pragma: export; abs
+#include <xstd/ints/cstdlib/uabs.hpp>       // IWYU pragma: export; uabs
+#include <xstd/ints/cstdlib/div.hpp>        // IWYU pragma: export; div
+#include <xstd/ints/cstdlib/div_euclid.hpp> // IWYU pragma: export; div_euclid
+#include <xstd/ints/cstdlib/div_floor.hpp>  // IWYU pragma: export; div_floor
+#include <xstd/ints/cstdlib/div_ceil.hpp>   // IWYU pragma: export; div_ceil
 
 #endif // XSTD_INTS_CSTDLIB_HPP

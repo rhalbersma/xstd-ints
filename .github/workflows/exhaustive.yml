@@ -33,7 +33,7 @@ on:
       - 'include/xstd/ints/detail/rotl.hpp'
       - 'include/xstd/ints/detail/shift_count.hpp'
       - 'include/xstd/ints/detail/sign.hpp'
-      - 'include/xstd/ints/detail/unsigned_abs.hpp'
+      - 'include/xstd/ints/detail/uabs.hpp'
       - 'test/exhaustive/**'
       - 'test/include/test/bit/**'
       - 'tools/division_digests.py'

@@ -45,4 +45,4 @@ Output:
 
 | Entity | Relation |
 | :----- | :------- |
-| [`abs`](abs.md), [`unsigned_abs`](unsigned_abs.md) | the magnitude the sign leaves out |
+| [`abs`](abs.md), [`uabs`](uabs.md) | the magnitude the sign leaves out |

@@ -12,7 +12,7 @@
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/numeric_limits.hpp>          // numeric_limits
 #include <xstd/ints/detail/sign.hpp>                    // sign
-#include <xstd/ints/detail/unsigned_abs.hpp>            // unsigned_abs
+#include <xstd/ints/detail/uabs.hpp>                    // uabs
 #include <cassert>                                      // assert
 
 namespace xstd {
@@ -33,7 +33,7 @@ template<integer I>
         auto const& rT = static_cast<I>(I{numer} % I{denom});
         assert(numer == static_cast<I>(static_cast<I>(denom * qT) + rT));
         // Said on the counterpart every integer type has, |MIN| fitting in no other.
-        assert(xstd::unsigned_abs(rT) < xstd::unsigned_abs(denom));
+        assert(xstd::uabs(rT) < xstd::uabs(denom));
         assert(xstd::sign(rT) == xstd::sign(numer) or rT == static_cast<I>(0));
         return {.quotient = qT, .remainder = rT};
 }
