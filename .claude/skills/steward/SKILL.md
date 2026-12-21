@@ -20,7 +20,7 @@ file covers the rest: what happens between opening a pull request and merging it
   - which `main` was merged in;
   - what local CI cannot cover (MSVC, clang-cl, MinGW, Apple Clang, Emscripten, Android, iOS, CodeQL), named as CI's alone.
 - **Keep the body current.** A fix round that changes what the pull request does updates the body in the same round.
-- **Open it as a draft.** It leaves draft only to merge.
+- **Open it as a draft.** It leaves draft when it is handed to auto-merge.
 
 ## Red CI
 
@@ -86,13 +86,18 @@ Codecov posts statuses, and no bot comments on pull requests here.
 
 ## Green
 
-**Done** means every required check is green on the current head, both Codecov statuses pass, and there is no
-merge conflict.
+**Done** means it merged: every required check was green on the head GitHub merged, both Codecov statuses passed,
+and there was no merge conflict.
 
-**Merge it at once:**
+**Hand the merge to GitHub** once a round's push is made and nothing is left for you to do but wait on CI:
 1. Mark it ready for review.
-2. Squash-merge it with the title `<pull request title> (#N)`, and with `expectedHeadSha` set to the head CI passed
-   on.
+2. Enable auto-merge, squash, with the title `<pull request title> (#N)`. GitHub merges the moment every required
+   check passes on the head, without waiting for you to wake.
+
+A red check leaves auto-merge waiting: fix it and push, and the next green head merges. Where GitHub turns auto-merge
+off, after a merge conflict or a push without write access, resolve that and enable it again. Where the repository's
+settings do not allow auto-merge, squash-merge by hand with the same title and with `expectedHeadSha` set to the head
+CI passed on.
 
 The next queued branch's turn then starts, as CLAUDE.md describes.
 

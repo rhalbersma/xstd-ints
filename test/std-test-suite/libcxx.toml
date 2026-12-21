@@ -24,37 +24,43 @@ rewrite = [
     { regex = '(?<![\w:])std::(signed_|unsigned_)?integral\b', to = 'xstd::\1integer' },
 ]
 
+[[libcxx.expect]]
+file = "libcxx/test/std/numerics/bit/byteswap.verify.cpp"
+sha256 = "ff726f2657119ed6a678db15d44d4d0a56e8edf340aa22a6e5e70920405f41b9"
+fails = "compile"
+paragraph = "[bit.byteswap]/1 mandates no padding bits; xstd::byteswap asks for a whole number of value bytes instead, so it swaps _BitInt(24) and its kin, and turns the other widths away by constraint rather than by libc++'s static_assert"
+
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bit.pow.two/bit_ceil.pass.cpp"
-sha256 = "9926b931672e7003b18de075981455e78ee3dbe7573a1a13ee1e1c121da27d9a"
+sha256 = "4813767005bf1b2e229c32fae02c32020da57df3b7ac5dfd855361d856c09898"
 line = "LIBCPP_ASSERT_NOEXCEPT(std::bit_ceil(T()));"
 drop = true
 departure = "[bit.pow.two] gives bit_ceil a precondition and no noexcept, which libc++ adds as an extension and xstd does not"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/c.math/abs.pass.cpp"
-sha256 = "ebb98e9cb04b73c9b9c53aeae29c39ed211551e5059688d51599dcfd4055f035"
+sha256 = "af98daddf32e2d7d74b77bec79389a6afb61eaf20238ca9dd8389e67dd7ca3c1"
 line = "test_abs<long double, long double>();"
 drop = true
 departure = "xstd::abs takes integers only; [c.math.abs]'s floating-point overloads stay <cmath>'s"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/c.math/abs.pass.cpp"
-sha256 = "ebb98e9cb04b73c9b9c53aeae29c39ed211551e5059688d51599dcfd4055f035"
+sha256 = "af98daddf32e2d7d74b77bec79389a6afb61eaf20238ca9dd8389e67dd7ca3c1"
 line = "test_abs<double, double>();"
 drop = true
 departure = "xstd::abs takes integers only; [c.math.abs]'s floating-point overloads stay <cmath>'s"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/c.math/abs.pass.cpp"
-sha256 = "ebb98e9cb04b73c9b9c53aeae29c39ed211551e5059688d51599dcfd4055f035"
+sha256 = "af98daddf32e2d7d74b77bec79389a6afb61eaf20238ca9dd8389e67dd7ca3c1"
 line = "test_abs<float, float>();"
 drop = true
 departure = "xstd::abs takes integers only; [c.math.abs]'s floating-point overloads stay <cmath>'s"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/c.math/abs.pass.cpp"
-sha256 = "ebb98e9cb04b73c9b9c53aeae29c39ed211551e5059688d51599dcfd4055f035"
+sha256 = "af98daddf32e2d7d74b77bec79389a6afb61eaf20238ca9dd8389e67dd7ca3c1"
 line = "test_abs<SignedChar, int>();"
 drop = true
 departure = "xstd::abs takes an integer, which plain char is not: like wchar_t and the charN_t, it is neither half of its own signed and unsigned pair"
@@ -63,231 +69,231 @@ departure = "xstd::abs takes an integer, which plain char is not: like wchar_t a
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bit.pow.two/bit_ceil.pass.cpp"
-sha256 = "9926b931672e7003b18de075981455e78ee3dbe7573a1a13ee1e1c121da27d9a"
+sha256 = "4813767005bf1b2e229c32fae02c32020da57df3b7ac5dfd855361d856c09898"
 line = "static_assert(test<std::size_t>());"
 to = "static_assert(test<std::size_t>()); XSTD_TYPES_UNSIGNED_CONSTEXPR(XSTD_TYPES_STATIC_TEST)"
 departure = "the types xstd implements itself run the same assertions: bit-precise widths to 256 and the 128-bit classes"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bit.pow.two/bit_ceil.pass.cpp"
-sha256 = "9926b931672e7003b18de075981455e78ee3dbe7573a1a13ee1e1c121da27d9a"
+sha256 = "4813767005bf1b2e229c32fae02c32020da57df3b7ac5dfd855361d856c09898"
 line = "test<std::size_t>();"
 to = "test<std::size_t>(); XSTD_TYPES_UNSIGNED(XSTD_TYPES_TEST)"
 departure = "the types xstd implements itself run the same assertions: bit-precise widths to 256 and the 128-bit classes"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bit.pow.two/bit_floor.pass.cpp"
-sha256 = "1fa337c2f040bdd99edc6879e19dafa3d4b08d05a45fbb92e97d123b8e613add"
+sha256 = "09c9f146e04cf3a193194511372564cb4ae28ce73b4211b871c92fbe2be3ac89"
 line = "static_assert(test<std::size_t>());"
 to = "static_assert(test<std::size_t>()); XSTD_TYPES_UNSIGNED_CONSTEXPR(XSTD_TYPES_STATIC_TEST)"
 departure = "the types xstd implements itself run the same assertions: bit-precise widths to 256 and the 128-bit classes"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bit.pow.two/bit_floor.pass.cpp"
-sha256 = "1fa337c2f040bdd99edc6879e19dafa3d4b08d05a45fbb92e97d123b8e613add"
+sha256 = "09c9f146e04cf3a193194511372564cb4ae28ce73b4211b871c92fbe2be3ac89"
 line = "test<std::size_t>();"
 to = "test<std::size_t>(); XSTD_TYPES_UNSIGNED(XSTD_TYPES_TEST)"
 departure = "the types xstd implements itself run the same assertions: bit-precise widths to 256 and the 128-bit classes"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bit.pow.two/bit_floor.pass.cpp"
-sha256 = "1fa337c2f040bdd99edc6879e19dafa3d4b08d05a45fbb92e97d123b8e613add"
+sha256 = "09c9f146e04cf3a193194511372564cb4ae28ce73b4211b871c92fbe2be3ac89"
 line = "LIBCPP_ASSERT_NOEXCEPT(std::bit_floor(T()));"
 to = "static_assert(noexcept(std::bit_floor(T())) == xstd::nothrow_const_operators<T>);"
 departure = "xstd's exception specification is nothrow_const_operators<T>: noexcept for the standard types and Boost's, not for absl::uint128, whose operators declare none"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bit.pow.two/bit_width.pass.cpp"
-sha256 = "8a523471797da6a9ee0e0aeb5d7148aa0901c0d6935ba933516f12af3ede8183"
+sha256 = "5d24c70f81011e48dc70e6ce343a87550227b63ff28af06c536789a030a17f0c"
 line = "static_assert(test<std::size_t>());"
 to = "static_assert(test<std::size_t>()); XSTD_TYPES_UNSIGNED_CONSTEXPR(XSTD_TYPES_STATIC_TEST)"
 departure = "the types xstd implements itself run the same assertions: bit-precise widths to 256 and the 128-bit classes"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bit.pow.two/bit_width.pass.cpp"
-sha256 = "8a523471797da6a9ee0e0aeb5d7148aa0901c0d6935ba933516f12af3ede8183"
+sha256 = "5d24c70f81011e48dc70e6ce343a87550227b63ff28af06c536789a030a17f0c"
 line = "test<std::size_t>();"
 to = "test<std::size_t>(); XSTD_TYPES_UNSIGNED(XSTD_TYPES_TEST)"
 departure = "the types xstd implements itself run the same assertions: bit-precise widths to 256 and the 128-bit classes"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bit.pow.two/bit_width.pass.cpp"
-sha256 = "8a523471797da6a9ee0e0aeb5d7148aa0901c0d6935ba933516f12af3ede8183"
+sha256 = "5d24c70f81011e48dc70e6ce343a87550227b63ff28af06c536789a030a17f0c"
 line = "ASSERT_NOEXCEPT(std::bit_width(T()));"
 to = "static_assert(noexcept(std::bit_width(T())) == xstd::nothrow_const_operators<T>);"
 departure = "xstd's exception specification is nothrow_const_operators<T>: noexcept for the standard types and Boost's, not for absl::uint128, whose operators declare none"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bit.pow.two/has_single_bit.pass.cpp"
-sha256 = "138c794a434df654fec91a6360faa0f42e363074fd2c61791909f4418a53dcd5"
+sha256 = "dcbece8630221287a619cb1bdd9be63d738cb6b9dc1c925511737a2b55177fe7"
 line = "static_assert(test<std::size_t>());"
 to = "static_assert(test<std::size_t>()); XSTD_TYPES_UNSIGNED_CONSTEXPR(XSTD_TYPES_STATIC_TEST)"
 departure = "the types xstd implements itself run the same assertions: bit-precise widths to 256 and the 128-bit classes"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bit.pow.two/has_single_bit.pass.cpp"
-sha256 = "138c794a434df654fec91a6360faa0f42e363074fd2c61791909f4418a53dcd5"
+sha256 = "dcbece8630221287a619cb1bdd9be63d738cb6b9dc1c925511737a2b55177fe7"
 line = "test<std::size_t>();"
 to = "test<std::size_t>(); XSTD_TYPES_UNSIGNED(XSTD_TYPES_TEST)"
 departure = "the types xstd implements itself run the same assertions: bit-precise widths to 256 and the 128-bit classes"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bit.pow.two/has_single_bit.pass.cpp"
-sha256 = "138c794a434df654fec91a6360faa0f42e363074fd2c61791909f4418a53dcd5"
+sha256 = "dcbece8630221287a619cb1bdd9be63d738cb6b9dc1c925511737a2b55177fe7"
 line = "ASSERT_NOEXCEPT(std::has_single_bit(T()));"
 to = "static_assert(noexcept(std::has_single_bit(T())) == xstd::nothrow_const_operators<T>);"
 departure = "xstd's exception specification is nothrow_const_operators<T>: noexcept for the standard types and Boost's, not for absl::uint128, whose operators declare none"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bitops.count/countl_one.pass.cpp"
-sha256 = "b9ee69ec1f782abb8d59956138b655b45219399606e30d8d42cad02126d20aae"
+sha256 = "1ad43062f2703fae95a8c76d24b75c630042d5ddc3d34c83fbcef0074da22fe3"
 line = "static_assert(test<std::size_t>());"
 to = "static_assert(test<std::size_t>()); XSTD_TYPES_UNSIGNED_CONSTEXPR(XSTD_TYPES_STATIC_TEST)"
 departure = "the types xstd implements itself run the same assertions: bit-precise widths to 256 and the 128-bit classes"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bitops.count/countl_one.pass.cpp"
-sha256 = "b9ee69ec1f782abb8d59956138b655b45219399606e30d8d42cad02126d20aae"
+sha256 = "1ad43062f2703fae95a8c76d24b75c630042d5ddc3d34c83fbcef0074da22fe3"
 line = "test<std::size_t>();"
 to = "test<std::size_t>(); XSTD_TYPES_UNSIGNED(XSTD_TYPES_TEST)"
 departure = "the types xstd implements itself run the same assertions: bit-precise widths to 256 and the 128-bit classes"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bitops.count/countl_one.pass.cpp"
-sha256 = "b9ee69ec1f782abb8d59956138b655b45219399606e30d8d42cad02126d20aae"
+sha256 = "1ad43062f2703fae95a8c76d24b75c630042d5ddc3d34c83fbcef0074da22fe3"
 line = "ASSERT_NOEXCEPT(std::countl_one(T()));"
 to = "static_assert(noexcept(std::countl_one(T())) == xstd::nothrow_const_operators<T>);"
 departure = "xstd's exception specification is nothrow_const_operators<T>: noexcept for the standard types and Boost's, not for absl::uint128, whose operators declare none"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bitops.count/countl_zero.pass.cpp"
-sha256 = "7a96942b7304b2f7f0876e777a8203f5f7919a76fe4682f997292feb5909d7dc"
+sha256 = "36ed65824306a020c10b7cad748136c704c092e59e41e3e2e3c0b9fe3d20c403"
 line = "static_assert(test<std::size_t>());"
 to = "static_assert(test<std::size_t>()); XSTD_TYPES_UNSIGNED_CONSTEXPR(XSTD_TYPES_STATIC_TEST)"
 departure = "the types xstd implements itself run the same assertions: bit-precise widths to 256 and the 128-bit classes"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bitops.count/countl_zero.pass.cpp"
-sha256 = "7a96942b7304b2f7f0876e777a8203f5f7919a76fe4682f997292feb5909d7dc"
+sha256 = "36ed65824306a020c10b7cad748136c704c092e59e41e3e2e3c0b9fe3d20c403"
 line = "test<std::size_t>();"
 to = "test<std::size_t>(); XSTD_TYPES_UNSIGNED(XSTD_TYPES_TEST)"
 departure = "the types xstd implements itself run the same assertions: bit-precise widths to 256 and the 128-bit classes"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bitops.count/countl_zero.pass.cpp"
-sha256 = "7a96942b7304b2f7f0876e777a8203f5f7919a76fe4682f997292feb5909d7dc"
+sha256 = "36ed65824306a020c10b7cad748136c704c092e59e41e3e2e3c0b9fe3d20c403"
 line = "ASSERT_NOEXCEPT(std::countl_zero(T()));"
 to = "static_assert(noexcept(std::countl_zero(T())) == xstd::nothrow_const_operators<T>);"
 departure = "xstd's exception specification is nothrow_const_operators<T>: noexcept for the standard types and Boost's, not for absl::uint128, whose operators declare none"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bitops.count/countr_one.pass.cpp"
-sha256 = "5ae4fd04d70b4e5b5d483647aaf46f78fd126b2ae074e3d5a99a6eedfac7a876"
+sha256 = "3d5e77cf03638b533d72b706e5a56458d9f1e524aa4c92658a59704764c77667"
 line = "static_assert(test<std::size_t>());"
 to = "static_assert(test<std::size_t>()); XSTD_TYPES_UNSIGNED_CONSTEXPR(XSTD_TYPES_STATIC_TEST)"
 departure = "the types xstd implements itself run the same assertions: bit-precise widths to 256 and the 128-bit classes"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bitops.count/countr_one.pass.cpp"
-sha256 = "5ae4fd04d70b4e5b5d483647aaf46f78fd126b2ae074e3d5a99a6eedfac7a876"
+sha256 = "3d5e77cf03638b533d72b706e5a56458d9f1e524aa4c92658a59704764c77667"
 line = "test<std::size_t>();"
 to = "test<std::size_t>(); XSTD_TYPES_UNSIGNED(XSTD_TYPES_TEST)"
 departure = "the types xstd implements itself run the same assertions: bit-precise widths to 256 and the 128-bit classes"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bitops.count/countr_one.pass.cpp"
-sha256 = "5ae4fd04d70b4e5b5d483647aaf46f78fd126b2ae074e3d5a99a6eedfac7a876"
+sha256 = "3d5e77cf03638b533d72b706e5a56458d9f1e524aa4c92658a59704764c77667"
 line = "ASSERT_NOEXCEPT(std::countr_one(T()));"
 to = "static_assert(noexcept(std::countr_one(T())) == xstd::nothrow_const_operators<T>);"
 departure = "xstd's exception specification is nothrow_const_operators<T>: noexcept for the standard types and Boost's, not for absl::uint128, whose operators declare none"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bitops.count/countr_zero.pass.cpp"
-sha256 = "a45bec6090f94d42c464ec21d8c4c22ac839821cacfa5c3334bb57e287022c45"
+sha256 = "9af0cf44d20ef5f8ce8b08f9a356b26703881c3ef519772d665ee2fdc160c25d"
 line = "static_assert(test<std::size_t>());"
 to = "static_assert(test<std::size_t>()); XSTD_TYPES_UNSIGNED_CONSTEXPR(XSTD_TYPES_STATIC_TEST)"
 departure = "the types xstd implements itself run the same assertions: bit-precise widths to 256 and the 128-bit classes"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bitops.count/countr_zero.pass.cpp"
-sha256 = "a45bec6090f94d42c464ec21d8c4c22ac839821cacfa5c3334bb57e287022c45"
+sha256 = "9af0cf44d20ef5f8ce8b08f9a356b26703881c3ef519772d665ee2fdc160c25d"
 line = "test<std::size_t>();"
 to = "test<std::size_t>(); XSTD_TYPES_UNSIGNED(XSTD_TYPES_TEST)"
 departure = "the types xstd implements itself run the same assertions: bit-precise widths to 256 and the 128-bit classes"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bitops.count/countr_zero.pass.cpp"
-sha256 = "a45bec6090f94d42c464ec21d8c4c22ac839821cacfa5c3334bb57e287022c45"
+sha256 = "9af0cf44d20ef5f8ce8b08f9a356b26703881c3ef519772d665ee2fdc160c25d"
 line = "ASSERT_NOEXCEPT(std::countr_zero(T()));"
 to = "static_assert(noexcept(std::countr_zero(T())) == xstd::nothrow_const_operators<T>);"
 departure = "xstd's exception specification is nothrow_const_operators<T>: noexcept for the standard types and Boost's, not for absl::uint128, whose operators declare none"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bitops.count/popcount.pass.cpp"
-sha256 = "310f09b1e7752effd26244e9e49505768f48861400765811bd6146b23145fd3b"
+sha256 = "e10785141e569c28ebb18da566c23a66936fc3c594346ad1dc5b0e93c667a0c2"
 line = "static_assert(test<std::size_t>());"
 to = "static_assert(test<std::size_t>()); XSTD_TYPES_UNSIGNED_CONSTEXPR(XSTD_TYPES_STATIC_TEST)"
 departure = "the types xstd implements itself run the same assertions: bit-precise widths to 256 and the 128-bit classes"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bitops.count/popcount.pass.cpp"
-sha256 = "310f09b1e7752effd26244e9e49505768f48861400765811bd6146b23145fd3b"
+sha256 = "e10785141e569c28ebb18da566c23a66936fc3c594346ad1dc5b0e93c667a0c2"
 line = "test<std::size_t>();"
 to = "test<std::size_t>(); XSTD_TYPES_UNSIGNED(XSTD_TYPES_TEST)"
 departure = "the types xstd implements itself run the same assertions: bit-precise widths to 256 and the 128-bit classes"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bitops.count/popcount.pass.cpp"
-sha256 = "310f09b1e7752effd26244e9e49505768f48861400765811bd6146b23145fd3b"
+sha256 = "e10785141e569c28ebb18da566c23a66936fc3c594346ad1dc5b0e93c667a0c2"
 line = "ASSERT_NOEXCEPT(std::popcount(T()));"
 to = "static_assert(noexcept(std::popcount(T())) == xstd::nothrow_const_operators<T>);"
 departure = "xstd's exception specification is nothrow_const_operators<T>: noexcept for the standard types and Boost's, not for absl::uint128, whose operators declare none"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bitops.rot/rotl.pass.cpp"
-sha256 = "9a2c66bacbe6ad78eda6a5d8a619b8e116d85851f04f3f2836960e0c89dff6ea"
+sha256 = "efab16be1c5693114db3164edb85cd7b27e14a6b5f99576bef20a741bf11a651"
 line = "static_assert(test<std::size_t>());"
 to = "static_assert(test<std::size_t>()); XSTD_TYPES_UNSIGNED_CONSTEXPR(XSTD_TYPES_STATIC_TEST)"
 departure = "the types xstd implements itself run the same assertions: bit-precise widths to 256 and the 128-bit classes"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bitops.rot/rotl.pass.cpp"
-sha256 = "9a2c66bacbe6ad78eda6a5d8a619b8e116d85851f04f3f2836960e0c89dff6ea"
+sha256 = "efab16be1c5693114db3164edb85cd7b27e14a6b5f99576bef20a741bf11a651"
 line = "test<std::size_t>();"
 to = "test<std::size_t>(); XSTD_TYPES_UNSIGNED(XSTD_TYPES_TEST)"
 departure = "the types xstd implements itself run the same assertions: bit-precise widths to 256 and the 128-bit classes"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bitops.rot/rotl.pass.cpp"
-sha256 = "9a2c66bacbe6ad78eda6a5d8a619b8e116d85851f04f3f2836960e0c89dff6ea"
+sha256 = "efab16be1c5693114db3164edb85cd7b27e14a6b5f99576bef20a741bf11a651"
 line = "ASSERT_NOEXCEPT(std::rotl(T(), 0));"
 to = "static_assert(noexcept(std::rotl(T(), 0)) == xstd::nothrow_const_operators<T>);"
 departure = "xstd's exception specification is nothrow_const_operators<T>: noexcept for the standard types and Boost's, not for absl::uint128, whose operators declare none"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bitops.rot/rotr.pass.cpp"
-sha256 = "8812fe2a13042f66f0884b56bcdb1056953853a0ba3df69104e117cd9b059991"
+sha256 = "490e3baf0f489da8545e1bcf7926ba9eb4b0d136bcdae2c4eed59e1ad63dcfdd"
 line = "static_assert(test<std::size_t>());"
 to = "static_assert(test<std::size_t>()); XSTD_TYPES_UNSIGNED_CONSTEXPR(XSTD_TYPES_STATIC_TEST)"
 departure = "the types xstd implements itself run the same assertions: bit-precise widths to 256 and the 128-bit classes"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bitops.rot/rotr.pass.cpp"
-sha256 = "8812fe2a13042f66f0884b56bcdb1056953853a0ba3df69104e117cd9b059991"
+sha256 = "490e3baf0f489da8545e1bcf7926ba9eb4b0d136bcdae2c4eed59e1ad63dcfdd"
 line = "test<std::size_t>();"
 to = "test<std::size_t>(); XSTD_TYPES_UNSIGNED(XSTD_TYPES_TEST)"
 departure = "the types xstd implements itself run the same assertions: bit-precise widths to 256 and the 128-bit classes"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bitops.rot/rotr.pass.cpp"
-sha256 = "8812fe2a13042f66f0884b56bcdb1056953853a0ba3df69104e117cd9b059991"
+sha256 = "490e3baf0f489da8545e1bcf7926ba9eb4b0d136bcdae2c4eed59e1ad63dcfdd"
 line = "ASSERT_NOEXCEPT(std::rotr(T(), 0));"
 to = "static_assert(noexcept(std::rotr(T(), 0)) == xstd::nothrow_const_operators<T>);"
 departure = "xstd's exception specification is nothrow_const_operators<T>: noexcept for the standard types and Boost's, not for absl::uint128, whose operators declare none"
 
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/c.math/abs.pass.cpp"
-sha256 = "ebb98e9cb04b73c9b9c53aeae29c39ed211551e5059688d51599dcfd4055f035"
+sha256 = "af98daddf32e2d7d74b77bec79389a6afb61eaf20238ca9dd8389e67dd7ca3c1"
 line = "test_abs<std::int64_t, correct_size_int<std::int64_t>::type>();"
 to = "test_abs<std::int64_t, correct_size_int<std::int64_t>::type>(); XSTD_TYPES_SIGNED(XSTD_TYPES_TEST_ABS)"
 departure = "the signed types xstd implements itself run the same assertions, each its own promoted type"

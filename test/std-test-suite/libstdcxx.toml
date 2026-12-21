@@ -25,55 +25,55 @@ rewrite = [
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/26_numerics/bit/bit.pow.two/bit_ceil.cc"
-sha256 = "6770c44689fddc4808557aa05b6176fefb877e85867beb08f1d99a5c32c7552a"
+sha256 = "ad1a2f98b9a5d4988b84c2af540098dd9438d5bef4c54fec95e638954f2a18b3"
 line = "static_assert( noexcept(std::bit_ceil(x)) );"
 drop = true
 departure = "[bit.pow.two] gives bit_ceil a precondition and no noexcept, which libstdc++ adds as an extension and xstd does not"
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/26_numerics/bit/bit.pow.two/bit_ceil.cc"
-sha256 = "6770c44689fddc4808557aa05b6176fefb877e85867beb08f1d99a5c32c7552a"
+sha256 = "ad1a2f98b9a5d4988b84c2af540098dd9438d5bef4c54fec95e638954f2a18b3"
 line = "struct bit_ceil_valid<N, std::void_t<char[(std::bit_ceil(N), 1)]>>"
 to = "struct bit_ceil_valid<N, std::void_t<char[((void)std::bit_ceil(N), 1)]>>"
 departure = "xstd marks bit_ceil [[nodiscard]], as libc++ does, so a result the test throws away is cast to void"
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/26_numerics/bit/bit.pow.two/bit_ceil_neg.cc"
-sha256 = "043730d1d5396d64ea541d65b736b4118dc84f3b1aadfd1ed12de0fb12ae7bf0"
+sha256 = "f6ca9d9f196bdb062894ef5a8a0d31cb5e415e222ce8451735c425daeaa7c899"
 line = "struct bit_ceil_valid<N, std::void_t<char[(std::bit_ceil(N), 1)]>>"
 to = "struct bit_ceil_valid<N, std::void_t<char[((void)std::bit_ceil(N), 1)]>>"
 departure = "xstd marks bit_ceil [[nodiscard]], as libc++ does, so a result the test throws away is cast to void"
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/26_numerics/bit/bit.pow.two/bit_ceil_neg.cc"
-sha256 = "043730d1d5396d64ea541d65b736b4118dc84f3b1aadfd1ed12de0fb12ae7bf0"
+sha256 = "f6ca9d9f196bdb062894ef5a8a0d31cb5e415e222ce8451735c425daeaa7c899"
 line = "std::bit_ceil( maxpow2<unsigned> + 1u ); // should fail __glibcxx_assert"
 to = "(void)std::bit_ceil( maxpow2<unsigned> + 1u ); // should fail __glibcxx_assert"
 departure = "xstd marks bit_ceil [[nodiscard]], as libc++ does, so a result the test throws away is cast to void"
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/26_numerics/bit/bit.byteswap/byteswap.cc"
-sha256 = "aede759699cd58bef008e648c18fbec2443b3ef4607059254c28ab6c9028c15f"
+sha256 = "aeaceecef91cf1a3bb356b4b06e8ef1800d3abe02277dc8ad0d6b9aa0c115777"
 line = "static_assert( std::byteswap<volatile uint32_t>(0xdeadbeef) == 0xefbeadde );"
 drop = true
 departure = "[expr.const] makes no read of a volatile object a constant expression; GCC lets its own byteswap make one, Clang does not"
 
 [[libstdcxx.expect]]
 file = "libstdc++-v3/testsuite/26_numerics/headers/cstdlib/dr2192.cc"
-sha256 = "bc2ea0e4c6671491753da9cb591a2f1ca796e92d01f15c9d32230b90725d2e63"
+sha256 = "5bb67d90d8b7358e96da52809e57ad2a74dce383c840154207988665aee39537"
 fails = "compile"
 paragraph = "xstd::abs takes integers only; [c.math.abs]'s floating-point overloads stay <cmath>'s"
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/26_numerics/headers/cstdlib/dr2735.cc"
-sha256 = "30c61d2de9d495a6c1ae61792df5634ec91ff4884325974760fdf2e696b399d4"
+sha256 = "6959b2bf681c99207c0a16791ecba0a44d85d9ea8193f0acc34cb4e0ebfe009b"
 line = "check<char>();"
 drop = true
 departure = "xstd::abs takes an integer, which plain char is not: like wchar_t and the charN_t, it is neither half of its own signed and unsigned pair"
 
 [[libstdcxx.expect]]
 file = "libstdc++-v3/testsuite/20_util/to_chars/3.cc"
-sha256 = "008ced9b7b2198f1627b04a5fdcd9a76950768db4bc2f6c8affc015e859eb5ff"
+sha256 = "d9ba1c5f2aeb216946d96474e5e7d42ae13e01a36df591221610613c98dc520c"
 fails = "compile"
 paragraph = "xstd::to_chars takes the integer types and char; [charconv.to.chars] reaches wchar_t and the charN_t only by promoting them to int"
 
@@ -87,98 +87,98 @@ paragraph = "xstd::to_chars writes integers only; [charconv.to.chars]'s floating
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/std/concepts/concepts.lang/concept.arithmetic/integral.cc"
-sha256 = "c3d1e0c2f58f1018c80dace5f99d737bd7a6c3864623300a341e40cff86a94bc"
+sha256 = "2015bf15f4d6f25111de06a981edbcfacfd859bcae627d5eb3b9c2315daa13bd"
 line = "static_assert( std::integral<bool> );"
 to = "static_assert( !std::integral<bool> );"
 departure = "xstd::integer is P3701R0's boundary, one half of its own signed and unsigned pair, which bool and the character types are not; [basic.fundamental] makes them integral"
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/std/concepts/concepts.lang/concept.arithmetic/integral.cc"
-sha256 = "c3d1e0c2f58f1018c80dace5f99d737bd7a6c3864623300a341e40cff86a94bc"
+sha256 = "2015bf15f4d6f25111de06a981edbcfacfd859bcae627d5eb3b9c2315daa13bd"
 line = "static_assert( std::integral<char> );"
 to = "static_assert( !std::integral<char> );"
 departure = "xstd::integer is P3701R0's boundary, one half of its own signed and unsigned pair, which bool and the character types are not; [basic.fundamental] makes them integral"
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/std/concepts/concepts.lang/concept.arithmetic/integral.cc"
-sha256 = "c3d1e0c2f58f1018c80dace5f99d737bd7a6c3864623300a341e40cff86a94bc"
+sha256 = "2015bf15f4d6f25111de06a981edbcfacfd859bcae627d5eb3b9c2315daa13bd"
 line = "static_assert( std::integral<char16_t> );"
 to = "static_assert( !std::integral<char16_t> );"
 departure = "xstd::integer is P3701R0's boundary, one half of its own signed and unsigned pair, which bool and the character types are not; [basic.fundamental] makes them integral"
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/std/concepts/concepts.lang/concept.arithmetic/integral.cc"
-sha256 = "c3d1e0c2f58f1018c80dace5f99d737bd7a6c3864623300a341e40cff86a94bc"
+sha256 = "2015bf15f4d6f25111de06a981edbcfacfd859bcae627d5eb3b9c2315daa13bd"
 line = "static_assert( std::integral<char32_t> );"
 to = "static_assert( !std::integral<char32_t> );"
 departure = "xstd::integer is P3701R0's boundary, one half of its own signed and unsigned pair, which bool and the character types are not; [basic.fundamental] makes them integral"
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/std/concepts/concepts.lang/concept.arithmetic/integral.cc"
-sha256 = "c3d1e0c2f58f1018c80dace5f99d737bd7a6c3864623300a341e40cff86a94bc"
+sha256 = "2015bf15f4d6f25111de06a981edbcfacfd859bcae627d5eb3b9c2315daa13bd"
 line = "static_assert( std::integral<wchar_t> );"
 to = "static_assert( !std::integral<wchar_t> );"
 departure = "xstd::integer is P3701R0's boundary, one half of its own signed and unsigned pair, which bool and the character types are not; [basic.fundamental] makes them integral"
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/std/concepts/concepts.lang/concept.arithmetic/integral.cc"
-sha256 = "c3d1e0c2f58f1018c80dace5f99d737bd7a6c3864623300a341e40cff86a94bc"
+sha256 = "2015bf15f4d6f25111de06a981edbcfacfd859bcae627d5eb3b9c2315daa13bd"
 line = "static_assert( std::integral<char8_t> );"
 to = "static_assert( !std::integral<char8_t> );"
 departure = "xstd::integer is P3701R0's boundary, one half of its own signed and unsigned pair, which bool and the character types are not; [basic.fundamental] makes them integral"
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/std/concepts/concepts.lang/concept.arithmetic/signed_integral.cc"
-sha256 = "32416282991d98dbcc4c1fa3772eb67d69abebf154cb45323c2aea7c166ce76c"
+sha256 = "a0580b7ca27136b90bc5569acd98e4df7b3072ed98189fcb3c971666b9b7a14d"
 line = "static_assert( std::is_signed_v<char> ? std::signed_integral<char> : true );"
 to = "static_assert( !std::signed_integral<char> );"
 departure = "xstd::integer is P3701R0's boundary, one half of its own signed and unsigned pair, which bool and the character types are not; [basic.fundamental] makes them integral"
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/std/concepts/concepts.lang/concept.arithmetic/signed_integral.cc"
-sha256 = "32416282991d98dbcc4c1fa3772eb67d69abebf154cb45323c2aea7c166ce76c"
+sha256 = "a0580b7ca27136b90bc5569acd98e4df7b3072ed98189fcb3c971666b9b7a14d"
 line = "static_assert( std::is_signed_v<wchar_t> ? std::signed_integral<wchar_t> : true );"
 to = "static_assert( !std::signed_integral<wchar_t> );"
 departure = "xstd::integer is P3701R0's boundary, one half of its own signed and unsigned pair, which bool and the character types are not; [basic.fundamental] makes them integral"
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/std/concepts/concepts.lang/concept.arithmetic/unsigned_integral.cc"
-sha256 = "3253350162db4d25a3ff2974f61f84a50a3104f60107e58d3daed029f71e7fd8"
+sha256 = "f10aac349cc7e9cc3c9050e6a6545374663c301a7fdfe4f025a95e012e2abb9a"
 line = "static_assert( std::unsigned_integral<bool> );"
 to = "static_assert( !std::unsigned_integral<bool> );"
 departure = "xstd::integer is P3701R0's boundary, one half of its own signed and unsigned pair, which bool and the character types are not; [basic.fundamental] makes them integral"
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/std/concepts/concepts.lang/concept.arithmetic/unsigned_integral.cc"
-sha256 = "3253350162db4d25a3ff2974f61f84a50a3104f60107e58d3daed029f71e7fd8"
+sha256 = "f10aac349cc7e9cc3c9050e6a6545374663c301a7fdfe4f025a95e012e2abb9a"
 line = "static_assert( std::unsigned_integral<char16_t> );"
 to = "static_assert( !std::unsigned_integral<char16_t> );"
 departure = "xstd::integer is P3701R0's boundary, one half of its own signed and unsigned pair, which bool and the character types are not; [basic.fundamental] makes them integral"
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/std/concepts/concepts.lang/concept.arithmetic/unsigned_integral.cc"
-sha256 = "3253350162db4d25a3ff2974f61f84a50a3104f60107e58d3daed029f71e7fd8"
+sha256 = "f10aac349cc7e9cc3c9050e6a6545374663c301a7fdfe4f025a95e012e2abb9a"
 line = "static_assert( std::unsigned_integral<char32_t> );"
 to = "static_assert( !std::unsigned_integral<char32_t> );"
 departure = "xstd::integer is P3701R0's boundary, one half of its own signed and unsigned pair, which bool and the character types are not; [basic.fundamental] makes them integral"
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/std/concepts/concepts.lang/concept.arithmetic/unsigned_integral.cc"
-sha256 = "3253350162db4d25a3ff2974f61f84a50a3104f60107e58d3daed029f71e7fd8"
+sha256 = "f10aac349cc7e9cc3c9050e6a6545374663c301a7fdfe4f025a95e012e2abb9a"
 line = "static_assert( std::unsigned_integral<char8_t> );"
 to = "static_assert( !std::unsigned_integral<char8_t> );"
 departure = "xstd::integer is P3701R0's boundary, one half of its own signed and unsigned pair, which bool and the character types are not; [basic.fundamental] makes them integral"
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/std/concepts/concepts.lang/concept.arithmetic/unsigned_integral.cc"
-sha256 = "3253350162db4d25a3ff2974f61f84a50a3104f60107e58d3daed029f71e7fd8"
+sha256 = "f10aac349cc7e9cc3c9050e6a6545374663c301a7fdfe4f025a95e012e2abb9a"
 line = "static_assert( std::is_signed_v<char> ? true : std::unsigned_integral<char> );"
 to = "static_assert( !std::unsigned_integral<char> );"
 departure = "xstd::integer is P3701R0's boundary, one half of its own signed and unsigned pair, which bool and the character types are not; [basic.fundamental] makes them integral"
 
 [[libstdcxx.assertion]]
 file = "libstdc++-v3/testsuite/std/concepts/concepts.lang/concept.arithmetic/unsigned_integral.cc"
-sha256 = "3253350162db4d25a3ff2974f61f84a50a3104f60107e58d3daed029f71e7fd8"
+sha256 = "f10aac349cc7e9cc3c9050e6a6545374663c301a7fdfe4f025a95e012e2abb9a"
 line = "static_assert( std::is_signed_v<wchar_t> ? true : std::unsigned_integral<wchar_t> );"
 to = "static_assert( !std::unsigned_integral<wchar_t> );"
 departure = "xstd::integer is P3701R0's boundary, one half of its own signed and unsigned pair, which bool and the character types are not; [basic.fundamental] makes them integral"
@@ -187,13 +187,13 @@ departure = "xstd::integer is P3701R0's boundary, one half of its own signed and
 # code, with different words than its dg-error lines ask for.
 [[libstdcxx.expect]]
 file = "libstdc++-v3/testsuite/20_util/make_signed/requirements/typedefs_neg.cc"
-sha256 = "bb2f4bf7499ab359cc819304eada347cebbe1365acb252236d4bea4f32bfbf1c"
+sha256 = "e50e583651782ef5e7ac7a972a4a151c7bd5a2e5283f6744cbf841e9db70ee8d"
 fails = "compile"
 paragraph = "[meta.trans.sign]: xstd::make_signed names no type for bool, a class, an array, a function or a floating-point type, which libstdc++ rejects as an incomplete type"
 
 [[libstdcxx.expect]]
 file = "libstdc++-v3/testsuite/20_util/make_unsigned/requirements/typedefs_neg.cc"
-sha256 = "415b2b4a90a28306a8a1905fe4240542366b0205dcf51f40d572c74684f60394"
+sha256 = "48d0a4273960183ba71134b9d9b261d47974a9950be825255537f6a577582989"
 fails = "compile"
 paragraph = "[meta.trans.sign]: xstd::make_unsigned names no type for bool, a class, an array, a function or a floating-point type, which libstdc++ rejects as an incomplete type"
 
@@ -201,6 +201,6 @@ paragraph = "[meta.trans.sign]: xstd::make_unsigned names no type for bool, a cl
 # ambiguous: both reject the test's calls, with other words than its dg-error lines ask for.
 [[libstdcxx.expect]]
 file = "libstdc++-v3/testsuite/26_numerics/headers/cstdlib/dr2192_neg.cc"
-sha256 = "b9f1f85cb8bf4117c3660aebe2afd680a9d9a516f72f3501d66d5bc55fd331d5"
+sha256 = "cb333dac9193a8ae492ee6bfa6857bb0b0d42b73e46f7f93e4aeb23138aaaa36"
 fails = "compile"
 paragraph = "[c.math.abs]/2: xstd::abs has no candidate for abs(0u), which libstdc++ rejects as an ambiguous call"

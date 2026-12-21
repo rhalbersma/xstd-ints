@@ -30,7 +30,7 @@ jobs:
   gcc_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@77831900f20dea6fc2fac3b027596a1357049f8e # v0.25.0
     with:
       reduce_on_pr: true
       vcpkg_features: test
@@ -40,7 +40,7 @@ jobs:
   i686:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@77831900f20dea6fc2fac3b027596a1357049f8e # v0.25.0
     with:
       arch: x86
       tiers: stable
@@ -52,7 +52,7 @@ jobs:
   hardened:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@77831900f20dea6fc2fac3b027596a1357049f8e # v0.25.0
     with:
       tiers: stable
       build_types: Release
@@ -64,21 +64,22 @@ jobs:
   gcc_bmi2:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@77831900f20dea6fc2fac3b027596a1357049f8e # v0.25.0
     with:
       tiers: stable
       build_types: Release
       cxx_flags: -march=x86-64-v3
       vcpkg_features: test
 
-  # The standard libraries' own tests of the entities with a counterpart, at the stable rung's releases, those the
-  # caller's mappings name. One rung in Debug, since what is under test is the mapping, not the compiler.
+  # The standard libraries' own tests of the entities with a counterpart, at the trunk commits the development rung
+  # pins, those the caller's mappings name: trunk tests what the next standard adds. One rung in Debug, since what is
+  # under test is the mapping, not the compiler.
   std_test_suites:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@77831900f20dea6fc2fac3b027596a1357049f8e # v0.25.0
     with:
-      tiers: stable
+      tiers: development
       build_types: Debug
       cmake_args: -DXSTD_INTS_BUILD_STD_TEST_SUITES=ON
       vcpkg_features: test
@@ -90,7 +91,7 @@ jobs:
   gcc_cxx29:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@9875938e1cb0f0b436a6e7c07defa1e59ca852d5 # v0.22.0
+    uses: rhalbersma/cpp-ci/.github/workflows/gcc.yml@77831900f20dea6fc2fac3b027596a1357049f8e # v0.25.0
     with:
       tiers: development
       build_types: Debug

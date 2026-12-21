@@ -106,7 +106,7 @@ CheckOptions:
 ## Requirements
 
 - A conforming [C++23](https://wg21.link/N4950) compiler
-- CMake 3.30 or later when using the supplied CMake project
+- CMake 3.28 or later when using the supplied CMake project
 - No third-party runtime or library dependencies outside `<xstd/ints/ext/>`, each of whose headers needs the library
   it adapts, a target the consumer links itself
 

@@ -9,8 +9,8 @@
 
 prefix = "XSTD_INTS"
 copyright = "2014-2026"
-pin = "9875938e1cb0f0b436a6e7c07defa1e59ca852d5"
-release = "v0.22.0"
+pin = "77831900f20dea6fc2fac3b027596a1357049f8e"
+release = "v0.25.0"
 
 [schedule]
 canary = "14 1 * * 3"
@@ -18,7 +18,6 @@ claims = "41 8 * * 3"
 codeql = "17 3 * * 1"
 coverage = "30 3 * * 3"
 scorecard = "30 4 * * 1"
-std_test_suite_trunk = "23 5 * * 3"
 
 # Boost.Test, which vcpkg.json keeps out of its default features so that consuming this library resolves no Boost.
 [inputs]

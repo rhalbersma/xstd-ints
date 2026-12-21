@@ -36,7 +36,7 @@ This repository enforces its quality bar through CI rather than through review d
   Write a conditional across lines rather than packing it onto one. gcov counts per line, so a single-line `if`/`else` can only read as wholly covered or wholly uncovered, and a half-tested one reads as covered.
 - **No sanitizer failures.** The [Sanitizers workflow](.github/workflows/sanitizers.yml) runs ASan+LSan, UBSan and the implicit-conversion sanitizer, against both libstdc++ and libc++. Leak detection is on.
 - **The bit kernels compile to the instructions they exist for.** The [Codegen workflow](.github/workflows/codegen.yml) compiles [`test/codegen/`](test/codegen) to assembly with the stable rung's GCC and Clang, on an x86-64 and an AArch64 runner, and reads it with FileCheck - see [Codegen tests](#codegen-tests) below.
-- **The standard library's own tests pass.** A `std_test_suites` leg of the GCC, Clang libc++ and MSVC ladders runs libstdc++'s, libc++'s and the MSVC STL's tests of the functions, traits, concepts and `numeric_limits` xstd mirrors against xstd's, each on its own library at the stable rung; the weekly [Test-suite trunk workflow](.github/workflows/std-test-suite-trunk.yml) runs GCC trunk's on its snapshot - see [Standard library test suites](#standard-library-test-suites) below.
+- **The standard library's own tests pass.** A `std_test_suites` leg of the GCC, Clang libc++ and MSVC ladders runs libstdc++'s, libc++'s and the MSVC STL's tests of the functions, traits, concepts and `numeric_limits` xstd mirrors against xstd's, each on its own library at the trunk commit the development rung pins - see [Standard library test suites](#standard-library-test-suites) below.
 - **The public headers stay self-sufficient.** Each header is compiled as its own translation unit (see `test/CMakeLists.txt`); don't rely on include order from another header.
 - **A public header's compile cost does not grow unremarked.** The [Compile budget workflow](.github/workflows/compile-budget.yml) compiles each public header on its own under Clang, on a pull request that changes `include/`, and compares it with the base: it fails when a header's preprocessed lines, class template instantiations or function template instantiations grow by more than 5%, and reports the frontend's time beside them without gating on it. It is not a required check: growth the change earns is said so in the pull request, and the table in the job's summary shows which header grew and by how much.
 - **The README's examples compile.** `test/CMakeLists.txt` writes each ```` ```cpp ```` block of [README.md](README.md) to a translation unit of its own, `readme.example<n>`, built with the tests' warnings on every leg. An example that includes an `<xstd/ints/ext/>` header is built where the library it adapts resolved, as that header's own test is, and one that names `xstd::int128` or `xstd::uint128` tests `XSTD_HAS_INT128` itself, as a test source does.
@@ -102,7 +102,7 @@ The library itself has no dependencies outside `<xstd/ints/ext/>`, whose headers
 | Tool | Needed for | Notes |
 | :--- | :--------- | :---- |
 | A conforming C++23 compiler | everything | Same requirement as the library; see the table in [README.md](README.md) for the versions under CI |
-| [CMake](https://cmake.org/) 3.30+ | configuring and building | `cmake_minimum_required` in [`CMakeLists.txt`](CMakeLists.txt); CTest ships with it. Noble's is 3.28; `setup-toolchain.sh` installs Kitware's from its apt archive |
+| [CMake](https://cmake.org/) 3.28+ | configuring and building | `cmake_minimum_required` in [`CMakeLists.txt`](CMakeLists.txt); CTest ships with it. Noble's suffices; `setup-toolchain.sh` installs the newer one CI builds with, from Kitware's apt archive |
 | [Boost.Test](https://www.boost.org/doc/libs/latest/libs/test/) 1.70+ | the unit tests under `test/src/` | 1.70 introduced arbitrary type-list support for `BOOST_AUTO_TEST_CASE_TEMPLATE`, which the tests use with `std::tuple`; declared under the opt-in `test` feature of the checked-in [`vcpkg.json`](vcpkg.json) manifest, which the `*-vcpkg` presets select from a `VCPKG_ROOT`-configured vcpkg, or install it with your system package manager |
 | [Boost.Int128](https://github.com/cppalliance/int128) | testing the integer-class extension points against a type from outside the library, and the `<xstd/ints/ext/boost/int128.hpp>` associations that pair it | Optional, and resolved without a manual step: `test/CMakeLists.txt` uses an installed copy where `find_package(boost_int128 CONFIG)` finds one and otherwise fetches a pinned commit from GitHub, as CI does: it is a pre-release library, in no Boost release yet. Configure with `-DXSTD_INTS_TEST_FETCH_BOOST_INT128=OFF` to build offline without it; the affected cases then run over xstd's own types alone |
 | [Abseil](https://github.com/abseil/abseil-cpp) | testing the same extension points against a type that declares no `noexcept` anywhere, and the `<xstd/ints/ext/absl/int128.hpp>` associations that pair it | Optional, and resolved the same way: an installed copy where `find_package(absl CONFIG)` finds one, and otherwise a pinned release tag, of which only `absl/numeric/int128.cc` is compiled. Configure with `-DXSTD_INTS_TEST_FETCH_ABSL_INT128=OFF` to build offline without it; the affected cases then do not run, no other type in the suite leaving `noexcept` off |
@@ -124,7 +124,7 @@ The test tree mirrors the header tree, and `test/CMakeLists.txt` fails configura
 ## Getting a toolchain
 
 Ubuntu 24.04 ships GCC 13, clang 18, CMake 3.28 and Boost 1.83, and none of them is what CI builds with: GCC 13
-rejects `-std=c++2c`, `CMakeLists.txt` asks for CMake 3.30, clang-format before 22 reads `{ a * b }` in a
+rejects `-std=c++2c`, clang-format before 22 reads `{ a * b }` in a
 requires-expression as a pointer declaration, so it calls files dirty that are clean against
 [`.clang-format`](.clang-format), and Boost 1.83 has neither the [Boost.Align](https://www.boost.org/doc/libs/latest/libs/align/) package the test suite asks for nor
 [Boost.Hash2](https://www.boost.org/doc/libs/latest/libs/hash2/). [`tools/setup-toolchain.sh`](tools/setup-toolchain.sh) brings a container as close to the GitHub Actions
@@ -137,7 +137,7 @@ CI's jobs read, and adds what is this repository's own:
 - clang 22, 23 and trunk, as `clang++-24`, each with its clang-tidy, and clang-format 22, FileCheck 22 and libc++ 22, from
   apt.llvm.org;
 - GCC 15's 32-bit multilib, for the i686 leg;
-- CMake from Kitware's apt archive, Ubuntu's own being older than the 3.30 `CMakeLists.txt` requires;
+- CMake from Kitware's apt archive, the release CI builds with;
 - gcovr from PyPI, pinned by hash;
 - actionlint at the release the actionlint job installs, checked against its published SHA-256;
 - vcpkg at the commit CI's jobs check out, for `CI_LOCAL_DEPS=vcpkg`;
@@ -223,7 +223,7 @@ Before a push, [`tools/ci-local.sh`](tools/ci-local.sh) runs the CI jobs' Linux 
 - the suite on GCC 15, 16 and 17-SVN, and on clang 22, 23 and 24-SVN, each clang on its own rung's libstdc++;
 - the libc++ 22, i686 and BMI2 legs, and GCC 17-SVN in C++29 mode;
 - clang-tidy 22, 23 and 24-SVN, with the clang-tidy job's passes;
-- the codegen tests on GCC 15 and clang 22, libstdc++'s and libc++'s tests of what xstd mirrors on GCC 15 and clang 22 with libc++, with the MSVC STL's beside each, GCC trunk's on GCC 17-SVN, and the three consumption models;
+- the codegen tests on GCC 15 and clang 22, libstdc++'s tests of what xstd mirrors at GCC trunk, with GCC trunk's own and the MSVC STL's beside them, on GCC 17-SVN, and the three consumption models;
 - the coverage gate, gcovr over GCC 15's instrumented suite at 100% of lines and branches;
 - the sanitizer ladder's legs on the stable rung: ASan and LSan, and UBSan, on GCC 15; ASan on clang 22 with libc++; UBSan and implicit conversions on clang 22.
 
@@ -345,7 +345,7 @@ Each test leaves its assembly beside it as `build-codegen/test/codegen/<source>.
 
 ## Standard library test suites
 
-libc++, libstdc++ and the MSVC STL each test their standard library against the standard's paragraphs, written by people with no stake in xstd. [`test/std-test-suite/`](test/std-test-suite) runs all three suites' tests against xstd's functions through cpp-ci's [`std_test_suite`](https://github.com/rhalbersma/cpp-ci#standard-library-test-suites) adapter, which fetches each suite at the tag its stable rung pins, `llvmorg-22.1.8` for clang, `releases/gcc-15.2.0` for gcc and `vs-2022-17.14` for msvc, sparse and shallow, and rewrites a copy of each test in the build tree. The cpp-ci commit is the one [`.github/cpp-ci.toml`](.github/cpp-ci.toml) pins, read from that file, so moving the pin moves the suites. Each suite checks its own library's choices as well as the standard's, so each runs on the library it is written for: the MSVC STL's alone under MSVC, libc++'s where the build's standard library is libc++, libstdc++'s otherwise. The MSVC STL's tests reach none of its internals, so on Linux they run beside either of the other two too, on the stable rung, the only one cpp-ci pins them on.
+libc++, libstdc++ and the MSVC STL each test their standard library against the standard's paragraphs, written by people with no stake in xstd. [`test/std-test-suite/`](test/std-test-suite) runs all three suites' tests against xstd's functions through cpp-ci's [`std_test_suite`](https://github.com/rhalbersma/cpp-ci#standard-library-test-suites) adapter, which fetches each suite at the trunk commit its development rung pins, sparse and shallow, and rewrites a copy of each test in the build tree. The cpp-ci commit is the one [`.github/cpp-ci.toml`](.github/cpp-ci.toml) pins, read from that file, so moving the pin moves the suites. Each suite checks its own library's choices as well as the standard's, so each runs on the library it is written for: the MSVC STL's alone under MSVC, libc++'s where the build's standard library is libc++, libstdc++'s otherwise. The MSVC STL's tests reach none of its internals, so on Linux they run beside either of the other two too.
 
 A mapping per suite, [`libcxx.toml`](test/std-test-suite/libcxx.toml), [`libstdcxx.toml`](test/std-test-suite/libstdcxx.toml) and [`msvc-stl.toml`](test/std-test-suite/msvc-stl.toml), takes the directories that test what xstd mirrors, keeps the files that name it, and rewrites each `std::` spelling of it to `xstd::`. Where xstd departs from what a test asserts, the mapping replaces or drops that one line, or expects the whole file to fail, and names the departure. An upstream edit to a mapped file fails configuration, so it is reviewed rather than carried.
 
@@ -406,7 +406,7 @@ All 47 build and the 8 runnable ones run. `bit_ceil_neg.cc` is expected to abort
 | `P1272R4_byteswap/` | 1 | `byteswap` |
 | `Dev11_0272959_make_signed/` | 1 | `make_signed`, `make_unsigned` |
 
-The tests call what they test unqualified, under a using-directive for `std`, so the mapping rewrites each unqualified name to `xstd::`. All four build and the three runnable ones run, on the stable rung's three legs: libstdc++, libc++ and MSVC. After its own types, `P0556R3` runs again over the bit-precise widths and `boost::int128::uint128`, the unsigned types with `constexpr` operators, since every check in it is also constant-evaluated. `P0553R4` keeps to the standard types: its rotation patterns are 64-bit constants and assume a width divisible by four. The departures:
+The tests call what they test unqualified, under a using-directive for `std`, so the mapping rewrites each unqualified name to `xstd::`. All four build and the three runnable ones run, on the development rung's three legs: libstdc++, libc++ and MSVC. After its own types, `P0556R3` runs again over the bit-precise widths and `boost::int128::uint128`, the unsigned types with `constexpr` operators, since every check in it is also constant-evaluated. `P0553R4` keeps to the standard types: its rotation patterns are 64-bit constants and assume a width divisible by four. The departures:
 
 - The tests are written for Windows, whose LLP64 model has a 32-bit `long`, and for MSVC's 16-bit `wchar_t`. Under LP64, as on Linux, the mapping replaces each such expectation with the LP64 answer, and with the 32-bit `wchar_t`'s where `wchar_t` is that wide; on Windows, under MSVC or MinGW, the test's own expectation stands: `make_signed` and `make_unsigned` of `wchar_t` and of the enumerations over `wchar_t`, `long`, `unsigned long`, `long long` and `unsigned long long`, and `byteswap` of `wchar_t`, `long` and `unsigned long`. [[meta.trans.sign]](https://eel.is/c++draft/meta.trans.sign) picks the lowest-ranked type of an enumeration's size, which under LP64 is `long`.
 - `P0556R3`'s assertion that `bit_width` returns `int`, for LWG 3656, expects `std::size_t`, as for libc++.
@@ -416,7 +416,7 @@ Three tests are not taken. `P0898R3_concepts` tests `integral` and its refinemen
 
 ### GCC trunk
 
-GCC trunk tests what no release has yet: P3104's `bit_compress`, `bit_expand`, `bit_repeat` and `bit_reverse` in `26_numerics/bit/bit.permute/`, and P3793's `shl` and `shr` in `26_numerics/bit/bit.shift/`. Trunk has no tag, so cpp-ci's development gcc rung pins a commit of it, and [`libstdcxx-trunk.toml`](test/std-test-suite/libstdcxx-trunk.toml) maps those two directories alone, leaving the rest to the release's suite. The six are compile tests of C++29, which CMake cannot yet name, so the build passes `-std=gnu++2d` in `CMAKE_CXX_FLAGS`, GNU mode as libstdc++'s own runs use, and the adapter reads the markers against that. All six build with no departure: the expected values, `unsigned __int128` among the types taken, and the types turned away, `bool`, the character types, `float`, pointers, enumerations and classes, and for the permutations the signed types too.
+GCC trunk tests what no release has yet: P3104's `bit_compress`, `bit_expand`, `bit_repeat` and `bit_reverse` in `26_numerics/bit/bit.permute/`, and P3793's `shl` and `shr` in `26_numerics/bit/bit.shift/`. Trunk has no tag, so cpp-ci's development gcc rung pins a commit of it, and [`libstdcxx-trunk.toml`](test/std-test-suite/libstdcxx-trunk.toml) maps those two directories alone, as a suite of its own beside `libstdcxx.toml`'s. The six are compile tests of C++29, which CMake cannot yet name, so the build passes `-std=gnu++2d` in `CMAKE_CXX_FLAGS`, GNU mode as libstdc++'s own runs use, and the adapter reads the markers against that. All six build with no departure: the expected values, `unsigned __int128` among the types taken, and the types turned away, `bool`, the character types, `float`, pointers, enumerations and classes, and for the permutations the signed types too.
 
 ### Running them
 
@@ -427,15 +427,12 @@ cmake -S . -B build-libcxx -DCMAKE_CXX_COMPILER=clang++-22 -DCMAKE_CXX_FLAGS=-st
 cmake --build build-libcxx --parallel
 ctest --test-dir build-libcxx --output-on-failure
 
-cmake -S . -B build-libstdcxx -DCMAKE_CXX_COMPILER=g++-15 -DBUILD_TESTING=OFF -DXSTD_INTS_BUILD_STD_TEST_SUITES=ON
+cmake -S . -B build-libstdcxx -DCMAKE_CXX_COMPILER=g++-17 -DBUILD_TESTING=OFF -DXSTD_INTS_BUILD_STD_TEST_SUITES=ON
 cmake --build build-libstdcxx --parallel
 ctest --test-dir build-libstdcxx --output-on-failure
-
-cmake -S . -B build-trunk -DCMAKE_CXX_COMPILER=g++-17 -DCMAKE_CXX_FLAGS=-std=gnu++2d -DBUILD_TESTING=OFF -DXSTD_INTS_BUILD_STD_TEST_SUITES=ON -DXSTD_INTS_STD_TEST_SUITE_RUNG=development
-cmake --build build-trunk --parallel
 ```
 
-`test/std-test-suite/std-test-suite/<suite>/manifest.json` under each build tree lists every file under the taken directories with what became of it. The ladders' `std_test_suites` legs run the release suites on every pull request, the Test-suite trunk workflow runs GCC trunk's weekly and requires nothing, and `tools/ci-local.sh std-test-suites-15 std-test-suites-22 libstdcxx-17-svn` runs all of them locally.
+`test/std-test-suite/std-test-suite/<suite>/manifest.json` under each build tree lists every file under the taken directories with what became of it. The ladders' `std_test_suites` legs run all of them on every pull request, and `tools/ci-local.sh std-test-suites-17-svn` runs the libstdc++ and MSVC STL suites locally on GCC trunk; the libc++ suite at Clang trunk is CI's alone.
 
 ## Exhaustive sweeps
 
