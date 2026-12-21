@@ -8,6 +8,7 @@
 
 #include <xstd/ints/bit/detail/countr_zero.hpp>         // countr_zero
 #include <xstd/ints/bit/ranges/detail/block_range.hpp>  // block_digits, block_range, block_t, blocks_of, nothrow_blocks
+#include <xstd/ints/bit/ranges/detail/find_block.hpp>   // find_first_block_other_than
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
 #include <cstddef>                                      // size_t
@@ -29,14 +30,12 @@ template<block_range R>
 {
         using block_type      = ints::detail::block_t<R>;
         constexpr auto digits = ints::detail::block_digits<R>;
-        auto count            = 0UZ;
-        for (auto const block : ints::detail::blocks_of(blocks)) {
-                if (block != block_type{0}) {
-                        return count + xstd::ranges::countr_zero(block);
-                }
-                count += digits;
+        auto const in         = ints::detail::blocks_of(blocks);
+        auto const i          = ints::detail::find_first_block_other_than(in, block_type{0});
+        if (i == in.size()) {
+                return in.size() * digits;
         }
-        return count;
+        return (i * digits) + xstd::ranges::countr_zero(in[i]);
 }
 
 } // namespace xstd::ranges

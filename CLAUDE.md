@@ -211,6 +211,19 @@ the code that uses it, and no user spells it. Follow the standard's practice wit
 - **A constraint becomes a public concept when users have a reason to name it.** A public concept carries
   semantics: do not promote one to keep a `detail` name out of a signature, and do not merge two to save a name.
 
+## Integers, one or a range of whole blocks
+
+xstd-ints is arithmetic and bit-twiddling over integers: `<cstdlib>`'s `div`, `abs` and their kin, and `<bit>`'s
+operations. In `xstd::` each takes one integer; in `xstd::ranges::` each takes a range of whole blocks read as one wide
+integer, low block first. A range has no offset, no window and no padding bits to keep clear: every bit of every block
+counts. A caller that works on a window of bits, as xstd-bits does, splits it into a head, a middle and a tail, and
+calls the one-integer forms on the ends and the range form on the middle.
+
+On a block, call the `xstd::` form, never the `std::` one: `std::popcount` and its kin take only the standard unsigned
+types, while a block may be `unsigned __int128`, a `_BitInt` or Boost's and Abseil's 128-bit types. A range form is
+standard algorithms over its blocks, `transform`, `swap_ranges`, `rotate_copy`, `transform_reduce`, `find_if`, glued
+by the one-integer forms, so that both compilers vectorize the middle.
+
 ## Push implementation down, pull interface up
 
 A definition lives at the lowest folder that every user of it can reach, and a public header is a front over

@@ -7,9 +7,11 @@
 #define XSTD_INTS_BIT_RANGES_DETAIL_BLOCK_OUTPUT_RANGE_HPP
 
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
+#include <algorithm>                                    // ranges::transform, swap_ranges, transform
 #include <concepts>                                     // same_as
+#include <cstddef>                                      // ptrdiff_t
 #include <functional>                                   // greater_equal
-#include <ranges>                                       // borrowed_range, contiguous_range, iota, range_reference_t, sized_range
+#include <ranges>                                       // borrowed_range, contiguous_range, range_reference_t, sized_range
 #include <span>                                         // span
 #include <type_traits>                                  // is_lvalue_reference_v
 
@@ -43,20 +45,12 @@ template<class Block, class Mirror>
 constexpr auto mirror_range(std::span<Block const> in, std::span<Block> out, Mirror mirror) noexcept(nothrow_const_operators<Block>)
         -> void
 {
-        auto const size = in.size();
         if (in.data() == out.data()) {
-                for (auto const i : std::views::iota(0UZ, size / 2UZ)) {
-                        auto const low      = mirror(out[i]);
-                        out[i]              = mirror(out[size - 1UZ - i]);
-                        out[size - 1UZ - i] = low;
-                }
-                if (size % 2UZ != 0UZ) {
-                        out[size / 2UZ] = mirror(out[size / 2UZ]);
-                }
+                // GCC vectorizes swap_ranges against reversed iterators, but not reverse.
+                std::swap_ranges(out.begin(), out.begin() + static_cast<std::ptrdiff_t>(out.size() / 2UZ), out.rbegin());
+                std::ranges::transform(out, out.begin(), mirror);
         } else {
-                for (auto const i : std::views::iota(0UZ, size)) {
-                        out[i] = mirror(in[size - 1UZ - i]);
-                }
+                std::transform(in.rbegin(), in.rend(), out.begin(), mirror);
         }
 }
 
