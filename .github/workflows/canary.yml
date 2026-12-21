@@ -63,6 +63,6 @@ jobs:
       actions: read
       issues: write
     steps:
-      - uses: rhalbersma/cpp-ci/.github/actions/canary-report@fbaabea7875a532b7356bf5c73bf86a2697d2eba # v0.24.0
+      - uses: rhalbersma/cpp-ci/.github/actions/canary-report@77831900f20dea6fc2fac3b027596a1357049f8e # v0.25.0
         with:
           workflows: ${{ env.WORKFLOWS }}

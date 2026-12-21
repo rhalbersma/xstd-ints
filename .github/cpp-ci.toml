@@ -9,8 +9,8 @@
 
 prefix = "XSTD_INTS"
 copyright = "2014-2026"
-pin = "fbaabea7875a532b7356bf5c73bf86a2697d2eba"
-release = "v0.24.0"
+pin = "77831900f20dea6fc2fac3b027596a1357049f8e"
+release = "v0.25.0"
 
 [schedule]
 canary = "14 1 * * 3"
