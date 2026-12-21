@@ -24,6 +24,12 @@ rewrite = [
     { regex = '(?<![\w:])std::(signed_|unsigned_)?integral\b', to = 'xstd::\1integer' },
 ]
 
+[[libcxx.expect]]
+file = "libcxx/test/std/numerics/bit/byteswap.verify.cpp"
+sha256 = "ff726f2657119ed6a678db15d44d4d0a56e8edf340aa22a6e5e70920405f41b9"
+fails = "compile"
+paragraph = "[bit.byteswap]/1 mandates no padding bits; xstd::byteswap asks for a whole number of value bytes instead, so it swaps _BitInt(24) and its kin, and turns the other widths away by constraint rather than by libc++'s static_assert"
+
 [[libcxx.assertion]]
 file = "libcxx/test/std/numerics/bit/bit.pow.two/bit_ceil.pass.cpp"
 sha256 = "4813767005bf1b2e229c32fae02c32020da57df3b7ac5dfd855361d856c09898"
