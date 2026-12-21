@@ -10,9 +10,10 @@
 #include <xstd/ints/detail/block_range.hpp>             // IWYU pragma: export; block_range
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/numeric_limits.hpp>          // numeric_limits
+#include <array>                                        // array
 #include <cstddef>                                      // size_t
 #include <ranges>                                       // data, range_value_t, size
-#include <span>                                         // span
+#include <span>                                         // dynamic_extent, span
 
 namespace xstd::ints::detail {
 
@@ -25,6 +26,19 @@ inline constexpr auto block_digits = static_cast<std::size_t>(numeric_limits<blo
 
 template<block_range R>
 inline constexpr auto nothrow_blocks = nothrow_const_operators<block_t<R>>;
+
+// The blocks a range holds where its type fixes how many: a C array, a std::array or a span of static extent.
+template<class R>
+inline constexpr auto static_block_count = std::dynamic_extent;
+
+template<class Block, std::size_t K>
+inline constexpr auto static_block_count<Block[K]> = K;
+
+template<class Block, std::size_t K>
+inline constexpr auto static_block_count<std::array<Block, K>> = K;
+
+template<class Block, std::size_t K>
+inline constexpr auto static_block_count<std::span<Block, K>> = K;
 
 // The blocks as a span, whatever the range: a C array, a std::array, a std::vector or a span already.
 template<block_range R>

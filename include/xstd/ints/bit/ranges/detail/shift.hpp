@@ -11,11 +11,12 @@
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/numeric_limits.hpp>          // numeric_limits
 #include <xstd/ints/detail/uabs.hpp>                    // uabs
-#include <algorithm>                                    // copy, copy_backward, copy_n, fill, min, rotate_copy, shift_left, shift_right, swap_ranges, transform
+#include <algorithm>                                    // copy, copy_backward, copy_n, fill, min, ranges::copy, rotate_copy, shift_left, shift_right, swap_ranges, transform
 #include <array>                                        // array
 #include <cstddef>                                      // ptrdiff_t, size_t
 #include <iterator>                                     // make_reverse_iterator
 #include <span>                                         // span
+#include <utility>                                      // index_sequence, make_index_sequence
 
 namespace xstd::ints::detail {
 
@@ -38,6 +39,74 @@ template<integer S>
         } else {
                 return std::min(static_cast<std::size_t>(magnitude), bits);
         }
+}
+
+// A count's magnitude, capped only where wider than size_t: a few fixed blocks read zero past their end, however far.
+template<integer S>
+[[nodiscard]] constexpr auto saturated_magnitude(S s) noexcept(nothrow_const_operators<S>)
+        -> std::size_t
+{
+        auto const magnitude = xstd::uabs(s);
+        using magnitude_type = decltype(magnitude);
+        if constexpr (numeric_limits<magnitude_type>::digits > numeric_limits<std::size_t>::digits) {
+                return static_cast<std::size_t>(std::min(magnitude, static_cast<magnitude_type>(numeric_limits<std::size_t>::max())));
+        } else {
+                return static_cast<std::size_t>(magnitude);
+        }
+}
+
+// Up to this many blocks fixed at compile time shift as straight-line code, with no memmove and no loop.
+inline constexpr auto max_unrolled_blocks = 8UZ;
+
+// The block at index i, or zero past the end, where an index below zero has wrapped past it too.
+template<std::size_t K, class Block>
+[[nodiscard]] constexpr auto block_or_zero(std::span<Block const> in, std::size_t i) noexcept(nothrow_const_operators<Block>)
+        -> Block
+{
+        return i < K ? in[i] : Block{0};
+}
+
+// Every block computed before any is written, as a pack that each compiler lays out as K blocks of straight-line code.
+template<std::size_t K, class Block, class F>
+constexpr auto assign_each_block(std::span<Block> out, F block_at) noexcept(nothrow_const_operators<Block>)
+        -> void
+{
+        auto const blocks = [&]<std::size_t... I>(std::index_sequence<I...>) noexcept(nothrow_const_operators<Block>) -> std::array<Block, K> { return {block_at(I)...}; }(std::make_index_sequence<K>{});
+        std::ranges::copy(blocks, out.begin());
+}
+
+// Towards the low end by count bits over K blocks, leaving nothing where count reaches their width.
+template<std::size_t K, class Block>
+constexpr auto shift_fixed_right(std::span<Block const> in, std::span<Block> out, std::size_t count) noexcept(nothrow_const_operators<Block>)
+        -> void
+{
+        using shift_count     = shift_count_t<Block>;
+        constexpr auto digits = static_cast<std::size_t>(numeric_limits<Block>::digits);
+        auto const blocks     = count / digits;
+        auto const bits       = count % digits;
+        assign_each_block<K>(out, [=](std::size_t i) noexcept(nothrow_const_operators<Block>) -> Block {
+                auto const lo = block_or_zero<K>(in, i + blocks);
+                auto const hi = block_or_zero<K>(in, i + blocks + 1UZ);
+                // Two shifts, so a count of whole blocks brings in nothing without a full-width shift.
+                return static_cast<Block>(static_cast<Block>(lo >> static_cast<shift_count>(bits)) | static_cast<Block>(static_cast<Block>(hi << static_cast<shift_count>(1)) << static_cast<shift_count>(digits - 1UZ - bits)));
+        });
+}
+
+// Towards the high end by count bits over K blocks, leaving nothing where count reaches their width.
+template<std::size_t K, class Block>
+constexpr auto shift_fixed_left(std::span<Block const> in, std::span<Block> out, std::size_t count) noexcept(nothrow_const_operators<Block>)
+        -> void
+{
+        using shift_count     = shift_count_t<Block>;
+        constexpr auto digits = static_cast<std::size_t>(numeric_limits<Block>::digits);
+        auto const blocks     = count / digits;
+        auto const bits       = count % digits;
+        assign_each_block<K>(out, [=](std::size_t i) noexcept(nothrow_const_operators<Block>) -> Block {
+                auto const hi = block_or_zero<K>(in, i - blocks);
+                auto const lo = block_or_zero<K>(in, i - blocks - 1UZ);
+                // Two shifts, so a count of whole blocks brings in nothing without a full-width shift.
+                return static_cast<Block>(static_cast<Block>(hi << static_cast<shift_count>(bits)) | static_cast<Block>(static_cast<Block>(lo >> static_cast<shift_count>(1)) >> static_cast<shift_count>(digits - 1UZ - bits)));
+        });
 }
 
 // Towards the low end by count bits, at most the range's: each block reads at or above its place, so low ones go first.
