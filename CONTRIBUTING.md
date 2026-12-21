@@ -223,7 +223,7 @@ Before a push, [`tools/ci-local.sh`](tools/ci-local.sh) runs the CI jobs' Linux 
 - the suite on GCC 15, 16 and 17-SVN, and on clang 22, 23 and 24-SVN, each clang on its own rung's libstdc++;
 - the libc++ 22, i686 and BMI2 legs, and GCC 17-SVN in C++29 mode;
 - clang-tidy 22, 23 and 24-SVN, with the clang-tidy job's passes;
-- the codegen tests on GCC 15 and clang 22, libstdc++'s and libc++'s tests of what xstd mirrors on GCC 15 and clang 22 with libc++, with the MSVC STL's beside each, GCC trunk's on GCC 17-SVN, and the three consumption models;
+- the codegen tests on GCC 15 and clang 22, libstdc++'s tests of what xstd mirrors at GCC trunk, with GCC trunk's own and the MSVC STL's beside them, on GCC 17-SVN, and the three consumption models;
 - the coverage gate, gcovr over GCC 15's instrumented suite at 100% of lines and branches;
 - the sanitizer ladder's legs on the stable rung: ASan and LSan, and UBSan, on GCC 15; ASan on clang 22 with libc++; UBSan and implicit conversions on clang 22.
 
@@ -416,7 +416,7 @@ Three tests are not taken. `P0898R3_concepts` tests `integral` and its refinemen
 
 ### GCC trunk
 
-GCC trunk tests what no release has yet: P3104's `bit_compress`, `bit_expand`, `bit_repeat` and `bit_reverse` in `26_numerics/bit/bit.permute/`, and P3793's `shl` and `shr` in `26_numerics/bit/bit.shift/`. Trunk has no tag, so cpp-ci's development gcc rung pins a commit of it, and [`libstdcxx-trunk.toml`](test/std-test-suite/libstdcxx-trunk.toml) maps those two directories alone, leaving the rest to the release's suite. The six are compile tests of C++29, which CMake cannot yet name, so the build passes `-std=gnu++2d` in `CMAKE_CXX_FLAGS`, GNU mode as libstdc++'s own runs use, and the adapter reads the markers against that. All six build with no departure: the expected values, `unsigned __int128` among the types taken, and the types turned away, `bool`, the character types, `float`, pointers, enumerations and classes, and for the permutations the signed types too.
+GCC trunk tests what no release has yet: P3104's `bit_compress`, `bit_expand`, `bit_repeat` and `bit_reverse` in `26_numerics/bit/bit.permute/`, and P3793's `shl` and `shr` in `26_numerics/bit/bit.shift/`. Trunk has no tag, so cpp-ci's development gcc rung pins a commit of it, and [`libstdcxx-trunk.toml`](test/std-test-suite/libstdcxx-trunk.toml) maps those two directories alone, as a suite of its own beside `libstdcxx.toml`'s. The six are compile tests of C++29, which CMake cannot yet name, so the build passes `-std=gnu++2d` in `CMAKE_CXX_FLAGS`, GNU mode as libstdc++'s own runs use, and the adapter reads the markers against that. All six build with no departure: the expected values, `unsigned __int128` among the types taken, and the types turned away, `bool`, the character types, `float`, pointers, enumerations and classes, and for the permutations the signed types too.
 
 ### Running them
 
@@ -427,15 +427,12 @@ cmake -S . -B build-libcxx -DCMAKE_CXX_COMPILER=clang++-22 -DCMAKE_CXX_FLAGS=-st
 cmake --build build-libcxx --parallel
 ctest --test-dir build-libcxx --output-on-failure
 
-cmake -S . -B build-libstdcxx -DCMAKE_CXX_COMPILER=g++-15 -DBUILD_TESTING=OFF -DXSTD_INTS_BUILD_STD_TEST_SUITES=ON
+cmake -S . -B build-libstdcxx -DCMAKE_CXX_COMPILER=g++-17 -DBUILD_TESTING=OFF -DXSTD_INTS_BUILD_STD_TEST_SUITES=ON
 cmake --build build-libstdcxx --parallel
 ctest --test-dir build-libstdcxx --output-on-failure
-
-cmake -S . -B build-trunk -DCMAKE_CXX_COMPILER=g++-17 -DCMAKE_CXX_FLAGS=-std=gnu++2d -DBUILD_TESTING=OFF -DXSTD_INTS_BUILD_STD_TEST_SUITES=ON -DXSTD_INTS_STD_TEST_SUITE_RUNG=development
-cmake --build build-trunk --parallel
 ```
 
-`test/std-test-suite/std-test-suite/<suite>/manifest.json` under each build tree lists every file under the taken directories with what became of it. The ladders' `std_test_suites` legs run the release suites on every pull request, the Test-suite trunk workflow runs GCC trunk's weekly and requires nothing, and `tools/ci-local.sh std-test-suites-15 std-test-suites-22 libstdcxx-17-svn` runs all of them locally.
+`test/std-test-suite/std-test-suite/<suite>/manifest.json` under each build tree lists every file under the taken directories with what became of it. The ladders' `std_test_suites` legs run all of them on every pull request, and `tools/ci-local.sh std-test-suites-17-svn` runs the libstdc++ and MSVC STL suites locally on GCC trunk; the libc++ suite at Clang trunk is CI's alone.
 
 ## Exhaustive sweeps
 
