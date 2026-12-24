@@ -8,8 +8,8 @@
 
 #include <xstd/ints/bit/detail/shl.hpp>                       // shl
 #include <xstd/ints/bit/ranges/detail/block_output_range.hpp> // aliases_exactly_or_not_at_all, block_output_range
-#include <xstd/ints/bit/ranges/detail/block_range.hpp>        // block_digits, block_range, block_t, blocks_of, max_few_blocks, static_block_count
-#include <xstd/ints/bit/ranges/detail/shift.hpp>              // capped_magnitude, max_fixed_blocks, saturated_magnitude, shift_blocks_*, shift_few_*, shift_fixed_*, shift_left, shifts_left_by_one_in_a_loop, shifts_one_by_one
+#include <xstd/ints/bit/ranges/detail/block_range.hpp>        // block_digits, block_range, block_t, blocks_of, static_block_count
+#include <xstd/ints/bit/ranges/detail/shift.hpp>              // capped_magnitude, max_fixed_blocks, max_fixed_few_blocks_left, saturated_magnitude, shift_blocks_*, shift_few_*, shift_fixed_*, shift_left, shifts_one_by_one
 #include <xstd/ints/detail/integer.hpp>                       // integer
 #include <bit>                                                // IWYU pragma: keep; shl, where the standard library ships it
 #include <cassert>                                            // assert
@@ -38,7 +38,7 @@ constexpr auto shl(R const& blocks, S s, Out&& out)
                 }
         } else if constexpr (fixed == std::dynamic_extent) {
                 ints::detail::shift_left(in, to, s);
-        } else if (fixed <= ints::detail::max_few_blocks or (ints::detail::shifts_left_by_one_in_a_loop and s == S{1} and fixed <= 12UZ) or ints::detail::shifts_one_by_one<block_type, fixed>(s)) {
+        } else if (fixed <= ints::detail::max_fixed_few_blocks_left or ints::detail::shifts_one_by_one<block_type, fixed>(s)) {
                 auto const count = ints::detail::capped_magnitude(s, in.size() * ints::detail::block_digits<R>);
                 if (s < S{0}) {
                         ints::detail::shift_few_right(in, to, count);

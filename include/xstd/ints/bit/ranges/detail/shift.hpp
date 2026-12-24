@@ -92,15 +92,21 @@ constexpr auto shift_fixed_right(std::span<Block const> in, std::span<Block> out
 {
         using shift_count     = shift_count_t<Block>;
         constexpr auto digits = static_cast<std::size_t>(numeric_limits<Block>::digits);
-        auto const blocks     = count / digits;
-        auto const bits       = count % digits;
-        auto const block_at   = [=](std::size_t i) noexcept(nothrow_const_operators<Block>) -> Block {
-                auto const lo = block_or_zero<K>(in, i + blocks);
-                auto const hi = block_or_zero<K>(in, i + blocks + 1UZ);
-                // Two shifts, so a count of whole blocks brings in nothing without a full-width shift.
-                return static_cast<Block>(static_cast<Block>(lo >> static_cast<shift_count>(bits)) | static_cast<Block>(static_cast<Block>(hi << static_cast<shift_count>(1)) << static_cast<shift_count>(digits - 1UZ - bits)));
-        };
-        assign_each_block<K>(out, block_at);
+        if constexpr (K == 1UZ) {
+                // Shifted before the count is tested, so the compilers select a result rather than branch.
+                auto const shifted = static_cast<Block>(in[0UZ] >> static_cast<shift_count>(count % digits));
+                out[0UZ]           = count < digits ? shifted : Block{0};
+        } else {
+                auto const blocks   = count / digits;
+                auto const bits     = count % digits;
+                auto const block_at = [=](std::size_t i) noexcept(nothrow_const_operators<Block>) -> Block {
+                        auto const lo = block_or_zero<K>(in, i + blocks);
+                        auto const hi = block_or_zero<K>(in, i + blocks + 1UZ);
+                        // Two shifts, so a count of whole blocks brings in nothing without a full-width shift.
+                        return static_cast<Block>(static_cast<Block>(lo >> static_cast<shift_count>(bits)) | static_cast<Block>(static_cast<Block>(hi << static_cast<shift_count>(1)) << static_cast<shift_count>(digits - 1UZ - bits)));
+                };
+                assign_each_block<K>(out, block_at);
+        }
 }
 
 // Towards the high end by count bits over K blocks, high ones first, leaving nothing where count reaches their width.
@@ -110,23 +116,25 @@ constexpr auto shift_fixed_left(std::span<Block const> in, std::span<Block> out,
 {
         using shift_count     = shift_count_t<Block>;
         constexpr auto digits = static_cast<std::size_t>(numeric_limits<Block>::digits);
-        auto const blocks     = count / digits;
-        auto const bits       = count % digits;
-        auto const block_at   = [=](std::size_t i) noexcept(nothrow_const_operators<Block>) -> Block {
-                auto const hi = block_or_zero<K>(in, i - blocks);
-                auto const lo = block_or_zero<K>(in, i - blocks - 1UZ);
-                // Two shifts, so a count of whole blocks brings in nothing without a full-width shift.
-                return static_cast<Block>(static_cast<Block>(hi << static_cast<shift_count>(bits)) | static_cast<Block>(static_cast<Block>(lo >> static_cast<shift_count>(1)) >> static_cast<shift_count>(digits - 1UZ - bits)));
-        };
-        assign_each_block<K>(out, block_at);
+        if constexpr (K == 1UZ) {
+                // Shifted before the count is tested, so the compilers select a result rather than branch.
+                auto const shifted = static_cast<Block>(in[0UZ] << static_cast<shift_count>(count % digits));
+                out[0UZ]           = count < digits ? shifted : Block{0};
+        } else {
+                auto const blocks   = count / digits;
+                auto const bits     = count % digits;
+                auto const block_at = [=](std::size_t i) noexcept(nothrow_const_operators<Block>) -> Block {
+                        auto const hi = block_or_zero<K>(in, i - blocks);
+                        auto const lo = block_or_zero<K>(in, i - blocks - 1UZ);
+                        // Two shifts, so a count of whole blocks brings in nothing without a full-width shift.
+                        return static_cast<Block>(static_cast<Block>(hi << static_cast<shift_count>(bits)) | static_cast<Block>(static_cast<Block>(lo >> static_cast<shift_count>(1)) >> static_cast<shift_count>(digits - 1UZ - bits)));
+                };
+                assign_each_block<K>(out, block_at);
+        }
 }
 
-// GCC compiles the loop anew for a constant count of one, which beats the vector form up to twelve blocks.
-#if defined(__GNUC__) and not defined(__clang__)
-inline constexpr auto shifts_left_by_one_in_a_loop = true;
-#else
-inline constexpr auto shifts_left_by_one_in_a_loop = false;
-#endif
+// The longest range of fixed length that shifts left one by one: up to it, the vector form loses at some counts.
+inline constexpr auto max_fixed_few_blocks_left = 12UZ;
 
 // Whether the compiler knows a count to be one: GCC then compiles the loop as well as the vector form at any length.
 template<integer S>

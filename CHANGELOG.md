@@ -11,6 +11,7 @@ earlier work, carries none.
 
 - `xstd::ranges::shl`, `shr`, `rotl` and `rotr` over more than eight blocks run on standard algorithms, which GCC and
   Clang vectorize, except at the lengths and counts up to sixteen blocks where a plain loop is faster.
+  A range whose length only the run time knows pays a test of that length, a fraction of a nanosecond at a few blocks.
 - `xstd::ranges::shl` and `shr` over one or two blocks whose number the range's type fixes shift them as straight-line
   code, with no branch on the count.
 
