@@ -9,7 +9,7 @@
 #include <xstd/ints/bit/detail/shl.hpp>                       // shl
 #include <xstd/ints/bit/ranges/detail/block_output_range.hpp> // aliases_exactly_or_not_at_all, block_output_range
 #include <xstd/ints/bit/ranges/detail/block_range.hpp>        // block_digits, block_range, block_t, blocks_of, static_block_count
-#include <xstd/ints/bit/ranges/detail/shift.hpp>              // capped_magnitude, max_unrolled_blocks, saturated_magnitude, shift_blocks_left, shift_blocks_right, shift_fixed_left, shift_fixed_right
+#include <xstd/ints/bit/ranges/detail/shift.hpp>              // capped_magnitude, max_fixed_blocks, saturated_magnitude, shift_blocks_left, shift_blocks_right, shift_fixed_left, shift_fixed_right
 #include <xstd/ints/detail/integer.hpp>                       // integer
 #include <bit>                                                // IWYU pragma: keep; shl, where the standard library ships it
 #include <cassert>                                            // assert
@@ -29,7 +29,7 @@ constexpr auto shl(R const& blocks, S s, Out&& out)
         auto const to    = std::span<block_type>(std::ranges::data(out), std::ranges::size(out));
         assert(in.size() == to.size() and ints::detail::aliases_exactly_or_not_at_all(in, to));
         constexpr auto fixed = ints::detail::static_block_count<std::remove_cvref_t<R>>;
-        if constexpr (0UZ < fixed and fixed <= ints::detail::max_unrolled_blocks) {
+        if constexpr (0UZ < fixed and fixed <= ints::detail::max_fixed_blocks) {
                 auto const count = ints::detail::saturated_magnitude(s);
                 if (s < S{0}) {
                         ints::detail::shift_fixed_right<fixed>(in, to, count);

@@ -15,6 +15,7 @@
 #include <array>                                        // array
 #include <cstddef>                                      // ptrdiff_t, size_t
 #include <iterator>                                     // make_reverse_iterator
+#include <ranges>                                       // iota
 #include <span>                                         // span
 #include <utility>                                      // index_sequence, make_index_sequence
 
@@ -55,8 +56,11 @@ template<integer S>
         }
 }
 
-// Up to this many blocks fixed at compile time shift as straight-line code, with no memmove and no loop.
-inline constexpr auto max_unrolled_blocks = 8UZ;
+// Up to this many blocks fixed at compile time shift block by block, with no memmove and no vector loop to set up.
+inline constexpr auto max_fixed_blocks = 8UZ;
+
+// Up to this many of them shift as straight-line code; from three on, a loop is as fast or faster.
+inline constexpr auto max_unrolled_blocks = 2UZ;
 
 // The block at index i, or zero past the end, where an index below zero has wrapped past it too.
 template<std::size_t K, class Block>
@@ -75,7 +79,7 @@ constexpr auto assign_each_block(std::span<Block> out, F block_at) noexcept(noth
         std::ranges::copy(blocks, out.begin());
 }
 
-// Towards the low end by count bits over K blocks, leaving nothing where count reaches their width.
+// Towards the low end by count bits over K blocks, low ones first, leaving nothing where count reaches their width.
 template<std::size_t K, class Block>
 constexpr auto shift_fixed_right(std::span<Block const> in, std::span<Block> out, std::size_t count) noexcept(nothrow_const_operators<Block>)
         -> void
@@ -84,15 +88,22 @@ constexpr auto shift_fixed_right(std::span<Block const> in, std::span<Block> out
         constexpr auto digits = static_cast<std::size_t>(numeric_limits<Block>::digits);
         auto const blocks     = count / digits;
         auto const bits       = count % digits;
-        assign_each_block<K>(out, [=](std::size_t i) noexcept(nothrow_const_operators<Block>) -> Block {
+        auto const block_at   = [=](std::size_t i) noexcept(nothrow_const_operators<Block>) -> Block {
                 auto const lo = block_or_zero<K>(in, i + blocks);
                 auto const hi = block_or_zero<K>(in, i + blocks + 1UZ);
                 // Two shifts, so a count of whole blocks brings in nothing without a full-width shift.
                 return static_cast<Block>(static_cast<Block>(lo >> static_cast<shift_count>(bits)) | static_cast<Block>(static_cast<Block>(hi << static_cast<shift_count>(1)) << static_cast<shift_count>(digits - 1UZ - bits)));
-        });
+        };
+        if constexpr (K <= max_unrolled_blocks) {
+                assign_each_block<K>(out, block_at);
+        } else {
+                for (auto const i : std::views::iota(0UZ, K)) {
+                        out[i] = block_at(i);
+                }
+        }
 }
 
-// Towards the high end by count bits over K blocks, leaving nothing where count reaches their width.
+// Towards the high end by count bits over K blocks, high ones first, leaving nothing where count reaches their width.
 template<std::size_t K, class Block>
 constexpr auto shift_fixed_left(std::span<Block const> in, std::span<Block> out, std::size_t count) noexcept(nothrow_const_operators<Block>)
         -> void
@@ -101,12 +112,19 @@ constexpr auto shift_fixed_left(std::span<Block const> in, std::span<Block> out,
         constexpr auto digits = static_cast<std::size_t>(numeric_limits<Block>::digits);
         auto const blocks     = count / digits;
         auto const bits       = count % digits;
-        assign_each_block<K>(out, [=](std::size_t i) noexcept(nothrow_const_operators<Block>) -> Block {
+        auto const block_at   = [=](std::size_t i) noexcept(nothrow_const_operators<Block>) -> Block {
                 auto const hi = block_or_zero<K>(in, i - blocks);
                 auto const lo = block_or_zero<K>(in, i - blocks - 1UZ);
                 // Two shifts, so a count of whole blocks brings in nothing without a full-width shift.
                 return static_cast<Block>(static_cast<Block>(hi << static_cast<shift_count>(bits)) | static_cast<Block>(static_cast<Block>(lo >> static_cast<shift_count>(1)) >> static_cast<shift_count>(digits - 1UZ - bits)));
-        });
+        };
+        if constexpr (K <= max_unrolled_blocks) {
+                assign_each_block<K>(out, block_at);
+        } else {
+                for (auto i = K - 1UZ; i < K; --i) {
+                        out[i] = block_at(i);
+                }
+        }
 }
 
 // Towards the low end by count bits, at most the range's: each block reads at or above its place, so low ones go first.

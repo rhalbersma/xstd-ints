@@ -5,6 +5,21 @@ Each release of xstd-ints, newest first. A version is a tag `vX.Y.Z` matching `p
 by what a user of the library meets. The numbers are this repository's pull requests; what predates the first, #239, which split the repository out of
 earlier work, carries none.
 
+## 0.6.0 (unreleased)
+
+### `<bit>`
+
+- `xstd::ranges::shl`, `shr`, `rotl`, `rotr`, `bit_reverse` and `popcount` run on standard algorithms over the blocks,
+  which GCC and Clang vectorize. A one-bit shift of a long range runs 2.5 to 9 times as fast as in 0.5.3.
+- `countl_zero`, `countl_one`, `countr_zero`, `countr_one`, `has_single_bit`, `bit_isolate_lowest_one` and
+  `bit_reset_lowest_one` over a range look for their block eight at a time.
+- `xstd::ranges::shl` and `shr` over up to eight blocks whose number the range's type fixes shift them block by block,
+  without a call.
+
+### How it is checked
+
+- The tests take Boost.Int128 as Boost 1.93.0 ships it.
+
 ## 0.5.1 (2026-12-18)
 
 ### `<cstdlib>`
