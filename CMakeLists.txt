@@ -147,6 +147,7 @@ target_sources(
         include/xstd/ints/bit/ranges/detail/countr_zero.hpp
         include/xstd/ints/bit/ranges/detail/popcount.hpp
         include/xstd/ints/bit/ranges/detail/shift.hpp
+        include/xstd/ints/bit/ranges/detail/skip_blocks.hpp
         include/xstd/ints/bit/ranges/has_single_bit.hpp
         include/xstd/ints/bit/ranges/popcount.hpp
         include/xstd/ints/bit/ranges/rotl.hpp
