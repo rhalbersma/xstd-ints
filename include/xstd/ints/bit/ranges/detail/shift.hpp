@@ -344,7 +344,7 @@ constexpr auto rotate_blocks(std::span<Block> blocks, std::size_t middle) noexce
         auto low                = blocks.begin();
         auto pivot              = blocks.begin() + static_cast<std::ptrdiff_t>(middle);
         auto const high         = blocks.end();
-        while (low != pivot and pivot != high) {
+        while (pivot != high) {
                 auto const left  = pivot - low;
                 auto const right = high - pivot;
                 if (left <= right) {
