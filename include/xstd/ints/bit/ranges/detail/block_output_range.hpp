@@ -7,6 +7,8 @@
 #define XSTD_INTS_BIT_RANGES_DETAIL_BLOCK_OUTPUT_RANGE_HPP
 
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
+#include <algorithm>                                    // reverse_copy, transform
+#include <array>                                        // array
 #include <concepts>                                     // same_as
 #include <functional>                                   // greater_equal
 #include <ranges>                                       // borrowed_range, contiguous_range, iota, range_reference_t, sized_range
@@ -45,10 +47,24 @@ constexpr auto mirror_range(std::span<Block const> in, std::span<Block> out, Mir
 {
         auto const size = in.size();
         if (in.data() == out.data()) {
-                for (auto const i : std::views::iota(0UZ, size / 2UZ)) {
-                        auto const low      = mirror(out[i]);
+                // Four blocks from each end trade places through buffers, so the reversing and the mirroring both vectorize.
+                constexpr auto lanes = 4;
+                auto const grouped   = size / (2UZ * lanes);
+                auto low             = out.begin();
+                auto high            = out.end();
+                for ([[maybe_unused]] auto const group : std::views::iota(0UZ, grouped)) {
+                        std::array<Block, lanes> lows;  // NOLINT(cppcoreguidelines-pro-type-member-init): each block read is written first
+                        std::array<Block, lanes> highs; // NOLINT(cppcoreguidelines-pro-type-member-init): each block read is written first
+                        std::reverse_copy(low, low + lanes, lows.begin());
+                        std::reverse_copy(high - lanes, high, highs.begin());
+                        low = std::transform(highs.begin(), highs.end(), low, mirror);
+                        high -= lanes;
+                        std::transform(lows.begin(), lows.end(), high, mirror);
+                }
+                for (auto const i : std::views::iota(grouped * lanes, size / 2UZ)) {
+                        auto const front    = mirror(out[i]);
                         out[i]              = mirror(out[size - 1UZ - i]);
-                        out[size - 1UZ - i] = low;
+                        out[size - 1UZ - i] = front;
                 }
                 if (size % 2UZ != 0UZ) {
                         out[size / 2UZ] = mirror(out[size / 2UZ]);

@@ -14,6 +14,8 @@ earlier work, carries none.
   A range whose length only the run time knows pays a test of that length, a fraction of a nanosecond at a few blocks.
 - `xstd::ranges::shl` and `shr` over one or two blocks whose number the range's type fixes shift them as straight-line
   code, with no branch on the count.
+- `xstd::ranges::bit_reverse` and `byteswap` in place over eight or more blocks trade four blocks from each end at a
+  time, which Clang vectorizes.
 
 ### How it is checked
 
