@@ -7,6 +7,7 @@
 #define XSTD_INTS_BIT_RANGES_DETAIL_SHIFT_HPP
 
 #include <xstd/ints/bit/detail/shift_count.hpp>         // shift_count_t
+#include <xstd/ints/bit/ranges/detail/block_range.hpp>  // block_at_bit
 #include <xstd/ints/detail/integer.hpp>                 // integer
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/numeric_limits.hpp>          // numeric_limits
@@ -15,9 +16,10 @@
 #include <array>                                        // array
 #include <cstddef>                                      // ptrdiff_t, size_t
 #include <iterator>                                     // make_reverse_iterator
+#include <numeric>                                      // gcd
 #include <ranges>                                       // iota
 #include <span>                                         // span
-#include <utility>                                      // index_sequence, make_index_sequence
+#include <utility>                                      // index_sequence, make_index_sequence, swap
 
 namespace xstd::ints::detail {
 
@@ -56,11 +58,8 @@ template<integer S>
         }
 }
 
-// Up to this many blocks fixed at compile time shift block by block, with no memmove and no vector loop to set up.
-inline constexpr auto max_fixed_blocks = 8UZ;
-
-// Up to this many of them shift as straight-line code; from three on, a loop is as fast or faster.
-inline constexpr auto max_unrolled_blocks = 2UZ;
+// Up to this many blocks fixed at compile time shift as straight-line code, with no branch on the count.
+inline constexpr auto max_fixed_blocks = 2UZ;
 
 // The block at index i, or zero past the end, where an index below zero has wrapped past it too.
 template<std::size_t K, class Block>
@@ -94,13 +93,7 @@ constexpr auto shift_fixed_right(std::span<Block const> in, std::span<Block> out
                 // Two shifts, so a count of whole blocks brings in nothing without a full-width shift.
                 return static_cast<Block>(static_cast<Block>(lo >> static_cast<shift_count>(bits)) | static_cast<Block>(static_cast<Block>(hi << static_cast<shift_count>(1)) << static_cast<shift_count>(digits - 1UZ - bits)));
         };
-        if constexpr (K <= max_unrolled_blocks) {
-                assign_each_block<K>(out, block_at);
-        } else {
-                for (auto const i : std::views::iota(0UZ, K)) {
-                        out[i] = block_at(i);
-                }
-        }
+        assign_each_block<K>(out, block_at);
 }
 
 // Towards the high end by count bits over K blocks, high ones first, leaving nothing where count reaches their width.
@@ -118,11 +111,36 @@ constexpr auto shift_fixed_left(std::span<Block const> in, std::span<Block> out,
                 // Two shifts, so a count of whole blocks brings in nothing without a full-width shift.
                 return static_cast<Block>(static_cast<Block>(hi << static_cast<shift_count>(bits)) | static_cast<Block>(static_cast<Block>(lo >> static_cast<shift_count>(1)) >> static_cast<shift_count>(digits - 1UZ - bits)));
         };
-        if constexpr (K <= max_unrolled_blocks) {
-                assign_each_block<K>(out, block_at);
-        } else {
-                for (auto i = K - 1UZ; i < K; --i) {
-                        out[i] = block_at(i);
+        assign_each_block<K>(out, block_at);
+}
+
+// Towards the low end by count bits, at most the range's, over so few blocks that each is read and written on its own.
+template<class Block>
+constexpr auto shift_few_right(std::span<Block const> in, std::span<Block> out, std::size_t count) noexcept(nothrow_const_operators<Block>)
+        -> void
+{
+        constexpr auto digits = static_cast<std::size_t>(numeric_limits<Block>::digits);
+        for (auto const i : std::views::iota(0UZ, out.size())) {
+                out[i] = block_at_bit(in, (i * digits) + count);
+        }
+}
+
+// Towards the high end by count bits, at most the range's, over so few blocks that each is read and written on its own.
+template<class Block>
+constexpr auto shift_few_left(std::span<Block const> in, std::span<Block> out, std::size_t count) noexcept(nothrow_const_operators<Block>)
+        -> void
+{
+        using shift_count     = shift_count_t<Block>;
+        constexpr auto digits = static_cast<std::size_t>(numeric_limits<Block>::digits);
+        auto const blocks     = count / digits;
+        auto const bits       = count % digits;
+        for (auto i = out.size() - 1UZ; i < out.size(); --i) {
+                if (i < blocks) {
+                        out[i] = Block{0};
+                } else {
+                        auto const high = static_cast<Block>(in[i - blocks] << static_cast<shift_count>(bits));
+                        auto const low  = bits == 0UZ or i == blocks ? Block{0} : static_cast<Block>(in[i - blocks - 1UZ] >> static_cast<shift_count>(digits - bits));
+                        out[i]          = static_cast<Block>(high | low);
                 }
         }
 }
@@ -217,6 +235,44 @@ constexpr auto shift_blocks_left(std::span<Block const> in, std::span<Block> out
         std::fill(out.begin(), out.begin() + static_cast<std::ptrdiff_t>(blocks), Block{0});
 }
 
+// Towards the high end by count bits, below the range's, over so few blocks that each is read and written on its own.
+template<class Block>
+constexpr auto rotate_few_left(std::span<Block const> in, std::span<Block> out, std::size_t count) noexcept(nothrow_const_operators<Block>)
+        -> void
+{
+        using shift_count     = shift_count_t<Block>;
+        constexpr auto digits = static_cast<std::size_t>(numeric_limits<Block>::digits);
+        auto const size       = in.size();
+        auto const blocks     = count / digits;
+        auto const bits       = count % digits;
+        if (in.data() != out.data()) {
+                for (auto const i : std::views::iota(0UZ, size)) {
+                        auto const from = (i + size - blocks) % size;
+                        auto const high = static_cast<Block>(in[from] << static_cast<shift_count>(bits));
+                        auto const low  = bits == 0UZ ? Block{0} : static_cast<Block>(in[(from + size - 1UZ) % size] >> static_cast<shift_count>(digits - bits));
+                        out[i]          = static_cast<Block>(high | low);
+                }
+        } else {
+                // In place the blocks turn by cycles, each index reduced by the size: GCC 15 misreads std::rotate's.
+                for (auto const start : std::views::iota(0UZ, std::gcd(size, blocks))) {
+                        auto held = out[start];
+                        auto at   = start;
+                        do {
+                                at = (at + blocks) % size;
+                                std::swap(held, out[at]);
+                        } while (at != start);
+                }
+                // Then one pass from the top carries the leftover bits across each boundary.
+                if (bits != 0UZ) {
+                        auto const top = out[size - 1UZ];
+                        for (auto i = size - 1UZ; 0UZ < i; --i) {
+                                out[i] = static_cast<Block>(static_cast<Block>(out[i] << static_cast<shift_count>(bits)) | static_cast<Block>(out[i - 1UZ] >> static_cast<shift_count>(digits - bits)));
+                        }
+                        out[0UZ] = static_cast<Block>(static_cast<Block>(out[0UZ] << static_cast<shift_count>(bits)) | static_cast<Block>(top >> static_cast<shift_count>(digits - bits)));
+                }
+        }
+}
+
 // The blocks from middle on come first, by Gries and Mills: the shorter side swaps into place, leaving a shorter turn.
 template<class Block>
 constexpr auto rotate_blocks(std::span<Block> blocks, std::size_t middle) noexcept(nothrow_const_operators<Block>)
@@ -232,7 +288,7 @@ constexpr auto rotate_blocks(std::span<Block> blocks, std::size_t middle) noexce
                 auto const right = high - pivot;
                 if (left <= right) {
                         if (static_cast<std::size_t>(left) <= capacity) {
-                                auto buffer = std::array<Block, capacity>{};
+                                std::array<Block, capacity> buffer; // NOLINT(cppcoreguidelines-pro-type-member-init): each block read is written first
                                 std::copy(low, pivot, buffer.begin());
                                 std::copy(pivot, high, low);
                                 std::copy_n(buffer.begin(), left, low + right);
@@ -243,7 +299,7 @@ constexpr auto rotate_blocks(std::span<Block> blocks, std::size_t middle) noexce
                         pivot += left;
                 } else {
                         if (static_cast<std::size_t>(right) <= capacity) {
-                                auto buffer = std::array<Block, capacity>{};
+                                std::array<Block, capacity> buffer; // NOLINT(cppcoreguidelines-pro-type-member-init): each block read is written first
                                 std::copy(pivot, high, buffer.begin());
                                 std::copy_backward(low, pivot, high);
                                 std::copy_n(buffer.begin(), right, low);

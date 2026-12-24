@@ -9,7 +9,7 @@
 #include <xstd/ints/bit/detail/rotr.hpp>                      // rotr
 #include <xstd/ints/bit/ranges/detail/block_output_range.hpp> // aliases_exactly_or_not_at_all, block_output_range
 #include <xstd/ints/bit/ranges/detail/block_range.hpp>        // block_digits, block_range, block_t, blocks_of
-#include <xstd/ints/bit/ranges/detail/shift.hpp>              // rotate_blocks_left
+#include <xstd/ints/bit/ranges/detail/shift.hpp>              // rotate_blocks_left, rotate_few_left
 #include <cassert>                                            // assert
 #include <cstddef>                                            // ptrdiff_t, size_t
 #include <ranges>                                             // data, size
@@ -31,7 +31,11 @@ constexpr auto rotr(R const& blocks, std::ptrdiff_t s, Out&& out)
                 auto const bits    = in.size() * ints::detail::block_digits<R>;
                 auto const modulus = static_cast<std::ptrdiff_t>(bits);
                 auto const reduced = static_cast<std::size_t>(((s % modulus) + modulus) % modulus);
-                ints::detail::rotate_blocks_left(in, to, (bits - reduced) % bits);
+                if (in.size() <= ints::detail::max_few_blocks) {
+                        ints::detail::rotate_few_left(in, to, (bits - reduced) % bits);
+                } else {
+                        ints::detail::rotate_blocks_left(in, to, (bits - reduced) % bits);
+                }
         }
 }
 

@@ -27,6 +27,9 @@ inline constexpr auto block_digits = static_cast<std::size_t>(numeric_limits<blo
 template<block_range R>
 inline constexpr auto nothrow_blocks = nothrow_const_operators<block_t<R>>;
 
+// Up to this many blocks are taken one by one: a vector loop or a memmove costs more to set up than it saves on them.
+inline constexpr auto max_few_blocks = 8UZ;
+
 // The blocks a range holds where its type fixes how many: a C array, a std::array or a span of static extent.
 template<class R>
 inline constexpr auto static_block_count = std::dynamic_extent;

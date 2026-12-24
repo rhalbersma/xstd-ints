@@ -9,7 +9,7 @@
 #include <xstd/ints/bit/detail/shr.hpp>                       // shr
 #include <xstd/ints/bit/ranges/detail/block_output_range.hpp> // aliases_exactly_or_not_at_all, block_output_range
 #include <xstd/ints/bit/ranges/detail/block_range.hpp>        // block_digits, block_range, block_t, blocks_of, static_block_count
-#include <xstd/ints/bit/ranges/detail/shift.hpp>              // capped_magnitude, max_fixed_blocks, saturated_magnitude, shift_blocks_left, shift_blocks_right, shift_fixed_left, shift_fixed_right
+#include <xstd/ints/bit/ranges/detail/shift.hpp>              // capped_magnitude, max_fixed_blocks, saturated_magnitude, shift_blocks_left, shift_blocks_right, shift_few_left, shift_few_right, shift_fixed_left, shift_fixed_right
 #include <xstd/ints/detail/integer.hpp>                       // integer
 #include <bit>                                                // IWYU pragma: keep; shr, where the standard library ships it
 #include <cassert>                                            // assert
@@ -35,6 +35,13 @@ constexpr auto shr(R const& blocks, S s, Out&& out)
                         ints::detail::shift_fixed_left<fixed>(in, to, count);
                 } else {
                         ints::detail::shift_fixed_right<fixed>(in, to, count);
+                }
+        } else if (in.size() <= ints::detail::max_few_blocks) {
+                auto const count = ints::detail::capped_magnitude(s, in.size() * ints::detail::block_digits<R>);
+                if (s < S{0}) {
+                        ints::detail::shift_few_left(in, to, count);
+                } else {
+                        ints::detail::shift_few_right(in, to, count);
                 }
         } else {
                 auto const count = ints::detail::capped_magnitude(s, in.size() * ints::detail::block_digits<R>);
