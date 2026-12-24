@@ -148,16 +148,22 @@ template<integer S>
 #endif
 }
 
+// The longest range of fixed length that shifts one by one at every count, either way.
+inline constexpr auto max_fixed_one_by_one = 10UZ;
+
+// The longest that goes one by one at some counts, and in a rotation, whose index it wraps by a mask.
+inline constexpr auto max_fixed_sometimes_one_by_one = 16UZ;
+
 // Whether more than a few blocks shift one by one, given how many the range's type fixes, or none.
 template<class Block, std::size_t K, integer S>
 [[nodiscard]] constexpr auto shifts_one_by_one([[maybe_unused]] S s) noexcept(nothrow_const_operators<S>)
         -> bool
 {
-        if constexpr (K == 0UZ or 16UZ < K) {
+        if constexpr (K == 0UZ or max_fixed_sometimes_one_by_one < K) {
                 return false;
         } else {
                 // Moving whole blocks costs the vector form a fill and an unaligned start, which few do not repay.
-                return K <= 10UZ or saturated_magnitude(s) >= static_cast<std::size_t>(numeric_limits<Block>::digits);
+                return K <= max_fixed_one_by_one or saturated_magnitude(s) >= static_cast<std::size_t>(numeric_limits<Block>::digits);
         }
 }
 
@@ -166,7 +172,7 @@ template<std::size_t K>
 [[nodiscard]] constexpr auto rotates_one_by_one(std::size_t size) noexcept
         -> bool
 {
-        return size <= max_few_blocks or K == 16UZ;
+        return size <= max_few_blocks or K == max_fixed_sometimes_one_by_one;
 }
 
 // Towards the low end by count bits, at most the range's, over so few blocks that each is read and written on its own.
@@ -395,9 +401,10 @@ template<class Block, integer S>
 constexpr auto shift_left(std::span<Block const> in, std::span<Block> out, S s) noexcept(nothrow_const_operators<Block> and nothrow_const_operators<S>)
         -> void
 {
-        if (is_known_one(s)) {
-                shift_few_left(in, out, 1UZ);
-                return;
+        // Only an optimizer knows a count, so an unoptimized build never gets here.
+        if (is_known_one(s)) {                // GCOVR_EXCL_LINE
+                shift_few_left(in, out, 1UZ); // GCOVR_EXCL_LINE
+                return;                       // GCOVR_EXCL_LINE
         }
         // The short lengths fall through: each test they would branch on costs them a cycle.
         if (in.size() == 1UZ) [[unlikely]] {

@@ -35,7 +35,7 @@ template<class R>
 inline constexpr auto static_block_count = std::dynamic_extent;
 
 template<class Block, std::size_t K>
-inline constexpr auto static_block_count<Block[K]> = K;
+inline constexpr auto static_block_count<Block[K]> = K; // NOLINT(modernize-avoid-c-arrays)
 
 template<class Block, std::size_t K>
 inline constexpr auto static_block_count<std::array<Block, K>> = K;
