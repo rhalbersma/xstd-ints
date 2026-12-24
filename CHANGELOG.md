@@ -19,6 +19,19 @@ earlier work, carries none.
 
 - The tests take Boost.Int128 as Boost 1.93.0 ships it.
 
+## 0.5.3 (2026-12-21)
+
+The library is unchanged.
+
+### How it is checked
+
+- CMake 3.28 is the oldest version that builds it, as in every sibling library, in place of 3.30 (#430).
+- Every standard library suite runs at the trunk commit the development rung builds with (#430).
+
+## 0.5.2 (2026-12-21)
+
+The library is unchanged: only the contributors' notes on the CI queue are new (#429).
+
 ## 0.5.1 (2026-12-18)
 
 ### `<cstdlib>`
