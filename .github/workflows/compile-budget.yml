@@ -27,7 +27,7 @@ jobs:
   # What each public header costs to include on its own, against the pull request's base: a count grown by more than 5%
   # fails.
   compile_budget:
-    uses: rhalbersma/cpp-ci/.github/workflows/compile-budget.yml@77831900f20dea6fc2fac3b027596a1357049f8e # v0.25.0
+    uses: rhalbersma/cpp-ci/.github/workflows/compile-budget.yml@9af2bfa55e2cdd2f1c5177433631f91a344246b9 # v0.26.0
     with:
       glob: xstd/**/*.hpp
       # The headers users include: a detail header costs through its includers, an ext header needs its library.

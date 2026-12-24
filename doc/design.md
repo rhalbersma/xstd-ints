@@ -792,7 +792,7 @@ N bits take, at any block width.
 
 ## Requirements and evolution
 
-xstd requires a conforming [C++23](https://wg21.link/N4950) compiler, and the CMake project CMake 3.28 or
+xstd requires a conforming [C++23](https://wg21.link/N4950) compiler, and the CMake project CMake 4.2 or
 later, exporting the header-only `xstd::ints` target. Consumers build neither the
 tests nor their dependencies. New facilities should stay small, portable and
 motivated by current practice; one that enters the standard library can be
@@ -809,7 +809,7 @@ take, so the question can be picked up without rediscovering the answer.
 [fmt](https://github.com/fmtlib/fmt) ships one: a second, optional target
 (`XSTD_INTS_MODULE`) whose interface unit includes today's headers in its global
 module fragment and exports the public names, with a `FILE_SET CXX_MODULES` over
-CMake 3.28 or later. The `INTERFACE` target, its headers and its install rules stay
+CMake 4.2 or later. The `INTERFACE` target, its headers and its install rules stay
 as they are. A compiled mode, fmt's third, has no counterpart here: there is no
 non-template code to move into a translation unit.
 

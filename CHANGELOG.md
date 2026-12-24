@@ -22,6 +22,8 @@ earlier work, carries none.
 ### How it is checked
 
 - The tests take Boost.Int128 as Boost 1.93.0 ships it.
+- CMake 4.2 is the oldest version that builds it, in place of 3.28.
+- CI runs cpp-ci v0.26.0, whose GCC legs run in a Debian testing container, here as in CI.
 
 ## 0.5.3 (2026-12-21)
 
