@@ -128,6 +128,18 @@ inline constexpr auto shifts_left_by_one_in_a_loop = true;
 inline constexpr auto shifts_left_by_one_in_a_loop = false;
 #endif
 
+// Whether the compiler knows a count to be one: GCC then compiles the loop as well as the vector form at any length.
+template<integer S>
+[[nodiscard]] constexpr auto is_known_one([[maybe_unused]] S s) noexcept(nothrow_const_operators<S>)
+        -> bool
+{
+#if defined(__GNUC__) and not defined(__clang__)
+        return __builtin_constant_p(s == S{1}) and s == S{1};
+#else
+        return false;
+#endif
+}
+
 // Whether more than a few blocks shift one by one, given how many the range's type fixes, or none.
 template<class Block, std::size_t K, integer S>
 [[nodiscard]] constexpr auto shifts_one_by_one([[maybe_unused]] S s) noexcept(nothrow_const_operators<S>)
@@ -367,6 +379,68 @@ XSTD_INTS_NOINLINE constexpr auto rotate_blocks_left(std::span<Block const> in, 
                 // Top down in place, so each block reads only the unwritten one below it.
                 std::transform(std::make_reverse_iterator(out.end()), std::make_reverse_iterator(out.begin() + 1), std::make_reverse_iterator(out.end() - 1), std::make_reverse_iterator(out.end()), [=](Block hi, Block lo) noexcept(nothrow_const_operators<Block>) -> Block { return static_cast<Block>(static_cast<Block>(hi << static_cast<shift_count>(bits)) | static_cast<Block>(lo >> static_cast<shift_count>(down))); });
                 out[0UZ] = static_cast<Block>(static_cast<Block>(out[0UZ] << static_cast<shift_count>(bits)) | static_cast<Block>(top >> static_cast<shift_count>(down)));
+        }
+}
+
+// Towards the high end over a range whose type fixes no length, or the other way for a negative count.
+template<class Block, integer S>
+constexpr auto shift_left(std::span<Block const> in, std::span<Block> out, S s) noexcept(nothrow_const_operators<Block> and nothrow_const_operators<S>)
+        -> void
+{
+        if (is_known_one(s)) {
+                shift_few_left(in, out, 1UZ);
+                return;
+        }
+        // The short lengths fall through: each test they would branch on costs them a cycle.
+        if (in.size() == 1UZ) [[unlikely]] {
+                auto const magnitude = saturated_magnitude(s);
+                if (s < S{0}) {
+                        shift_fixed_right<1UZ>(in, out, magnitude);
+                } else {
+                        shift_fixed_left<1UZ>(in, out, magnitude);
+                }
+                return;
+        }
+        auto const count = capped_magnitude(s, in.size() * static_cast<std::size_t>(numeric_limits<Block>::digits));
+        if (max_few_blocks < in.size()) [[unlikely]] {
+                if (s < S{0}) {
+                        shift_blocks_right(in, out, count);
+                } else {
+                        shift_blocks_left(in, out, count);
+                }
+        } else if (s < S{0}) {
+                shift_few_right(in, out, count);
+        } else {
+                shift_few_left(in, out, count);
+        }
+}
+
+// Towards the low end over a range whose type fixes no length, or the other way for a negative count.
+template<class Block, integer S>
+constexpr auto shift_right(std::span<Block const> in, std::span<Block> out, S s) noexcept(nothrow_const_operators<Block> and nothrow_const_operators<S>)
+        -> void
+{
+        // The short lengths fall through: each test they would branch on costs them a cycle.
+        if (in.size() == 1UZ) [[unlikely]] {
+                auto const magnitude = saturated_magnitude(s);
+                if (s < S{0}) {
+                        shift_fixed_left<1UZ>(in, out, magnitude);
+                } else {
+                        shift_fixed_right<1UZ>(in, out, magnitude);
+                }
+                return;
+        }
+        auto const count = capped_magnitude(s, in.size() * static_cast<std::size_t>(numeric_limits<Block>::digits));
+        if (max_few_blocks < in.size()) [[unlikely]] {
+                if (s < S{0}) {
+                        shift_blocks_left(in, out, count);
+                } else {
+                        shift_blocks_right(in, out, count);
+                }
+        } else if (s < S{0}) {
+                shift_few_left(in, out, count);
+        } else {
+                shift_few_right(in, out, count);
         }
 }
 
