@@ -7,7 +7,7 @@
 #define XSTD_INTS_BIT_RANGES_DETAIL_SHIFT_HPP
 
 #include <xstd/ints/bit/detail/shift_count.hpp>         // shift_count_t
-#include <xstd/ints/bit/ranges/detail/block_range.hpp>  // block_at_bit
+#include <xstd/ints/bit/ranges/detail/block_range.hpp>  // block_at_bit, max_few_blocks
 #include <xstd/ints/detail/integer.hpp>                 // integer
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/numeric_limits.hpp>          // numeric_limits
@@ -20,6 +20,13 @@
 #include <ranges>                                       // iota
 #include <span>                                         // span
 #include <utility>                                      // index_sequence, make_index_sequence, swap
+
+// Out of line, the long forms leave a caller small enough to inline the short ones.
+#if defined(_MSC_VER) and not defined(__clang__)
+#define XSTD_INTS_NOINLINE [[msvc::noinline]]
+#else
+#define XSTD_INTS_NOINLINE [[gnu::noinline]]
+#endif
 
 namespace xstd::ints::detail {
 
@@ -114,6 +121,34 @@ constexpr auto shift_fixed_left(std::span<Block const> in, std::span<Block> out,
         assign_each_block<K>(out, block_at);
 }
 
+// GCC compiles the loop anew for a constant count of one, which beats the vector form up to twelve blocks.
+#if defined(__GNUC__) and not defined(__clang__)
+inline constexpr auto shifts_left_by_one_in_a_loop = true;
+#else
+inline constexpr auto shifts_left_by_one_in_a_loop = false;
+#endif
+
+// Whether more than a few blocks shift one by one, given how many the range's type fixes, or none.
+template<class Block, std::size_t K, integer S>
+[[nodiscard]] constexpr auto shifts_one_by_one([[maybe_unused]] S s) noexcept(nothrow_const_operators<S>)
+        -> bool
+{
+        if constexpr (K == 0UZ or 16UZ < K) {
+                return false;
+        } else {
+                // Moving whole blocks costs the vector form a fill and an unaligned start, which few do not repay.
+                return K <= 10UZ or saturated_magnitude(s) >= static_cast<std::size_t>(numeric_limits<Block>::digits);
+        }
+}
+
+// Whether a rotation goes block by block: where the type fixes a power of two, wrapping the index is only a mask.
+template<std::size_t K>
+[[nodiscard]] constexpr auto rotates_one_by_one(std::size_t size) noexcept
+        -> bool
+{
+        return size <= max_few_blocks or K == 16UZ;
+}
+
 // Towards the low end by count bits, at most the range's, over so few blocks that each is read and written on its own.
 template<class Block>
 constexpr auto shift_few_right(std::span<Block const> in, std::span<Block> out, std::size_t count) noexcept(nothrow_const_operators<Block>)
@@ -147,7 +182,7 @@ constexpr auto shift_few_left(std::span<Block const> in, std::span<Block> out, s
 
 // Towards the low end by count bits, at most the range's: each block reads at or above its place, so low ones go first.
 template<class Block>
-constexpr auto shift_blocks_right(std::span<Block const> in, std::span<Block> out, std::size_t count) noexcept(nothrow_const_operators<Block>)
+XSTD_INTS_NOINLINE constexpr auto shift_blocks_right(std::span<Block const> in, std::span<Block> out, std::size_t count) noexcept(nothrow_const_operators<Block>)
         -> void
 {
         using shift_count     = shift_count_t<Block>;
@@ -192,7 +227,7 @@ constexpr auto shift_blocks_right(std::span<Block const> in, std::span<Block> ou
 
 // Towards the high end by count bits, at most the range's: each block reads at or below its place, so high go first.
 template<class Block>
-constexpr auto shift_blocks_left(std::span<Block const> in, std::span<Block> out, std::size_t count) noexcept(nothrow_const_operators<Block>)
+XSTD_INTS_NOINLINE constexpr auto shift_blocks_left(std::span<Block const> in, std::span<Block> out, std::size_t count) noexcept(nothrow_const_operators<Block>)
         -> void
 {
         using shift_count     = shift_count_t<Block>;
@@ -313,7 +348,7 @@ constexpr auto rotate_blocks(std::span<Block> blocks, std::size_t middle) noexce
 
 // Towards the high end by count bits, below the range's, what leaves the top entering at the bottom.
 template<class Block>
-constexpr auto rotate_blocks_left(std::span<Block const> in, std::span<Block> out, std::size_t count) noexcept(nothrow_const_operators<Block>)
+XSTD_INTS_NOINLINE constexpr auto rotate_blocks_left(std::span<Block const> in, std::span<Block> out, std::size_t count) noexcept(nothrow_const_operators<Block>)
         -> void
 {
         using shift_count     = shift_count_t<Block>;
@@ -340,5 +375,7 @@ constexpr auto rotate_blocks_left(std::span<Block const> in, std::span<Block> ou
 #endif
 
 } // namespace xstd::ints::detail
+
+#undef XSTD_INTS_NOINLINE
 
 #endif // XSTD_INTS_BIT_RANGES_DETAIL_SHIFT_HPP

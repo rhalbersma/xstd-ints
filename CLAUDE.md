@@ -229,7 +229,7 @@ calls the one-integer forms on the ends and the range form on the middle.
 
 On a block, call the `xstd::` form, never the `std::` one: `std::popcount` and its kin take only the standard unsigned
 types, while a block may be `unsigned __int128`, a `_BitInt` or Boost's and Abseil's 128-bit types. A range form that
-moves blocks is standard algorithms over them, `transform`, `swap_ranges`, `rotate_copy`, glued by the one-integer
+moves blocks is standard algorithms over them, `transform`, `copy`, `rotate_copy`, glued by the one-integer
 forms, so that both compilers vectorize the middle. Up to eight blocks it is a plain loop, which is faster there. Time
 every size from one block up, fixed and at run time, on GCC and Clang, before replacing a loop: a form that wins on
 long ranges can lose on short ones.

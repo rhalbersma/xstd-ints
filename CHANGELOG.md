@@ -9,8 +9,8 @@ earlier work, carries none.
 
 ### `<bit>`
 
-- `xstd::ranges::shl`, `shr`, `rotl`, `rotr` and `bit_reverse` over more than eight blocks run on standard algorithms,
-  which GCC and Clang vectorize.
+- `xstd::ranges::shl`, `shr`, `rotl` and `rotr` over more than eight blocks run on standard algorithms, which GCC and
+  Clang vectorize, except at the lengths and counts up to sixteen blocks where a plain loop is faster.
 - `xstd::ranges::shl` and `shr` over one or two blocks whose number the range's type fixes shift them as straight-line
   code, with no branch on the count.
 

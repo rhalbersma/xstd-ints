@@ -8,12 +8,13 @@
 
 #include <xstd/ints/bit/detail/rotl.hpp>                      // rotl
 #include <xstd/ints/bit/ranges/detail/block_output_range.hpp> // aliases_exactly_or_not_at_all, block_output_range
-#include <xstd/ints/bit/ranges/detail/block_range.hpp>        // block_digits, block_range, block_t, blocks_of
-#include <xstd/ints/bit/ranges/detail/shift.hpp>              // rotate_blocks_left, rotate_few_left
+#include <xstd/ints/bit/ranges/detail/block_range.hpp>        // block_digits, block_range, block_t, blocks_of, static_block_count
+#include <xstd/ints/bit/ranges/detail/shift.hpp>              // rotate_blocks_left, rotate_few_left, rotates_one_by_one
 #include <cassert>                                            // assert
 #include <cstddef>                                            // ptrdiff_t, size_t
 #include <ranges>                                             // data, size
 #include <span>                                               // span
+#include <type_traits>                                        // remove_cvref_t
 
 namespace xstd::ranges {
 
@@ -31,7 +32,7 @@ constexpr auto rotl(R const& blocks, std::ptrdiff_t s, Out&& out)
                 auto const bits    = in.size() * ints::detail::block_digits<R>;
                 auto const modulus = static_cast<std::ptrdiff_t>(bits);
                 auto const reduced = static_cast<std::size_t>(((s % modulus) + modulus) % modulus);
-                if (in.size() <= ints::detail::max_few_blocks) {
+                if (ints::detail::rotates_one_by_one<ints::detail::static_block_count<std::remove_cvref_t<R>>>(in.size())) {
                         ints::detail::rotate_few_left(in, to, reduced);
                 } else {
                         ints::detail::rotate_blocks_left(in, to, reduced);
