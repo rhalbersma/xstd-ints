@@ -9,8 +9,10 @@
 #include <xstd/ints/bit/detail/bit_isolate_lowest_one.hpp>    // bit_isolate_lowest_one
 #include <xstd/ints/bit/ranges/detail/block_output_range.hpp> // aliases_exactly_or_not_at_all, block_output_range
 #include <xstd/ints/bit/ranges/detail/block_range.hpp>        // block_range, block_t, blocks_of
+#include <xstd/ints/bit/ranges/detail/find_block.hpp>         // find_first_block_other_than
+#include <algorithm>                                          // ranges::fill
 #include <cassert>                                            // assert
-#include <ranges>                                             // data, iota, size
+#include <ranges>                                             // data, size
 #include <span>                                               // span
 
 namespace xstd::ranges {
@@ -24,13 +26,12 @@ constexpr auto bit_isolate_lowest_one(R const& blocks, Out&& out)
         auto const in    = ints::detail::blocks_of(blocks);
         auto const to    = std::span<block_type>(std::ranges::data(out), std::ranges::size(out));
         assert(in.size() == to.size() and ints::detail::aliases_exactly_or_not_at_all(in, to));
-        // Each block is read before it is written, so the output may be the input.
-        // The wide x & (~x + 1): the carry passes through every zero block and is spent on the first one.
-        auto carry = block_type{1};
-        for (auto const i : std::views::iota(0UZ, to.size())) {
-                auto const block = in[i];
-                to[i]            = static_cast<block_type>(block & static_cast<block_type>(static_cast<block_type>(~block) + carry));
-                carry            = static_cast<block_type>(carry & static_cast<block_type>(block == block_type{0}));
+        auto const i = ints::detail::find_first_block_other_than(in, block_type{0});
+        // Read before the fill, as the output may be the input: the wide x & -x keeps only that block's lowest one.
+        auto const lowest = i < in.size() ? xstd::bit_isolate_lowest_one(in[i]) : block_type{0};
+        std::ranges::fill(to, block_type{0});
+        if (i < in.size()) {
+                to[i] = lowest;
         }
 }
 

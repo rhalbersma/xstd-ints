@@ -14,13 +14,14 @@
 #include <array>                          // array
 #include <bit>                            // IWYU pragma: keep; shl, where the standard library ships it
 #include <cstdint>                        // uint32_t
+#include <span>                           // span
 
 BOOST_AUTO_TEST_SUITE(Ints)
 BOOST_AUTO_TEST_SUITE(Bit)
 BOOST_AUTO_TEST_SUITE(Ranges)
 BOOST_AUTO_TEST_SUITE(Shl)
 
-// A range of blocks shifts as the one wide value its blocks make up, by every kind of count, apart and in place.
+// A range of blocks shifts as the one wide value its blocks make up, by every kind of count, apart, in place and through a span.
 BOOST_AUTO_TEST_CASE_TEMPLATE(ARangeOfBlocksAgreesWithTheWideValue, Split, test::block_splits)
 {
         using wide_type  = Split::wide_type;
@@ -36,10 +37,15 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(ARangeOfBlocksAgreesWithTheWideValue, Split, test:
                         xstd::ranges::shl(blocks, static_cast<int>(s), apart);
                         auto in_place = blocks;
                         xstd::ranges::shl(in_place, static_cast<int>(s), in_place);
+                        // Through spans of dynamic extent too, which no type fixes the length of.
+                        auto spanned    = blocks;
+                        auto const view = std::span<block_type>(spanned);
+                        xstd::ranges::shl(view, static_cast<int>(s), view);
                         // Bound by reference: Clang 19 crashes emitting a const local _BitInt over 128 bits.
                         auto const& expected = xstd::shl(x, s);
                         mismatches += test::joined<wide_type>(apart) == expected ? 0UZ : 1UZ;
                         mismatches += test::joined<wide_type>(in_place) == expected ? 0UZ : 1UZ;
+                        mismatches += test::joined<wide_type>(spanned) == expected ? 0UZ : 1UZ;
                 }
         });
         BOOST_CHECK_EQUAL(mismatches, 0UZ);
