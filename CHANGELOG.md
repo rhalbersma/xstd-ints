@@ -16,6 +16,8 @@ earlier work, carries none.
   code, with no branch on the count.
 - `xstd::ranges::bit_reverse` and `byteswap` in place over eight or more blocks trade four blocks from each end at a
   time, which Clang vectorizes.
+- `xstd::ranges::countl_zero`, `countl_one`, `countr_zero` and `countr_one` pass over sixteen blocks at a time, which
+  GCC and Clang vectorize.
 
 ### How it is checked
 

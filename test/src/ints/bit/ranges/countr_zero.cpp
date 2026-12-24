@@ -8,9 +8,11 @@
 #include <xstd/ints/limits.hpp>                 // numeric_limits
 #include <test/bit/block_ranges.hpp>            // block_splits, blocks_of
 #include <test/bit/sweep.hpp>                   // for_each_sweep_value
-#include <boost/test/unit_test.hpp>             // BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_CHECK, BOOST_CHECK_EQUAL
+#include <boost/test/unit_test.hpp>             // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <concepts>                             // same_as
 #include <cstddef>                              // size_t
+#include <cstdint>                              // uint64_t
+#include <ranges>                               // views::iota
 #include <span>                                 // span
 #include <utility>                              // cmp_equal
 #include <vector>                               // vector
@@ -42,6 +44,24 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(ARangeOfBlocksAgreesWithTheWideValue, Split, test:
         });
         BOOST_CHECK_EQUAL(mismatches, 0UZ);
         BOOST_CHECK(xstd::ranges::countr_zero(std::span<block_type const>()) == 0UZ);
+}
+
+// One odd bit in every block of every length across several groups of blocks, and none at all.
+BOOST_AUTO_TEST_CASE(EveryLengthFindsItsOneOddBit)
+{
+        auto mismatches = 0UZ;
+        for (auto const n : std::views::iota(0UZ, 51UZ)) {
+                auto blocks = std::vector<std::uint64_t>(n, 0U);
+                mismatches += xstd::ranges::countr_zero(blocks) == n * 64UZ ? 0UZ : 1UZ;
+                for (auto const i : std::views::iota(0UZ, n)) {
+                        auto const bit = (i * 7UZ) % 64UZ;
+                        auto const at  = (i * 64UZ) + bit;
+                        blocks[i] ^= std::uint64_t{1} << bit;
+                        mismatches += xstd::ranges::countr_zero(blocks) == at ? 0UZ : 1UZ;
+                        blocks[i] ^= std::uint64_t{1} << bit;
+                }
+        }
+        BOOST_CHECK_EQUAL(mismatches, 0UZ);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
