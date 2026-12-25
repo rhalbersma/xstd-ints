@@ -65,7 +65,7 @@ template<class Block>
         }
         auto const low = static_cast<Block>(blocks[index] >> static_cast<shift_count>(shift));
         if (shift == 0UZ or index + 1UZ >= blocks.size()) {
-                return low;
+                return static_cast<Block>(low); // cast, as -Wnrvo reports a named local of class type that is copied out
         }
         return static_cast<Block>(low | static_cast<Block>(blocks[index + 1UZ] << static_cast<shift_count>(digits - shift)));
 }
