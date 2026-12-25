@@ -3,10 +3,10 @@
 #    (See accompanying file LICENSE_1_0.txt or copy at
 #          http://www.boost.org/LICENSE_1_0.txt)
 
-cmake_minimum_required(VERSION 3.28)
+cmake_minimum_required(VERSION 4.2)
 project(
     xstd-ints
-    VERSION 0.5.1
+    VERSION 0.6.0
     DESCRIPTION "Integer extensions to the C++ Standard Library"
     # Spelled out rather than derived from ${PROJECT_NAME}: project() expands its
     # own arguments before it sets that variable, so a derived URL would silently
@@ -147,6 +147,7 @@ target_sources(
         include/xstd/ints/bit/ranges/detail/countr_zero.hpp
         include/xstd/ints/bit/ranges/detail/popcount.hpp
         include/xstd/ints/bit/ranges/detail/shift.hpp
+        include/xstd/ints/bit/ranges/detail/skip_blocks.hpp
         include/xstd/ints/bit/ranges/has_single_bit.hpp
         include/xstd/ints/bit/ranges/popcount.hpp
         include/xstd/ints/bit/ranges/rotl.hpp

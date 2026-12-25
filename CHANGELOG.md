@@ -5,6 +5,39 @@ Each release of xstd-ints, newest first. A version is a tag `vX.Y.Z` matching `p
 by what a user of the library meets. The numbers are this repository's pull requests; what predates the first, #239, which split the repository out of
 earlier work, carries none.
 
+## 0.6.0 (2026-12-25)
+
+### `<bit>`
+
+- `xstd::ranges::shl`, `shr`, `rotl` and `rotr` over more than eight blocks run on standard algorithms, which GCC and
+  Clang vectorize, except at the lengths and counts up to sixteen blocks where a plain loop is faster.
+  A range whose length only the run time knows pays a test of that length, a fraction of a nanosecond at a few blocks.
+- `xstd::ranges::shl` and `shr` over one or two blocks whose number the range's type fixes shift them as straight-line
+  code, with no branch on the count.
+- `xstd::ranges::bit_reverse` and `byteswap` in place over eight or more blocks trade four blocks from each end at a
+  time, which Clang vectorizes.
+- `xstd::ranges::countl_zero`, `countl_one`, `countr_zero` and `countr_one` pass over sixteen blocks at a time, which
+  GCC and Clang vectorize.
+
+### How it is checked
+
+- The tests take Boost.Int128 as Boost 1.93.0 ships it.
+- CMake 4.2 is the oldest version that builds it, in place of 3.28.
+- CI runs cpp-ci v0.26.0, whose GCC legs run in a Debian testing container, here as in CI.
+
+## 0.5.3 (2026-12-21)
+
+The library is unchanged.
+
+### How it is checked
+
+- CMake 3.28 is the oldest version that builds it, as in every sibling library, in place of 3.30 (#430).
+- Every standard library suite runs at the trunk commit the development rung builds with (#430).
+
+## 0.5.2 (2026-12-21)
+
+The library is unchanged: only the contributors' notes on the CI queue are new (#429).
+
 ## 0.5.1 (2026-12-18)
 
 ### `<cstdlib>`

@@ -9,6 +9,7 @@
 #include <xstd/ints/bit/detail/countl_one.hpp>          // countl_one
 #include <xstd/ints/bit/ranges/detail/block_range.hpp>  // block_digits, block_range, blocks_of, nothrow_blocks
 #include <xstd/ints/bit/ranges/detail/countl_zero.hpp>  // ranges::countl_zero
+#include <xstd/ints/bit/ranges/detail/skip_blocks.hpp>  // skip_blocks
 #include <xstd/ints/detail/nothrow_const_operators.hpp> // nothrow_const_operators
 #include <xstd/ints/detail/unsigned_integer.hpp>        // unsigned_integer
 #include <cstddef>                                      // size_t
@@ -31,8 +32,9 @@ template<block_range R>
         using block_type      = ints::detail::block_t<R>;
         constexpr auto digits = ints::detail::block_digits<R>;
         auto const span       = ints::detail::blocks_of(blocks);
-        auto count            = 0UZ;
-        for (auto i = span.size() - 1UZ; i < span.size(); --i) {
+        auto const skipped    = ints::detail::skip_blocks(span.rbegin(), span.rend(), static_cast<block_type>(~block_type{0}));
+        auto count            = skipped * digits;
+        for (auto i = span.size() - 1UZ - skipped; i < span.size(); --i) {
                 auto const zeros = static_cast<block_type>(~span[i]);
                 if (zeros != block_type{0}) {
                         return count + xstd::ranges::countl_zero(zeros);

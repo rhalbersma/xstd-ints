@@ -9,7 +9,7 @@
 # the command fails an assert in this library, and fails where it returns, or ends any other way, such as a
 # sanitizer's report.
 
-cmake_minimum_required(VERSION 3.28)
+cmake_minimum_required(VERSION 4.2)
 
 # Everything after the "--" that CTest's launcher line ends in.
 set(command)

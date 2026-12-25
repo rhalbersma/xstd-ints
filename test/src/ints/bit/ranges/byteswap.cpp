@@ -9,7 +9,9 @@
 #include <test/bit/sweep.hpp>                // for_each_sweep_value
 #include <boost/test/unit_test.hpp>          // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <array>                             // array
-#include <cstdint>                           // uint16_t
+#include <cstdint>                           // uint16_t, uint64_t
+#include <ranges>                            // views::iota
+#include <vector>                            // vector
 
 BOOST_AUTO_TEST_SUITE(Ints)
 BOOST_AUTO_TEST_SUITE(Bit)
@@ -45,6 +47,24 @@ BOOST_AUTO_TEST_CASE(AnOddNumberOfBlocksMirrorsItsMiddleInPlace)
         BOOST_CHECK(in_place == apart);
         BOOST_CHECK(apart[1] == xstd::byteswap(blocks[1]));
         BOOST_CHECK(apart[0] == xstd::byteswap(blocks[2]) and apart[2] == xstd::byteswap(blocks[0]));
+}
+
+// Every length across several groups of blocks, in place, against the definition block by block.
+BOOST_AUTO_TEST_CASE(EveryLengthMirrorsInPlace)
+{
+        auto mismatches = 0UZ;
+        for (auto const n : std::views::iota(0UZ, 41UZ)) {
+                auto blocks = std::vector<std::uint64_t>(n);
+                for (auto const i : std::views::iota(0UZ, n)) {
+                        blocks[i] = (i + 1UZ) * 0x9e3779b97f4a7c15U;
+                }
+                auto in_place = blocks;
+                xstd::ranges::byteswap(in_place, in_place);
+                for (auto const i : std::views::iota(0UZ, n)) {
+                        mismatches += in_place[i] == xstd::byteswap(blocks[n - 1UZ - i]) ? 0UZ : 1UZ;
+                }
+        }
+        BOOST_CHECK_EQUAL(mismatches, 0UZ);
 }
 
 BOOST_AUTO_TEST_SUITE_END()

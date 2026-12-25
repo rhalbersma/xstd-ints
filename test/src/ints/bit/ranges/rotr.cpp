@@ -7,6 +7,7 @@
 #include <xstd/ints/bit/rotr.hpp>        // rotr
 #include <xstd/ints/limits.hpp>          // numeric_limits
 #include <test/bit/block_ranges.hpp>     // block_splits, blocks_of, joined
+#include <test/bit/long_ranges.hpp>      // long_range_blocks, long_range_lengths, long_ranges_mismatches, vacated
 #include <boost/test/unit_test.hpp>      // BOOST_AUTO_TEST_CASE, BOOST_AUTO_TEST_CASE_TEMPLATE, BOOST_CHECK, BOOST_CHECK_EQUAL
 #include <array>                         // array
 #include <cstddef>                       // ptrdiff_t
@@ -53,6 +54,13 @@ BOOST_AUTO_TEST_CASE(AnEmptyRangeIsLeftAlone)
         auto none = std::array<std::uint64_t, 0>{};
         xstd::ranges::rotr(none, std::ptrdiff_t{5}, none);
         BOOST_CHECK(none.empty());
+}
+
+// A range too wide for any integer turns as its bits do one by one, whichever form its length and count select.
+BOOST_AUTO_TEST_CASE_TEMPLATE(ALongRangeAgreesWithItsBitsMovedOneByOne, Block, test::long_range_blocks)
+{
+        constexpr auto move = [](auto const& in, std::ptrdiff_t s, auto&& out) -> void { xstd::ranges::rotr(in, s, out); };
+        BOOST_CHECK_EQUAL((test::long_ranges_mismatches<test::vacated::wrapped, -1, Block>(move, test::long_range_lengths{})), 0UZ);
 }
 
 BOOST_AUTO_TEST_SUITE_END()
