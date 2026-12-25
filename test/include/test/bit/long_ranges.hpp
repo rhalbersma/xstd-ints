@@ -63,10 +63,7 @@ template<vacated Vacated, class Block, std::size_t K>
         constexpr auto N = static_cast<std::ptrdiff_t>(K) * L;
         auto result      = std::array<Block, K>{};
         for (auto const to : std::views::iota(std::ptrdiff_t{0}, N)) {
-                auto from = to - s;
-                if constexpr (Vacated == vacated::wrapped) {
-                        from = ((from % N) + N) % N;
-                }
+                auto const from = Vacated == vacated::wrapped ? (((to - s) % N) + N) % N : to - s;
                 if (0 <= from and from < N) {
                         auto const bit = static_cast<Block>(static_cast<Block>(blocks[static_cast<std::size_t>(from / L)] >> static_cast<unsigned>(from % L)) & Block{1});
                         auto& block    = result[static_cast<std::size_t>(to / L)];
