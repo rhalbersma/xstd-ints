@@ -17,7 +17,7 @@ namespace xstd::ints::detail {
 
 // A number of blocks, in whole groups, that lead [first, last) and equal same: the search for another starts past them.
 template<std::random_access_iterator I, class Block>
-[[nodiscard]] constexpr auto skip_blocks(I first, I last, Block same) noexcept(nothrow_const_operators<Block>)
+[[nodiscard]] constexpr auto skip_blocks(I const& first, I const& last, Block same) noexcept(nothrow_const_operators<Block>)
         -> std::size_t
 {
         // Standard libraries vectorize no search, but a transform of a fixed group and its accumulation.

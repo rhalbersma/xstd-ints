@@ -5,7 +5,7 @@ Each release of xstd-ints, newest first. A version is a tag `vX.Y.Z` matching `p
 by what a user of the library meets. The numbers are this repository's pull requests; what predates the first, #239, which split the repository out of
 earlier work, carries none.
 
-## 0.6.0 (unreleased)
+## 0.6.0 (2026-12-25)
 
 ### `<bit>`
 
