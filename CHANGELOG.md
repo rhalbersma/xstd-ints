@@ -5,6 +5,18 @@ Each release of xstd-ints, newest first. A version is a tag `vX.Y.Z` matching `p
 by what a user of the library meets. The numbers are this repository's pull requests; what predates the first, #239, which split the repository out of
 earlier work, carries none.
 
+## Unreleased
+
+### `<bit>`
+
+- `xstd::ranges::shl` and `shr` no longer draw VS 2022's C4127 at `/W4`, a warning about a constant condition, from
+  the project that calls them.
+
+### How it is checked
+
+- CI runs cpp-ci v0.27.0, which leaves out a test whose every input is what it was when the test last passed. The
+  weekly run on `main` still builds and runs them all.
+
 ## 0.6.0 (2026-12-25)
 
 ### `<bit>`
