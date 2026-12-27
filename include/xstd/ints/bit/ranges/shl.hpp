@@ -38,7 +38,7 @@ constexpr auto shl(R const& blocks, S s, Out&& out)
                 }
         } else if constexpr (fixed == std::dynamic_extent) {
                 ints::detail::shift_left(in, to, s);
-        } else if (fixed <= ints::detail::max_fixed_few_blocks_left or ints::detail::shifts_one_by_one<block_type, fixed>(s)) {
+        } else if (ints::detail::shifts_one_by_one<block_type, fixed, ints::detail::max_fixed_few_blocks_left>(s)) {
                 auto const count = ints::detail::capped_magnitude(s, in.size() * ints::detail::block_digits<R>);
                 if (s < S{0}) {
                         ints::detail::shift_few_right(in, to, count);

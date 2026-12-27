@@ -78,8 +78,8 @@ struct move
         p.side = side == "b" ? black : white;
         for (auto const c : rights) {
                 p.rights |= c == 'K' ? 1U : c == 'Q' ? 2U
-                                    : c == 'k'       ? 4U
-                                    : c == 'q'       ? 8U
+                                  : c == 'k'         ? 4U
+                                  : c == 'q'         ? 8U
                                                      : 0U;
         }
         p.en_passant = ep == "-" ? -1 : square(ep[0] - 'a', ep[1] - '1');

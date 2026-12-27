@@ -92,12 +92,29 @@ constexpr auto for_each_edge_value_at(int k, F f)
         f(static_cast<T>(ones ^ below));
 }
 
+// The share of the positions this program evaluates at compile time, all of them unless the build splits them up.
+#ifndef TEST_POSITION_SHARES
+#define TEST_POSITION_SHARES 1
+#define TEST_POSITION_SHARE 0
+#endif
+
+template<auto holds_at, int K>
+[[nodiscard]] constexpr auto holds_or_is_another_share() noexcept
+        -> bool
+{
+        if constexpr (K % TEST_POSITION_SHARES == TEST_POSITION_SHARE) {
+                return std::bool_constant<holds_at(K)>::value;
+        } else {
+                return true;
+        }
+}
+
 // One constant evaluation per position, each a template argument, so that none runs into the evaluator's step limit.
 template<auto holds_at, int... K>
 [[nodiscard]] constexpr auto holds_at_every_position(std::integer_sequence<int, K...>) noexcept
         -> bool
 {
-        return (std::bool_constant<holds_at(K)>::value and ...);
+        return (holds_or_is_another_share<holds_at, K>() and ...);
 }
 
 // SplitMix64, so a run reproduces.

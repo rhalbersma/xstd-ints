@@ -154,16 +154,18 @@ inline constexpr auto max_fixed_one_by_one = 10UZ;
 // The longest that goes one by one at some counts, and in a rotation, whose index it wraps by a mask.
 inline constexpr auto max_fixed_sometimes_one_by_one = 16UZ;
 
-// Whether more than a few blocks shift one by one, given how many the range's type fixes, or none.
-template<class Block, std::size_t K, integer S>
+// Whether the K blocks a range's type fixes shift one by one: up to Always at every count, a few more at some.
+template<class Block, std::size_t K, std::size_t Always, integer S>
 [[nodiscard]] constexpr auto shifts_one_by_one([[maybe_unused]] S s) noexcept(nothrow_const_operators<S>)
         -> bool
 {
-        if constexpr (K == 0UZ or max_fixed_sometimes_one_by_one < K) {
-                return false;
-        } else {
+        if constexpr (K <= Always) {
+                return true;
+        } else if constexpr (K <= max_fixed_sometimes_one_by_one) {
                 // Moving whole blocks costs the vector form a fill and an unaligned start, which few do not repay.
-                return K <= max_fixed_one_by_one or saturated_magnitude(s) >= static_cast<std::size_t>(numeric_limits<Block>::digits);
+                return saturated_magnitude(s) >= static_cast<std::size_t>(numeric_limits<Block>::digits);
+        } else {
+                return false;
         }
 }
 

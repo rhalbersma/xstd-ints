@@ -309,6 +309,26 @@ endif()
 # its output checked against the page's Output section.
 add_subdirectory(${PROJECT_SOURCE_DIR}/examples ${CMAKE_CURRENT_BINARY_DIR}/examples)
 
+function(${project_id}_add_unit_test target_id source)
+    add_executable(${target_id} ${source})
+
+    target_link_libraries(
+        ${target_id} PRIVATE
+        xstd::ints
+        Boost::unit_test_framework
+        ${${project_id}_test_boost_int128}
+        ${${project_id}_test_boost_hash2}
+        ${${project_id}_test_absl_int128}
+        ${project_id}_test_options
+    )
+
+    add_test(NAME ${target_id} COMMAND ${target_id} --log_level=all)
+endfunction()
+
+# MSVC frees no constant evaluation before the end of a source, and evaluating a test at every bit position takes it up
+# to 15 GB. There the positions are split over this many programs built from the one source, which together check all.
+set(msvc_position_shares 4)
+
 set(current_source_dir ${CMAKE_CURRENT_SOURCE_DIR}/src)
 file(
     GLOB_RECURSE targets
@@ -322,19 +342,22 @@ foreach(t ${targets})
     string(REPLACE "/" "." target_id ${target_path}/${target_name_we})
     string(REGEX REPLACE "^[.]" "" target_id ${target_id})
 
-    add_executable(${target_id} src/${t})
-
-    target_link_libraries(
-        ${target_id} PRIVATE
-        xstd::ints
-        Boost::unit_test_framework
-        ${${project_id}_test_boost_int128}
-        ${${project_id}_test_boost_hash2}
-        ${${project_id}_test_absl_int128}
-        ${project_id}_test_options
-    )
-
-    add_test(NAME ${target_id} COMMAND ${target_id} --log_level=all)
+    set(evaluates_every_position)
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
+        file(STRINGS src/${t} evaluates_every_position REGEX "test::holds_at_every_position<" LIMIT_COUNT 1)
+    endif()
+    if(NOT evaluates_every_position)
+        cmake_language(CALL ${project_id}_add_unit_test ${target_id} src/${t})
+        continue()
+    endif()
+    math(EXPR last_share "${msvc_position_shares} - 1")
+    foreach(share RANGE ${last_share})
+        cmake_language(CALL ${project_id}_add_unit_test ${target_id}.share${share} src/${t})
+        target_compile_definitions(
+            ${target_id}.share${share} PRIVATE
+            TEST_POSITION_SHARES=${msvc_position_shares} TEST_POSITION_SHARE=${share}
+        )
+    endforeach()
 endforeach()
 
 # Each source under death/ calls one function once with an argument its precondition refuses, and
