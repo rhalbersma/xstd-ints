@@ -30,7 +30,7 @@ jobs:
   msvc_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@389da2aa8bf74193c4e65b4de7fe3a12f65c50ed # trial
+    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@21b8430a080fe89d9a74c16bcef11ee6e2f03131 # trial
     with:
       reduce_on_pr: true
       vcpkg_features: test
@@ -40,8 +40,9 @@ jobs:
   msvc_x86:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@389da2aa8bf74193c4e65b4de7fe3a12f65c50ed # trial
+    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@21b8430a080fe89d9a74c16bcef11ee6e2f03131 # trial
     with:
+      build_memory_mib: 6144
       arch: x86
       tiers: qualification
       build_types: Release,Debug
@@ -53,8 +54,9 @@ jobs:
   std_test_suites:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@389da2aa8bf74193c4e65b4de7fe3a12f65c50ed # trial
+    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@21b8430a080fe89d9a74c16bcef11ee6e2f03131 # trial
     with:
+      build_memory_mib: 6144
       tiers: development
       build_types: Debug
       cmake_args: -DXSTD_INTS_BUILD_STD_TEST_SUITES=ON
