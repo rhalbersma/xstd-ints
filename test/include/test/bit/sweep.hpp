@@ -92,12 +92,30 @@ constexpr auto for_each_edge_value_at(int k, F f)
         f(static_cast<T>(ones ^ below));
 }
 
+// MSVC keeps every constant evaluation's memory, 15 GB for all positions of the widest types, so it takes byte ends only.
+#if defined(_MSC_VER) and not defined(__clang__)
+inline constexpr auto evaluates_byte_ends_only = true;
+#else
+inline constexpr auto evaluates_byte_ends_only = false;
+#endif
+
+template<auto holds_at, int K>
+[[nodiscard]] constexpr auto holds_where_evaluated() noexcept
+        -> bool
+{
+        if constexpr (evaluates_byte_ends_only and K % 8 != 0 and K % 8 != 7) {
+                return true;
+        } else {
+                return std::bool_constant<holds_at(K)>::value;
+        }
+}
+
 // One constant evaluation per position, each a template argument, so that none runs into the evaluator's step limit.
 template<auto holds_at, int... K>
 [[nodiscard]] constexpr auto holds_at_every_position(std::integer_sequence<int, K...>) noexcept
         -> bool
 {
-        return (std::bool_constant<holds_at(K)>::value and ...);
+        return (holds_where_evaluated<holds_at, K>() and ...);
 }
 
 // SplitMix64, so a run reproduces.
