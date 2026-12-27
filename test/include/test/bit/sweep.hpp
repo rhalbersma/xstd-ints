@@ -92,21 +92,20 @@ constexpr auto for_each_edge_value_at(int k, F f)
         f(static_cast<T>(ones ^ below));
 }
 
-// MSVC keeps each constant evaluation's memory, 15 GB for all positions of the widest types, so it takes byte ends.
-#if defined(_MSC_VER) and not defined(__clang__)
-inline constexpr auto evaluates_byte_ends_only = true;
-#else
-inline constexpr auto evaluates_byte_ends_only = false;
+// The share of the positions this program evaluates at compile time, all of them unless the build splits them up.
+#ifndef TEST_POSITION_SHARES
+#define TEST_POSITION_SHARES 1
+#define TEST_POSITION_SHARE 0
 #endif
 
 template<auto holds_at, int K>
-[[nodiscard]] constexpr auto holds_where_evaluated() noexcept
+[[nodiscard]] constexpr auto holds_or_is_another_share() noexcept
         -> bool
 {
-        if constexpr (evaluates_byte_ends_only and K % 8 != 0 and K % 8 != 7) {
-                return true;
-        } else {
+        if constexpr (K % TEST_POSITION_SHARES == TEST_POSITION_SHARE) {
                 return std::bool_constant<holds_at(K)>::value;
+        } else {
+                return true;
         }
 }
 
@@ -115,7 +114,7 @@ template<auto holds_at, int... K>
 [[nodiscard]] constexpr auto holds_at_every_position(std::integer_sequence<int, K...>) noexcept
         -> bool
 {
-        return (holds_where_evaluated<holds_at, K>() and ...);
+        return (holds_or_is_another_share<holds_at, K>() and ...);
 }
 
 // SplitMix64, so a run reproduces.
