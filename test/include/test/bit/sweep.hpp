@@ -92,7 +92,7 @@ constexpr auto for_each_edge_value_at(int k, F f)
         f(static_cast<T>(ones ^ below));
 }
 
-// MSVC keeps every constant evaluation's memory, 15 GB for all positions of the widest types, so it takes byte ends only.
+// MSVC keeps each constant evaluation's memory, 15 GB for all positions of the widest types, so it takes byte ends.
 #if defined(_MSC_VER) and not defined(__clang__)
 inline constexpr auto evaluates_byte_ends_only = true;
 #else
