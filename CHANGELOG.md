@@ -14,7 +14,7 @@ earlier work, carries none.
 
 ### How it is checked
 
-- CI runs cpp-ci v0.27.0, which leaves out a test whose every input is what it was when the test last passed. The
+- CI runs cpp-ci v0.27.1, which leaves out a test whose every input is what it was when the test last passed. The
   weekly run on `main` still builds and runs them all.
 
 ## 0.6.0 (2026-12-25)
