@@ -448,7 +448,7 @@ exact-width names carry. C reserves typedef names beginning with `int` or `uint`
 and ending in `_t` for future additions to `<stdint.h>`. The reservation does not
 reach into a user-defined namespace, but `<xstd/ints/cstdint.hpp>` exists precisely
 because the standard header lacks the type, so the day it gains one is the day
-the two spellings collide. [Boost.Int128](https://github.com/cppalliance/int128) renamed the same way during its review.
+the two spellings collide. [Boost.Int128](https://github.com/boostorg/int128) renamed the same way during its review.
 
 Their two associations live in `<xstd/ints/cstdint/int128.hpp>`, beside the aliases
 and not inside the traits; `<xstd/ints/cstdint.hpp>` is the umbrella that exports
