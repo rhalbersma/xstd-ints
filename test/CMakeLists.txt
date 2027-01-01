@@ -11,6 +11,15 @@ string(TOUPPER ${project_id} project_option_prefix)
 add_library(${project_id}_test_options INTERFACE)
 option(${project_option_prefix}_WARNINGS_AS_ERRORS "Treat warnings as errors in ${PROJECT_NAME} tests" ${PROJECT_IS_TOP_LEVEL})
 
+# One fixed level for the tests, AVX2 and BMI2 included, so that every CI runner builds the same programs, where native
+# would build what its own processor has. A cross build, and a caller whose flags name an -march, keep their own.
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|amd64)$" AND NOT CMAKE_CROSSCOMPILING AND NOT CMAKE_CXX_FLAGS MATCHES "-march=")
+    set(${project_option_prefix}_TEST_ARCH_DEFAULT x86-64-v3)
+else()
+    set(${project_option_prefix}_TEST_ARCH_DEFAULT "")
+endif()
+set(${project_option_prefix}_TEST_ARCH "${${project_option_prefix}_TEST_ARCH_DEFAULT}" CACHE STRING "The -march of the tests on Clang and GCC: x86-64-v3, which has AVX2 and BMI2, on x86-64; x86-64 on a processor without them; empty for the compiler's own default")
+
 # clang-cl reports CXX_COMPILER_ID Clang but only understands its MSVC-style
 # driver flags, not GNU-style ones like -pedantic-errors.
 if(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
@@ -85,6 +94,7 @@ target_compile_options(
     ${cxx_compile_options_warnings}
     $<$<AND:$<BOOL:${${project_option_prefix}_WARNINGS_AS_ERRORS}>,$<CXX_COMPILER_ID:MSVC>>:/WX>
     $<$<AND:$<BOOL:${${project_option_prefix}_WARNINGS_AS_ERRORS}>,$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>>:-Werror>
+    $<$<AND:$<OR:$<CXX_COMPILER_ID:Clang>,$<CXX_COMPILER_ID:GNU>>,$<BOOL:${${project_option_prefix}_TEST_ARCH}>>:-march=${${project_option_prefix}_TEST_ARCH}>
     # Pre-empts MinGW's 32-byte aligned stores to a 16-byte aligned stack, which bite the
     # moment AVX is enabled. The assembler rewrites them unaligned, so 256-bit vectors
     # survive (rhalbersma/xstd-bits#54, GCC PR target/54412, binutils 2.38+).
