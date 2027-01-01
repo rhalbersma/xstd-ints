@@ -317,7 +317,7 @@ The targets are built with ASan and UBSan, and `XSTD_INTS_FUZZ_COMPILE_OPTIONS` 
 
 [ClusterFuzzLite](https://google.github.io/clusterfuzzlite/) runs the same targets in CI, built by [`.clusterfuzzlite/build.sh`](.clusterfuzzlite/build.sh) in the OSS-Fuzz builder image: [`cflite_pr.yml`](.github/workflows/cflite_pr.yml) for five minutes on every pull request, under ASan and UBSan, and [`cflite_batch.yml`](.github/workflows/cflite_batch.yml) nightly for half an hour, each budget split across the targets, keeping the corpus it grows. A crash fails the job and is uploaded as an artifact.
 
-The unit tests reach PEXT and PDEP only where the build targets BMI2, and the portable kernels only where it does not, so [`gcc.yml`](.github/workflows/gcc.yml) and [`clang.yml`](.github/workflows/clang.yml) each add a leg at `-DXSTD_INTS_TEST_ARCH=x86-64` on the stable rung, which runs the portable kernels. Every other GCC and Clang leg on x86-64 builds its tests for `x86-64-v3`; a processor without AVX2 needs the baseline too.
+The unit tests reach PEXT and PDEP only where the build targets BMI2, and the portable kernels only where it does not, so [`gcc.yml`](.github/workflows/gcc.yml) and [`clang.yml`](.github/workflows/clang.yml) each add a leg at `-DXSTD_INTS_TEST_ARCH=x86-64` on the stable rung, which runs the portable kernels. Every other GCC and Clang leg on x86-64 builds its tests for `x86-64-v3`, and every x64 MSVC leg with `/arch:AVX2`; a processor without AVX2 needs the baseline too.
 
 ## Codegen tests
 
