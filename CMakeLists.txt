@@ -6,7 +6,7 @@
 cmake_minimum_required(VERSION 4.2)
 project(
     xstd-ints
-    VERSION 0.6.1
+    VERSION 0.6.4
     DESCRIPTION "Integer extensions to the C++ Standard Library"
     # Spelled out rather than derived from ${PROJECT_NAME}: project() expands its
     # own arguments before it sets that variable, so a derived URL would silently
