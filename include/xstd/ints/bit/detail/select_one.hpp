@@ -18,11 +18,14 @@ namespace xstd::ints::detail {
         -> unsigned
 {
 #ifdef XSTD_INTS_HAS_FAST_BMI2
-        if not consteval {
+        if consteval {
+                return portable::select_one_by_broadword(x, k);
+        } else {
                 return intrinsic::select_one(x, k);
         }
-#endif
+#else
         return portable::select_one_by_broadword(x, k);
+#endif
 }
 
 } // namespace xstd::ints::detail

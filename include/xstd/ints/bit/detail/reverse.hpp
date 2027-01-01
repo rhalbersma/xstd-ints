@@ -20,11 +20,14 @@ namespace xstd::ints::detail {
         return intrinsic::reverse(x);
 #else
 #if defined(XSTD_INTS_HAS_RBIT) or defined(XSTD_INTS_HAS_GFNI)
-        if not consteval {
+        if consteval {
+                return portable::reverse_by_swaps(x);
+        } else {
                 return intrinsic::reverse(x);
         }
-#endif
+#else
         return portable::reverse_by_swaps(x);
+#endif
 #endif
 }
 
