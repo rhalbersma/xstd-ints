@@ -114,7 +114,7 @@ in another language where that counterpart shares its purpose. Papers are linked
     - it does not compile for a scoped enumeration such as `std::byte` or `std::launch`, as it applies `+` to it.
 - **`int128`, `uint128`:**
     - **C++:** Abseil's [`absl::int128` and `absl::uint128`](https://abseil.io/docs/cpp/guides/numeric#128-bit-integers)
-      and [Boost.Int128](https://github.com/cppalliance/int128)'s pair are 128-bit integer classes, which the `ext`
+      and [Boost.Int128](https://github.com/boostorg/int128)'s pair are 128-bit integer classes, which the `ext`
       headers pair. [P3140R0](https://wg21.link/p3140r0), *`std::int_least128_t`* (Jan Schultke), proposes a standard
       128-bit integer type.
     - **Rust** has [`i128`](https://doc.rust-lang.org/std/primitive.i128.html) and

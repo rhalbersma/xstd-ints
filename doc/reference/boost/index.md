@@ -20,5 +20,5 @@ namespace xstd {
 
 The umbrella exports `<xstd/ints/ext/boost/int128.hpp>` and `<xstd/ints/ext/boost/hash2.hpp>`, and each exports the
 Boost header it adapts, so including one is enough to name Boost's types and flavors. No header of the library includes
-it: an adapted library is asked for by name. Through it, [Boost.Int128](https://github.com/cppalliance/int128)'s pair is paired and hashes as xstd's own 128-bit
+it: an adapted library is asked for by name. Through it, [Boost.Int128](https://github.com/boostorg/int128)'s pair is paired and hashes as xstd's own 128-bit
 pair does.
