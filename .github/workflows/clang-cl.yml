@@ -30,7 +30,7 @@ jobs:
   clang_cl_ladder:
     needs: changes
     if: needs.changes.outputs.build == 'true'
-    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@dd20cfc52b076838ba03c0eec7a13fd455657df0 # v0.29.0
+    uses: rhalbersma/cpp-ci/.github/workflows/visual-studio.yml@b1cafb6d4e7e30058546cdfbf93a635fef70f82d # v0.31.0
     with:
       toolset: ClangCL,host=x64
       preview_toolset_prefix: "ClangCL,"
