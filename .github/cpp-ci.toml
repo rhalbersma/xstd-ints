@@ -28,7 +28,15 @@ unbuilt = ["^benchmark/", "^examples/perft/", "^test/codegen/", "^test/constant_
 readme_examples = true
 
 [ladders.gcc]
-legs = ["i686", "hardened", "bmi2", "std_test_suites"]
+legs = ["i686", "hardened", "std_test_suites"]
+
+[ladders.gcc.extra.gcc_baseline]
+comment = "Baseline x86-64, without the AVX2 and BMI2 that every other leg's tests build for, so the portable kernels run. One rung and one build type suffice, the instructions being the processor's rather than the compiler's."
+with = """
+tiers: stable
+build_types: Release
+cmake_args: -DXSTD_INTS_TEST_ARCH=x86-64
+"""
 
 [ladders.gcc.extra.gcc_cxx29]
 comment = "C++29 on the trunk snapshot, the one mode in which libstdc++ declares std::shl and std::shr, and P3104's permutations after them: the only leg where the overloads forwarding to <bit> compile and their agreement tests run. A flag rather than a CMake standard, since CMake knows no C++29 yet. One build type, since what is under test is the standard library's."
@@ -38,8 +46,13 @@ build_types: Debug
 cxx_flags: -std=gnu++2d
 """
 
-[ladders.clang]
-legs = ["bmi2"]
+[ladders.clang.extra.clang_baseline]
+comment = "Baseline x86-64, without the AVX2 and BMI2 that every other leg's tests build for, so the portable kernels run. One rung and one build type suffice, the instructions being the processor's rather than the compiler's."
+with = """
+tiers: stable
+build_types: Release
+cmake_args: -DXSTD_INTS_TEST_ARCH=x86-64
+"""
 
 [ladders."clang-libc++"]
 legs = ["hardened", "std_test_suites"]

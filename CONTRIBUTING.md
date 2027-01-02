@@ -221,7 +221,7 @@ Before a push, [`tools/ci-local.sh`](tools/ci-local.sh) runs the CI jobs' Linux 
 
 - the format gate, actionlint and the audit, and the site, built as the Pages workflow builds it;
 - the suite on GCC 15, 16 and 17-SVN, and on clang 22, 23 and 24-SVN, each clang on its own rung's libstdc++;
-- the libc++ 22, i686 and BMI2 legs, and GCC 17-SVN in C++29 mode;
+- the libc++ 22, i686 and baseline legs, and GCC 17-SVN in C++29 mode;
 - clang-tidy 22, 23 and 24-SVN, with the clang-tidy job's passes;
 - the codegen tests on GCC 15 and clang 22, libstdc++'s tests of what xstd mirrors at GCC trunk, with GCC trunk's own and the MSVC STL's beside them, on GCC 17-SVN, and the three consumption models;
 - the coverage gate, gcovr over GCC 15's instrumented suite at 100% of lines and branches;
@@ -317,7 +317,7 @@ The targets are built with ASan and UBSan, and `XSTD_INTS_FUZZ_COMPILE_OPTIONS` 
 
 [ClusterFuzzLite](https://google.github.io/clusterfuzzlite/) runs the same targets in CI, built by [`.clusterfuzzlite/build.sh`](.clusterfuzzlite/build.sh) in the OSS-Fuzz builder image: [`cflite_pr.yml`](.github/workflows/cflite_pr.yml) for five minutes on every pull request, under ASan and UBSan, and [`cflite_batch.yml`](.github/workflows/cflite_batch.yml) nightly for half an hour, each budget split across the targets, keeping the corpus it grows. A crash fails the job and is uploaded as an artifact.
 
-The unit tests reach PEXT and PDEP only where the build targets BMI2, so [`gcc.yml`](.github/workflows/gcc.yml) and [`clang.yml`](.github/workflows/clang.yml) each add a leg at `-march=x86-64-v3` on the stable rung; every other leg runs the portable kernels.
+The unit tests reach PEXT and PDEP only where the build targets BMI2, and the portable kernels only where it does not, so [`gcc.yml`](.github/workflows/gcc.yml) and [`clang.yml`](.github/workflows/clang.yml) each add a leg at `-DXSTD_INTS_TEST_ARCH=x86-64` on the stable rung, which runs the portable kernels. Every other GCC and Clang leg on x86-64 builds its tests for `x86-64-v3`, and every x64 MSVC leg with `/arch:AVX2`; a processor without AVX2 needs the baseline too.
 
 ## Codegen tests
 

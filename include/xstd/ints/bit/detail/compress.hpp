@@ -18,11 +18,14 @@ namespace xstd::ints::detail {
         -> std::size_t
 {
 #ifdef XSTD_INTS_HAS_FAST_BMI2
-        if not consteval {
+        if consteval {
+                return portable::compress_by_rank(src, mask);
+        } else {
                 return intrinsic::compress(src, mask);
         }
-#endif
+#else
         return portable::compress_by_rank(src, mask);
+#endif
 }
 
 } // namespace xstd::ints::detail
