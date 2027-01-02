@@ -53,7 +53,7 @@ jobs:
           persist-credentials: false
 
       # The image carries CMake 3.31, below the project's floor.
-      - uses: rhalbersma/cpp-ci/.github/actions/install-cmake@3c41d40cd12e73611ec356aa24524a310fb21c17 # v0.30.0
+      - uses: rhalbersma/cpp-ci/.github/actions/install-cmake@b1cafb6d4e7e30058546cdfbf93a635fef70f82d # v0.31.0
 
       - name: Install clang, Boost.Test and Mull
         env:

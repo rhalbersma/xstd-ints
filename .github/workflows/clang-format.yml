@@ -22,7 +22,7 @@ on:
 jobs:
   # Its own tier, held at stable: a formatter release reformats the code base, which no compiler bump should decide.
   clang_format:
-    uses: rhalbersma/cpp-ci/.github/workflows/clang-format.yml@3c41d40cd12e73611ec356aa24524a310fb21c17 # v0.30.0
+    uses: rhalbersma/cpp-ci/.github/workflows/clang-format.yml@b1cafb6d4e7e30058546cdfbf93a635fef70f82d # v0.31.0
     with:
       # The reference pages' examples are code their readers copy, so they are held to the same layout.
       paths: include test examples
