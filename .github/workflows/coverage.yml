@@ -25,11 +25,19 @@ on:
   workflow_dispatch:
 
 jobs:
+  # Whether this pull request changes anything this workflow reads.
+  changes:
+    uses: ./.github/workflows/changes.yml
+
+  # Called even where nothing needs measuring: a job skipped inside the shared workflow still reports the check branch
+  # protection requires, where one skipped here reports none.
   coverage:
-    uses: rhalbersma/cpp-ci/.github/workflows/coverage.yml@dd20cfc52b076838ba03c0eec7a13fd455657df0 # v0.29.0
+    needs: changes
+    uses: rhalbersma/cpp-ci/.github/workflows/coverage.yml@3c41d40cd12e73611ec356aa24524a310fb21c17 # v0.30.0
     with:
       fail_under_line: 100
       fail_under_branch: 100
       # The shared default, and the reference pages' examples, which run the library rather than test it.
       exclude: test/.* build/.* examples/.*
+      needed: ${{ needs.changes.outputs.coverage == 'true' }}
       vcpkg_features: test
